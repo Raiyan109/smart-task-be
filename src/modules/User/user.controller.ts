@@ -160,7 +160,7 @@ const deleteUserOwnAccount = catchAsync(async (req, res) => {
 
 const getUserById = catchAsync(async (req, res) => {
     const user = req.user;
-    // console.log(req.user);
+    // console.log(req.user)
 
     const result = await UserServices.getUserByIdServices(user?.user_phone ? user?.user_phone : user?.user_email);
 
