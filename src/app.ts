@@ -3,7 +3,6 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import router from './routes';
 import globalErrorhandler from './middlewares/globalErrorhandler';
-import notFound from './middlewares/notFoundRoute';
 const app = express()
 
 //parsers

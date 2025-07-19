@@ -6,22 +6,22 @@ import { UserServices } from "./user.service";
 import httpStatus from "http-status";
 import AppError from "../../errors/AppError";
 
-const sendPhoneOtp = catchAsync(async (req, res) => {
+const signUp = catchAsync(async (req, res) => {
     const { user_phone } = req.body;
 
-    const { user_phone: phone, user_phone_is_verified, otp_code, otp_expires_at } = await UserServices.sendPhoneOtpService(user_phone);
+    // const { user_phone: phone, user_phone_is_verified, otp_code, otp_expires_at } = await UserServices.signUpServices(user_phone);
 
-    const userData = {
-        user_phone: phone,
-        user_phone_is_verified,
-        otp_code,
-        otp_expires_at
-    }
+    // const userData = {
+    //     user_phone: phone,
+    //     user_phone_is_verified,
+    //     otp_code,
+    //     otp_expires_at
+    // }
 
     res.status(httpStatus.OK).json({
         success: true,
-        message: "OTP sent successfully",
-        data: userData,
+        message: "User signed up successfully",
+        // data: userData,
     });
 });
 
@@ -40,14 +40,14 @@ const sendPhoneOtp = catchAsync(async (req, res) => {
 
 // Login
 const login = catchAsync(async (req, res) => {
-    const { ...loginData } = req.body;
-    const { user, accessToken, newUser } = await UserServices.loginServices(loginData);
+    // const { ...loginData } = req.body;
+    // const { user, accessToken, newUser } = await UserServices.loginServices(loginData);
 
     res.status(httpStatus.OK).json({
         success: true,
         message: "User logged in successfully",
-        data: user || newUser,
-        accessToken: accessToken,
+        // data: user || newUser,
+        // accessToken: accessToken,
     });
 });
 
@@ -174,7 +174,7 @@ const getUserById = catchAsync(async (req, res) => {
 });
 
 export const UserControllers = {
-    sendPhoneOtp,
+    signUp,
     login,
     updateUser,
     forgotPassword,
