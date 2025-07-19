@@ -1,0 +1,57 @@
+import { Router } from 'express';
+import { AdminRegRoutes } from '../modules/Admin/admin.routes';
+import { UserRoutes } from '../modules/User/user.route';
+import { WebSettingsRoutes } from '../modules/WebSettings/webSettings.route';
+import { BannerRoutes } from '../modules/Banner/banner.route';
+import { CategoryRoutes } from '../modules/Category/category.routes';
+import { SubcategoryRoutes } from '../modules/Subcategory/subcategory.routes';
+import { ProductRoutes } from '../modules/Product/product.routes';
+import { AddressRoutes } from '../modules/Address/address.route';
+import { OrderRoutes } from '../modules/Order/order.route';
+
+
+
+const router = Router();
+
+const moduleRoutes = [
+    {
+        path: '/auth',
+        route: UserRoutes,
+    },
+    {
+        path: '/admin',
+        route: AdminRegRoutes,
+    },
+    {
+        path: '/web-settings',
+        route: WebSettingsRoutes,
+    },
+    {
+        path: '/banner',
+        route: BannerRoutes,
+    },
+    {
+        path: '/category',
+        route: CategoryRoutes,
+    },
+    {
+        path: '/subcategory',
+        route: SubcategoryRoutes,
+    },
+    {
+        path: '/product',
+        route: ProductRoutes,
+    },
+    {
+        path: '/address',
+        route: AddressRoutes,
+    },
+    {
+        path: '/order',
+        route: OrderRoutes,
+    }
+];
+
+moduleRoutes.forEach((route) => router.use(route.path, route.route));
+
+export default router;
