@@ -13,135 +13,16 @@ import { IChangePassword } from "../../types/auth";
 
 
 // Send phone otp
-const sendPhoneOtpService = async (user_phone: string) => {
+const signUpServices = async (user_phone: string) => {
   const existingUser = await userModel.findOne({ user_phone });
 
-  // if (existingUser && existingUser.user_phone_is_verified) {
-  //     throw new Error("Phone number already registered");
-  // }
 
-  const otp_code = '1234';
-  // const otp_code = Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
-  const otp_expires_at = new Date(Date.now() + 10 * 60 * 1000); // OTP valid for 10 minutes
-
-  if (existingUser) {
-    existingUser.otp_code = Number(otp_code);
-    existingUser.otp_expires_at = otp_expires_at;
-    SendPhoneOTP(otp_code, user_phone);
-    await existingUser.save();
-    return existingUser;
-  }
-
-  const user = await userModel.create({
-    user_phone,
-    otp_code,
-    otp_expires_at,
-    user_status: 'in-active',
-    login_type: 'phone',
-    user_phone_is_verified: false,
-    role: 'user',
-  });
-
-  return user;
 }
 
 
 // Login user with phone number and OTP
-const loginServices = async (payload: IUserInterface): Promise<{
-  accessToken?: string;
-  user?: IUserDocument;
-  newUser?: IUserDocument;
-}> => {
-  const { user_phone, otp_code, otp_expires_at, user_password, user_email, login_type, social_id, device_id, role, google_id } = payload;
+const loginServices = async (payload: IUserInterface) => {
 
-  if (user_phone && otp_code) {
-    // Validate both phone and OTP are provided
-    if (!user_phone || !otp_code) {
-      throw new Error("Both phone number and OTP are required");
-    }
-
-    const user = await userModel.findOne({ user_phone, otp_code });
-
-    if (!user) {
-      throw new Error("Invalid OTP or phone number");
-    }
-
-    user.user_phone_is_verified = true;
-    user.user_status = 'active'
-    user.otp_code = undefined;
-    user.otp_expires_at = undefined;
-    await user.save();
-
-    //create token
-    const accessToken = createToken(
-      {
-        _id: user._id as string,
-        user_phone: user.user_phone,
-        role: user.role,
-      },
-      config.jwt_access_secret as string,
-      // '7d'
-    );
-
-    return { accessToken, user: user };
-  }
-
-  if (google_id && user_email) {
-    let user = await userModel.findOne({ google_id }) || await userModel.findOne({ user_email });
-
-    if (!user) {
-      user = await userModel.create({
-        user_email,
-        // user_name,
-        // user_profile,
-        google_id,
-        user_status: 'active',
-        user_phone_is_verified: false,
-      });
-    } else {
-      user.google_id = google_id;
-      // user.user_name = user_name || user.user_name;
-      // user.user_profile = user_profile || user.user_profile;
-      await user.save();
-    }
-
-    const accessToken = createToken(
-      { _id: user._id as string, user_email: user.user_email, user_phone: user_phone, role: user.role },
-      config.jwt_access_secret,
-      // '7d'
-    );
-    return { accessToken, user };
-  }
-
-  // Facebook login
-  // if (facebook_id && user_email) {
-  //     let user = await userModel.findOne({ facebook_id }) || await userModel.findOne({ user_email });
-
-  //     if (!user) {
-  //       user = await userModel.create({
-  //         user_email,
-  //         user_name,
-  //         user_profile,
-  //         facebook_id,
-  //         user_status: 'active',
-  //         user_phone_is_verified: false,
-  //       });
-  //     } else {
-  //       user.facebook_id = facebook_id;
-  //       user.user_name = user_name || user.user_name;
-  //       user.user_profile = user_profile || user.user_profile;
-  //       await user.save();
-  //     }
-
-  //     const accessToken = createToken(
-  //       { _id: user._id, user_email: user.user_email, role: user.role },
-  //       config.jwt_access_secret,
-  //       '7d'
-  //     );
-  //     return { accessToken, user };
-  //   }
-
-  throw new Error("Invalid login request");
 }
 
 const updateUserServices = async (_id: string, payload: Partial<IUserInterface>) => {
@@ -297,8 +178,8 @@ const getUserByIdServices = async (user_phone_or_email: string) => {
 
 
 export const UserServices = {
+  signUpServices,
   loginServices,
-  sendPhoneOtpService,
   updateUserServices,
   forgotPasswordServices,
   resetPasswordServices,
