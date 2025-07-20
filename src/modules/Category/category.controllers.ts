@@ -7,6 +7,7 @@ import {
   deleteCategoryServices,
   findAllCategoryServices,
   findAllDashboardCategoryServices,
+  findFeaturedCategoryServices,
   findNavbarCategoryServices,
   postCategoryServices,
   updateCategoryServices,
@@ -178,6 +179,21 @@ export const findNavbarCategory: RequestHandler = async (
     statusCode: httpStatus.OK,
     success: true,
     message: "Navbar Categories Found Successfully !",
+    data: result,
+  });
+};
+
+// Featured categories
+export const findFeaturedCategory: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<ICategoryInterface | any> => {
+  const result = await findFeaturedCategoryServices();
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Featured Categories Found Successfully !",
     data: result,
   });
 };

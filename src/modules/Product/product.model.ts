@@ -19,14 +19,8 @@ const productSchema = new Schema<IProductInterface>(
     product_status: {
       required: true,
       type: String,
-      enum: ["active", "in-active", "temporary-in-active"],
+      enum: ["active", "in-active"],
       default: "active",
-    },
-    product_inactivity_start: {
-      type: String,
-    },
-    product_inactivity_end: {
-      type: String,
     },
     category_id: {
       type: Schema.Types.ObjectId,
@@ -81,9 +75,12 @@ const productSchema = new Schema<IProductInterface>(
     product_price: {
       type: Number,
     },
-    product_buying_price: {
+    product_production_cost: {
       type: Number,
     },
+    // product_buying_price: {
+    //   type: Number,
+    // },
     product_discount_price: {
       type: Number,
       default: null, // unlimited if not specified

@@ -3,6 +3,7 @@ import {
   deleteACategoryInfo,
   findAllCategory,
   findAllDashboardCategory,
+  findFeaturedCategory,
   findNavbarCategory,
   postCategory,
   updateCategory,
@@ -44,5 +45,6 @@ router.route("/dashboard").get(auth('admin'), findAllDashboardCategory);
 router.route("/navbar").get(findNavbarCategory);
 
 // get featured categories
+router.route("/featured").get(findFeaturedCategory);
 
 export const CategoryRoutes = router;

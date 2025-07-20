@@ -43,6 +43,11 @@ const categorySchema = new Schema<ICategoryInterface>(
       type: Schema.Types.ObjectId,
       ref: "admins",
     },
+
+    category_is_featured_show: {
+      type: Boolean,
+      default: false
+    },
   },
   {
     timestamps: true,
