@@ -1,5 +1,6 @@
 
 import AppError from "../../errors/AppError";
+import SubcategoryModel from "../Subcategory/subcategory.model";
 import {
   ICategoryInterface,
   categorySearchableField,
@@ -98,6 +99,45 @@ export const findAllDashboardCategoryServices = async (
   return findCategory;
 };
 
+// GET navbar categories
+// Find Category
+export const findNavbarCategoryServices = async () => {
+  const navbarCategories = await CategoryModel.find({ category_status: 'active' }, {
+    category_name: 1,
+    category_slug: 1,
+    category_serial: 1,
+  })
+    .sort({ category_serial: 1 })
+    .lean()
+
+  const subcategories = await SubcategoryModel.find(
+    { subcategory_status: 'active' },
+    {
+      subcategory_name: 1,
+      subcategory_slug: 1,
+      subcategory_serial: 1,
+      category_id: 1,
+    }
+  )
+    .sort({ subcategory_serial: 1 })
+    .lean();
+
+  // Build nested structure
+  const nested = navbarCategories.map(category => {
+    const catSubs = subcategories.filter(sub => sub.category_id.equals(category._id));
+    return {
+      ...category,
+      subcategories: catSubs.map(sub => ({
+        _id: sub._id,
+        subcategory_name: sub.subcategory_name,
+        subcategory_slug: sub.subcategory_slug,
+        subcategory_serial: sub.subcategory_serial,
+      })),
+    };
+  });
+  return nested
+};
+
 
 // Update a Category
 export const updateCategoryServices = async (
@@ -132,3 +172,4 @@ export const deleteCategoryServices = async (
   );
   return Category;
 };
+

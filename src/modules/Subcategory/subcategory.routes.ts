@@ -14,7 +14,7 @@ router
       { name: "subcategory_logo", maxCount: 1 },
       { name: "subcategory_banner", maxCount: 10 },
     ]),
-    auth('admin'), 
+    // auth('admin'), 
     postSubcategory
   )
   .patch(

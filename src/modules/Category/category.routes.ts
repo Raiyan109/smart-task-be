@@ -3,7 +3,7 @@ import {
   deleteACategoryInfo,
   findAllCategory,
   findAllDashboardCategory,
-  findNestedCategory,
+  findNavbarCategory,
   postCategory,
   updateCategory,
 } from "./category.controllers";
@@ -32,15 +32,17 @@ router
     // auth('admin'), checkAdminPermission(AdminPermissions.CATEGORY_UPDATE),
     updateCategory
   )
-  .delete(auth('admin'),  deleteACategoryInfo);
+  .delete(auth('admin'), deleteACategoryInfo);
 
 //get single category
 //router.route("/singleCategory").get(getSingleCategory)
 
 // get all category in dashboard
-router.route("/dashboard").get(auth('admin'),  findAllDashboardCategory);
+router.route("/dashboard").get(auth('admin'), findAllDashboardCategory);
 
-// get nested category
-router.route("/nested").get(findNestedCategory);
+// get navbar categories
+router.route("/navbar").get(findNavbarCategory);
+
+// get featured categories
 
 export const CategoryRoutes = router;

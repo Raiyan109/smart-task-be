@@ -7,9 +7,10 @@ import httpStatus from "http-status";
 import AppError from "../../errors/AppError";
 
 const signUp = catchAsync(async (req, res) => {
-    const { user_phone } = req.body;
+    console.log(req.body);
 
-    // const { user_phone: phone, user_phone_is_verified, otp_code, otp_expires_at } = await UserServices.signUpServices(user_phone);
+
+    // const { user_phone, user_is_verified, user_password, user_email, user_name } = await UserServices.signUpServices(user_phone);
 
     // const userData = {
     //     user_phone: phone,

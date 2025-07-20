@@ -9,9 +9,6 @@ export interface ICategoryInterface {
   category_logo: string;
   category_logo_key: string;
   category_banner?: string[];
-  // category_banner_key?: string[];
-  category_other_banner?: string[];
-  // category_other_banner_key?: string[];
   category_status: "active" | "in-active";
   category_serial: number;
   category_publisher_id?: Types.ObjectId | IAdminInterface;
