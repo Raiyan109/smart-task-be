@@ -7,6 +7,7 @@ import {
   deleteCategoryServices,
   findAllCategoryServices,
   findAllDashboardCategoryServices,
+  findNavbarCategoryServices,
   postCategoryServices,
   updateCategoryServices,
 } from "./category.services";
@@ -165,40 +166,21 @@ export const findAllDashboardCategory: RequestHandler = async (
   }
 };
 
-// Find Nested category 
-export const findNestedCategory: RequestHandler = async (
+// Navbar categories
+// Find All dashboard Category
+export const findNavbarCategory: RequestHandler = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<ICategoryInterface | any> => {
-  try {
-    const categories = await CategoryModel.find({ category_status: 'active' })
-      .sort({ category_serial: 1 })
-      .lean();
-
-    const subcategories = await SubcategoryModel.find({ subcategory_status: 'active' })
-      .sort({ subcategory_serial: 1 })
-      .lean();
-
-
-
-    // Build nested structure
-    const nested = categories.map(category => {
-      const catSubs = subcategories.filter(sub => sub.category_id.equals(category._id));
-
-      return { ...category,  };
-    });
-    return sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: "Nested category Found Successfully !",
-      data: nested,
-    });
-  } catch (error: any) {
-    next(error);
-  }
+  const result = await findNavbarCategoryServices();
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Navbar Categories Found Successfully !",
+    data: result,
+  });
 };
-
 
 // Update A Category
 export const updateCategory: RequestHandler = async (

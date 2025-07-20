@@ -24,15 +24,6 @@ const categorySchema = new Schema<ICategoryInterface>(
     category_banner: {
       type: [String],
     },
-    // category_banner_key: {
-    //   type: [String],
-    // },
-    category_other_banner: {
-      type: [String],
-    },
-    // category_other_banner_key: {
-    //   type: [String],
-    // },
     category_status: {
       required: true,
       type: String,
