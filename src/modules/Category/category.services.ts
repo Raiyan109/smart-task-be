@@ -1,5 +1,6 @@
 
 import AppError from "../../errors/AppError";
+import ProductModel from "../Product/product.model";
 import SubcategoryModel from "../Subcategory/subcategory.model";
 import {
   ICategoryInterface,
@@ -138,6 +139,29 @@ export const findNavbarCategoryServices = async () => {
   return nested
 };
 
+// find featured categories
+export const findFeaturedCategoryServices = async () => {
+  const featuredCategories = await CategoryModel.find({ category_status: 'active', category_is_featured_show: true }, {
+    category_name: 1,
+    category_slug: 1,
+    category_serial: 1,  
+  })
+    .sort({ category_serial: 1 })
+    .lean()
+
+    const products = await ProductModel.find(
+    { product_status: 'active' },
+    {
+      product_name: 1,
+      product_slug: 1,
+      category_id: 1,
+    }
+  )
+    .sort({ createdAt: 1 })
+    .lean();
+
+  return featuredCategories
+};
 
 // Update a Category
 export const updateCategoryServices = async (

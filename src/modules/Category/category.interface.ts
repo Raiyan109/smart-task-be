@@ -13,6 +13,8 @@ export interface ICategoryInterface {
   category_serial: number;
   category_publisher_id?: Types.ObjectId | IAdminInterface;
   category_updated_by?: Types.ObjectId | IAdminInterface;
+
+  category_is_featured_show?: boolean;
 }
 
 export const categorySearchableField = [

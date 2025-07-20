@@ -18,9 +18,7 @@ export interface IProductInterface {
   product_name: string;
   product_slug: string;
   product_sku?: string;
-  product_status: "active" | "in-active" | "temporary-in-active";
-  product_inactivity_start?: string;
-  product_inactivity_end?: string;
+  product_status: "active" | "in-active";
   category_id: Types.ObjectId | ICategoryInterface;
   subcategory_id?: Types.ObjectId | ISubcategoryInterface;
   barcode?: string;
@@ -30,7 +28,8 @@ export interface IProductInterface {
   thumbnail_image_key?: string;
   additional_images?: additionalImagesArray[];
   product_price?: number;
-  product_buying_price?: number;
+  product_production_cost?: number;
+  // product_buying_price?: number;
   product_discount_price?: number | undefined | null;
   product_quantity?: number | undefined | null;
   product_alert_quantity?: number;
