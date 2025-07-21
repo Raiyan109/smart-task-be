@@ -20,55 +20,6 @@ const postProductServices = async (
 
 
 // get all dashboard products
-// const findAllDashboardProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
-//   console.log(' >>>>>>>>>', queryParams);
-//   // Step 1: Build the base query with population and sorting
-//   const modelQuery = ProductModel.find()
-//     .populate([
-//       { path: "category_id" },
-//       { path: "childcategory_id" },
-//       { path: "subcategory_id" },
-//       { path: "brand_id" },
-//       // { path: "product_publisher_id" },
-//       // { path: "product_updated_by" },
-//     ])
-//     .sort({ createdAt: -1 })
-//     .select("-__v")
-//     .lean(); // Return plain JavaScript objects for easier processing
-
-//   // Step 2: Use QueryBuilder to handle search, filter, sort, paginate, etc.
-//   const query = new QueryBuilder(modelQuery, queryParams)
-//     .search(['product_name'])
-//     // .search(productSearchableField) // Provide searchable fields
-//     // .filter() // Uncomment and implement if needed
-//     .sort()
-//     .paginate();
-//   // .fields(); // Uncomment and implement if needed
-
-//   // Step 3: Execute the query to get the products
-//   const products = await query.modelQuery;
-
-//   // Step 4: For each product, conditionally fetch variations if is_variation is true
-//   // const productsWithVariations = await Promise.all(
-//   //   products.map(async (product) => {
-//   //     if (product?.is_variation) {
-//   //       const variations = await VariationModel.find({
-//   //         product_id: product?._id,
-//   //       })
-//   //         .select("-__v")
-//   //         .lean();
-
-//   //       return { ...product, variations };
-//   //     } else {
-//   //       return { ...product, variations: [] };
-//   //     }
-//   //   })
-//   // );
-//   const totalCount = await ProductModel.countDocuments(query.modelQuery.getFilter());
-//   return { products, totalCount };
-// }
-
-
 export const findAllDashboardProductServices = async (queryParams: Record<string, unknown>) => {
   const searchTerm = queryParams?.searchTerm as string;
   const category_name = queryParams?.category_name as string;
@@ -198,29 +149,22 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
   };
 };
 
-
-//get all active products for customers
+//get all active products for all products page
 const findAllProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
   // Extract category_id from query params if it exists
   const categoryId = queryParams.category_id || queryParams.categoryId; // ✅ handle both cases
   const subcategoryId = queryParams.subcategory_id;
-  const childcategoryId = queryParams.childcategory_id;
   const minPrice = Number(queryParams.min_price);
   const maxPrice = Number(queryParams.max_price);
   // Build initial query with category filter if provided
   const initialQuery: any = {
-    product_status: {
-      $in: ['active', 'temporary-in-active']
-    }
+    product_status: 'active'
   };
   if (categoryId) {
     initialQuery.category_id = categoryId;
   }
   if (subcategoryId) {
     initialQuery.subcategory_id = subcategoryId;
-  }
-  if (childcategoryId) {
-    initialQuery.childcategory_id = childcategoryId;
   }
   if (!isNaN(minPrice)) {
     initialQuery.product_price = { ...(initialQuery.product_price || {}), $gte: minPrice };
@@ -243,17 +187,13 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
   }
   // Step 1: Build the base query with population and sorting
   const modelQuery = ProductModel.find(initialQuery)
-    .populate([
-      { path: "category_id" },
-      { path: "childcategory_id" },
-      { path: "subcategory_id" },
-      { path: "brand_id" },
-      // { path: "product_publisher_id" },
-      // { path: "product_updated_by" },
-    ])
+    // .populate([
+    //   { path: "category_id" },
+    //   { path: "subcategory_id" },
+    // ])
     .sort(initialSort)
     // .select("product_order_count product_name")
-    .select("-__v -meta_description -meta_keywords -meta_title -product_return -product_warrenty")
+    .select("-__v -meta_description -meta_keywords -meta_title -product_return -product_warrenty -barcode -barcode_image -description -thumbnail_image_key -product_production_cost -product_status")
     .lean(); // Return plain JavaScript objects for easier processing
 
   // Step 2: Use QueryBuilder to handle search, filter, sort, paginate, etc.
@@ -291,10 +231,10 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
   //   })
   // );
   const totalCount = await ProductModel.countDocuments(query.modelQuery.getFilter());
-  // return { products: productsWithAvailability, totalCount };
+  return { products, totalCount };
 }
 
-//get all active products for customers
+//get all active products for search
 const findSearchProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
 
   const products = await ProductModel.find({ product_status: { $in: ['active', 'temporary-in-active'] } }).lean();
@@ -310,130 +250,12 @@ const findSearchProductServices = async (queryParams: Record<string, unknown>): 
   // return { products: productsWithAvailability, totalCount };
 }
 
-//get all popular products for customers
-const findPopularProductsServices = async (queryParams: Record<string, unknown>): Promise<any> => {
-  // Extract category_id from query params if it exists
-  const categoryId = queryParams.category_id;
+// get products by category
+const findProductsByCategoryServices = async (queryParams: Record<string, unknown>) => {
 
-  // Build initial query with category filter if provided
-  const initialQuery: any = {
-    product_order_count: { $gte: 1 }
-  };
-  if (categoryId) {
-    initialQuery.category_id = categoryId;
-  }
-  // Step 1: Build the base query with population and sorting
-  const modelQuery = ProductModel.find(initialQuery)
-    .populate([
-      { path: "category_id" },
-      { path: "childcategory_id" },
-      { path: "subcategory_id" },
-      { path: "brand_id" },
-      //  { path: "category_id", select: "category_name category_slug category_logo category_status category_serial category_banner" },
-      // { path: "childcategory_id", select: "subcategory_name subcategory_slug subcategory_logo subcategory_status subcategory_serial subcategory_banner category_id" },
-      // { path: "subcategory_id", select: "childcategory_name childcategory_slug childcategory_logo childcategory_status childcategory_serial childcategory_banner subcategory_id" },
-      // { path: "brand_id" },
-      // { path: "product_publisher_id" },
-      // { path: "product_updated_by" },
-    ])
-    .sort({ product_order_count: -1 })
-    .select("-__v")
-    .lean()
-    .limit(100);
-
-  // Step 2: Use QueryBuilder to handle search, filter, sort, paginate, etc.
-  const query = new QueryBuilder(modelQuery, queryParams)
-    .search(['product_name'])
-    // .search(productSearchableField) // Provide searchable fields
-    // .filter() // Uncomment and implement if needed
-    .sort()
-    .paginate()
-  // .fields(); // Uncomment and implement if needed
-
-  // Step 3: Execute the query to get the products
-  const products = await query.modelQuery;
-
-  const totalCount = await ProductModel.countDocuments(query.modelQuery.getFilter());
-
-  // Add availability check to each product
-  // const productsWithAvailability = products.map(product => ({
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // }))
-  // return { products: productsWithAvailability, totalCount };
 }
 
-//find hot deals
-const findHotDealsProductsServices = async () => {
-  const filter = {
-    $expr: {
-      $lte: ["$product_discount_price", { $multiply: ["$product_price", 0.6] }]  // discount_price <= 0.6 * price
-    }
-  };
-
-  const products = await ProductModel.find(filter)
-    .populate([
-      { path: "category_id" },
-      { path: "childcategory_id" },
-      { path: "subcategory_id" },
-      { path: "brand_id" },
-    ])
-    .sort({ _id: -1 })
-    .select("-__v")
-    .lean();
-
-  const totalCount = await ProductModel.countDocuments(filter);
-  return { products, totalCount };
-}
-
-//find hot deals
-const findNewUploadedProductsServices = async () => {
-
-  const products = await ProductModel.find()
-    .populate([
-      { path: "category_id" },
-      { path: "childcategory_id" },
-      { path: "subcategory_id" },
-      { path: "brand_id" },
-    ])
-    .sort({ createdAt: -1 })
-    .select("-__v -meta_description -meta_keywords -meta_title -product_return -product_warrenty")
-    .lean();
-
-  const totalCount = await ProductModel.countDocuments();
-  // const productsWithAvailability = products.map(product => ({
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // }))
-  // return { products: productsWithAvailability, totalCount };
-}
-
-//find offered products
-const findOfferedProductsServices = async () => {
-
-  const products = await ProductModel.find({ offered_product_show: true })
-    .populate([
-      { path: "category_id" },
-      { path: "childcategory_id" },
-      { path: "subcategory_id" },
-      { path: "brand_id" },
-    ])
-    .sort({ createdAt: -1 })
-    .select("-__v")
-    .lean();
-
-  // Add availability check to each product
-  // const productsWithAvailability = products.map(product => ({
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // }))
-
-  // const totalCount = products.length ? products.length : 0;
-  // return { products: productsWithAvailability, totalCount };
-}
-
-
-// get single dashboard products
+// get single dashboard product
 const findSingleDashboardProductServices = async (productId: string) => {
   const product = await ProductModel.findById(productId)
     .populate('category_id')
@@ -458,7 +280,7 @@ const findSingleDashboardProductServices = async (productId: string) => {
   return { ...product };
 }
 
-// get single products
+// get single product
 const findSingleProductServices = async (id: string) => {
   const product = await ProductModel.findOne({
     product_slug: id,
@@ -578,15 +400,12 @@ export const ProductServices = {
   postProductServices,
   findAllDashboardProductServices,
   findAllProductServices,
-  findPopularProductsServices,
-  findHotDealsProductsServices,
-  findNewUploadedProductsServices,
+  findProductsByCategoryServices,
   updateProductServices,
   deleteProductServices,
   findSingleDashboardProductServices,
   findSingleProductServices,
   findProductsByIdsServices,
-  findOfferedProductsServices,
   findSearchProductServices,
 
   statusBulkUpdateService,

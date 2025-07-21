@@ -15,10 +15,9 @@ router
 
 router.route('/search').get(ProductControllers.findSearchProduct)
 router.route('/dashboard').get(auth('admin'),  ProductControllers.findAllDashboardProduct)
-router.route('/popular').get(ProductControllers.findPopularProduct)
-router.route('/hot-deals').get(ProductControllers.findHotDealsProduct)
-router.route('/new-uploaded').get(ProductControllers.findNewUploadedProduct)
-router.route('/offered').get(ProductControllers.findOfferedProduct)
+
+// get products by category
+router.route('/categories/:slug').post(ProductControllers.findProductsByCategory)
 
 // get products by ids (cart)
 router.route('/ids').post(ProductControllers.findProductsByIds)
