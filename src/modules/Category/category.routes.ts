@@ -36,9 +36,6 @@ router
   )
   .delete(auth('admin'), deleteACategoryInfo);
 
-//get single category
-router.route("/:_id").get(findSingleCategory)
-
 // get all category in dashboard
 router.route("/dashboard").get(auth('admin'), findAllDashboardCategory);
 
@@ -47,6 +44,10 @@ router.route("/navbar").get(findNavbarCategory);
 
 // get featured categories
 router.route("/featured").get(findFeaturedCategory);
+
+
+//get single category
+router.route("/:_id").get(findSingleCategory)
 
 
 export const CategoryRoutes = router;

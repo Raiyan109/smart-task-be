@@ -174,14 +174,12 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
   }
 
   const initialSort: any = {};
-  const sortBy = queryParams.sort_by || 'bestselling_product_show';
+  const sortBy = queryParams.sort_by || 'product_name';
   const sortOrder = queryParams.sort_order || 'asc';
-  if (sortBy === 'bestselling_product_show') {
-    initialSort.bestselling_product_show = sortOrder === 'asc' ? 1 : -1;
+  if (sortBy === 'product_name') {
+    initialSort.product_name = sortOrder === 'asc' ? 1 : -1;
   } else if (sortBy === 'product_price') {
     initialSort.product_price = sortOrder === 'asc' ? 1 : -1;
-  } else if (sortBy === 'product_name') {
-    initialSort.product_name = sortOrder === 'asc' ? 1 : -1;
   } else {
     initialSort._id = sortOrder === 'asc' ? 1 : -1; // Default sorting by _id
   }
