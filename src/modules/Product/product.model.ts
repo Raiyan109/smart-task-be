@@ -140,7 +140,6 @@ const productSchema = new Schema<IProductInterface>(
     },
     offered_product_show: {
       type: Boolean,
-      default: false
     },
     product_publisher_id: {
       type: Schema.Types.ObjectId,

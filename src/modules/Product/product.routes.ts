@@ -9,7 +9,7 @@ const router = express.Router();
 router
     .route("/")
     .get(ProductControllers.findAllProduct)
-    .post(auth('admin'),  FileUploadHelper.ImageUpload.any(), ProductControllers.postProduct)
+    .post(  FileUploadHelper.ImageUpload.any(), ProductControllers.postProduct)
     .patch(auth('admin'),  FileUploadHelper.ImageUpload.any(), ProductControllers.updateProduct)
     .delete(auth('admin'),  ProductControllers.deleteProduct);
 

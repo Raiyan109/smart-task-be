@@ -116,7 +116,7 @@ const postProduct: RequestHandler = async (
 
       if (requestData?.showProductVariation == "false") {
         barcode = await generateQRCode();
-        //console.log(barcode);
+        // console.log(barcode);
 
         requestData.barcode = requestData?.barcode
           ? requestData?.barcode
@@ -125,7 +125,6 @@ const postProduct: RequestHandler = async (
           requestData?.barcode
         );
       }
-
 
       // Create product object
       const productData: any = {
@@ -136,7 +135,6 @@ const postProduct: RequestHandler = async (
         product_status: requestData?.product_status as "active" | "in-active",
         category_id: requestData?.category_id,
         subcategory_id: requestData?.subcategory_id ? requestData?.subcategory_id : undefined,
-        brand_id: requestData?.brand_id ? requestData?.brand_id : undefined,
         attributes_details: Object.values(requestData?.attributes_details ?? {})
           .filter(
             (att: any) =>
@@ -161,9 +159,9 @@ const postProduct: RequestHandler = async (
         additional_images: additional_images ?? [],
         product_price:
           requestData?.product_price && parseFloat(requestData?.product_price),
-        product_buying_price:
-          requestData?.product_buying_price &&
-          parseFloat(requestData?.product_buying_price),
+        product_production_cost:
+          requestData?.product_production_cost &&
+          parseFloat(requestData?.product_production_cost),
         product_discount_price:
           requestData?.product_discount_price &&
           parseFloat(requestData?.product_discount_price),
@@ -176,7 +174,7 @@ const postProduct: RequestHandler = async (
         is_variation: requestData?.is_variation === "true",
         product_warrenty: requestData?.product_warrenty ?? "",
         product_return: requestData?.product_return ?? "",
-        unit: requestData?.unit ?? "",
+        // unit: requestData?.unit ?? "",
         meta_title: requestData?.meta_title ?? "",
         meta_description: requestData?.meta_description ?? "",
         meta_keywords:
