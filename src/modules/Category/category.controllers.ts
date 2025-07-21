@@ -9,6 +9,7 @@ import {
   findAllDashboardCategoryServices,
   findFeaturedCategoryServices,
   findNavbarCategoryServices,
+  findSingleCategoryServices,
   postCategoryServices,
   updateCategoryServices,
 } from "./category.services";
@@ -197,6 +198,23 @@ export const findFeaturedCategory: RequestHandler = async (
     data: result,
   });
 };
+
+// Single category
+export const findSingleCategory: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<ICategoryInterface | any> => {
+  const { _id } = req.params
+
+  const result = await findSingleCategoryServices(_id);
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Single Category Found Successfully !",
+    data: result,
+  });
+}
 
 // Update A Category
 export const updateCategory: RequestHandler = async (

@@ -55,7 +55,10 @@ export const findAllCategoryServices = async (searchTerm: any): Promise<ICategor
     },
     {
       $project: {
-        products: 0, // Optional: Remove the products array if you don't want to include product details in the result
+        category_name: 1,
+        category_slug: 1,
+        category_logo: 1,
+        category_serial: 1,
       },
     },
     // {
@@ -155,10 +158,17 @@ export const findFeaturedCategoryServices = async () => {
       product_name: 1,
       product_slug: 1,
       category_id: 1,
+      thumbnail_image: 1,
+      additional_images: 1,
+      product_price: 1,
+      product_discount_price: 1,
+      attributes_details: 1,
+      product_quantity: 1
     }
   )
     .populate('category_id')
     .sort({ createdAt: 1 })
+    .limit(15)
     .lean();
 
   const featuredCategories = categories.map((cat) => {
@@ -168,13 +178,27 @@ export const findFeaturedCategoryServices = async () => {
       products: catProducts.map((catProd => ({
         _id: catProd._id,
         product_name: catProd.product_name,
-        product_slug: catProd.product_slug
+        product_slug: catProd.product_slug,
+        thumbnail_image: catProd.thumbnail_image,
+        additional_images: catProd.additional_images,
+        product_price: catProd.product_price,
+        product_discount_price: catProd.product_discount_price,
+        attributes_details: catProd.attributes_details,
+        product_quantity: catProd.product_quantity,
       })))
     }
   })
 
   return featuredCategories
 };
+
+// Find a single category
+export const findSingleCategoryServices = async (_id: string) => {
+  const category = await CategoryModel.findOne({ _id: _id, category_status: 'active' })
+    .select('-category_is_featured_show -category_status -category_logo_key -category_logo')
+  console.log('category >>>>>>>>>', category);
+  return category
+}
 
 // Update a Category
 export const updateCategoryServices = async (
