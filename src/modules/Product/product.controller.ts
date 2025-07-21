@@ -268,50 +268,7 @@ const postProduct: RequestHandler = async (
   }
 };
 
-
-// get all dashboard product
-// const findAllDashboardProduct = catchAsync(async (req, res, next: NextFunction) => {
-//   const query = req.query; // Get all query parameters
-
-//   // Step 1: Fetch products using the service
-//   const { products, totalCount } = await ProductServices.findAllDashboardProductServices(query);
-
-//   // Step 2: Check if no data is found
-//   // if (!products || products.length === 0) {
-//   //   return sendResponse(res, {
-//   //     success: false,
-//   //     statusCode: httpStatus.NOT_FOUND,
-//   //     message: 'No data found.',
-//   //     data: [],
-//   //   });
-//   // }
-
-//   // Step 3: Calculate total count for pagination
-//   // const andCondition = [];
-//   // if (query.searchTerm) {
-//   //   andCondition.push({
-//   //     $or: productSearchableField.map((field) => ({
-//   //       [field]: {
-//   //         $regex: query.searchTerm,
-//   //         $options: "i",
-//   //       },
-//   //     })),
-//   //   });
-//   // }
-
-//   // const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
-//   // const total = await ProductModel.countDocuments(whereCondition);
-
-//   // Step 4: Send the response
-//   sendResponse(res, {
-//     success: true,
-//     statusCode: httpStatus.OK,
-//     message: 'Dashboard products retrieved successfully',
-//     totalData: totalCount,  // Include the total count here
-//     data: products,
-//   });
-// });
-
+// get all dashboard products
 const findAllDashboardProduct = catchAsync(async (req, res) => {
   const query = req.query
   const result = await ProductServices.findAllDashboardProductServices(query);
@@ -397,81 +354,18 @@ const findSearchProduct = catchAsync(async (req, res, next: NextFunction) => {
   });
 });
 
-// get all popular product
-const findPopularProduct = catchAsync(async (req, res, next: NextFunction) => {
+const findProductsByCategory = catchAsync(async (req, res, next: NextFunction) => {
   const query = req.query; // Get all query parameters
 
 
   // Step 1: Fetch products using the service
-  const { products, totalCount } = await ProductServices.findPopularProductsServices(query);
+  const result = await ProductServices.findProductsByCategoryServices(query);
 
   //console.log(products.length);
 
 
   // Step 2: Check if no data is found
-  if (!products || products.length === 0) {
-    return sendResponse(res, {
-      success: false,
-      statusCode: httpStatus.NOT_FOUND,
-      message: 'No data found.',
-      data: [],
-    });
-  }
-
-  // Step 3: Send the response
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: 'Popular Products retrieved successfully',
-    totalData: totalCount,  // Include the total count here
-    data: products,
-  });
-});
-
-// get all hot deals product
-const findHotDealsProduct = catchAsync(async (req, res, next: NextFunction) => {
-  const query = req.query; // Get all query parameters
-
-
-  // Step 1: Fetch products using the service
-  const { products, totalCount } = await ProductServices.findHotDealsProductsServices();
-
-  //console.log(products.length);
-
-
-  // Step 2: Check if no data is found
-  if (!products || products.length === 0) {
-    return sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.NO_CONTENT,
-      message: 'No data found.',
-      data: [],
-    });
-  }
-
-  // Step 3: Send the response
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: 'Hot deals Products retrieved successfully',
-    totalData: totalCount,  // Include the total count here
-    data: products,
-  });
-});
-
-// get all bestselling product
-const findNewUploadedProduct = catchAsync(async (req, res, next: NextFunction) => {
-  const query = req.query; // Get all query parameters
-
-
-  // Step 1: Fetch products using the service
-  // const { products, totalCount } = await ProductServices.findNewUploadedProductsServices();
-
-  // //console.log(products.length);
-
-
-  // // Step 2: Check if no data is found
-  // if (!products || products.length === 0) {
+  // if (!result || result.length === 0) {
   //   return sendResponse(res, {
   //     success: true,
   //     statusCode: httpStatus.NO_CONTENT,
@@ -481,44 +375,14 @@ const findNewUploadedProduct = catchAsync(async (req, res, next: NextFunction) =
   // }
 
   // Step 3: Send the response
-  // sendResponse(res, {
-  //   success: true,
-  //   statusCode: httpStatus.OK,
-  //   message: 'New uploaded Products retrieved successfully',
-  //   totalData: totalCount,  // Include the total count here
-  //   data: null,
-  // });
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Search Products retrieved successfully',
+    // totalData: totalCount,
+    data: result,
+  });
 });
-
-// get all bestselling product
-const findOfferedProduct = catchAsync(async (req, res, next: NextFunction) => {
-
-  // // Step 1: Fetch products using the service
-  // const { products, totalCount } = await ProductServices.findOfferedProductsServices();
-
-  // //console.log(products.length);
-
-
-  // // Step 2: Check if no data is found
-  // if (!products || products.length === 0) {
-  //   return sendResponse(res, {
-  //     success: true,
-  //     statusCode: httpStatus.NO_CONTENT,
-  //     message: 'No data found.',
-  //     data: [],
-  //   });
-  // }
-
-  // // Step 3: Send the response
-  // sendResponse(res, {
-  //   success: true,
-  //   statusCode: httpStatus.OK,
-  //   message: 'Offered Products retrieved successfully',
-  //   totalData: totalCount,  // Include the total count here
-  //   data: products,
-  // });
-});
-
 
 // get single dashboard product
 const findSingleDashboardProduct = catchAsync(async (req, res, next: NextFunction) => {
@@ -1004,15 +868,12 @@ export const ProductControllers = {
   postProduct,
   findAllDashboardProduct,
   findAllProduct,
-  findPopularProduct,
-  findHotDealsProduct,
-  findNewUploadedProduct,
+  findProductsByCategory,
   updateProduct,
   deleteProduct,
   findSingleDashboardProduct,
   findSingleProduct,
   findProductsByIds,
-  findOfferedProduct,
   findSearchProduct,
   statusBulkUpdate,
 };
