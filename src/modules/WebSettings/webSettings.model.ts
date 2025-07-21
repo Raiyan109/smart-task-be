@@ -19,11 +19,10 @@ const WebSettingsSchema = new mongoose.Schema<IWebSettings>(
         whatsapp_link: { type: String },
         welcome_message: { type: String },
         privacy_policy: { type: String },
+        shipping_info: { type: String },
         terms: { type: String },
-        demand_charge: { type: Number },
         delivery_charge: { type: Number },
         vat: { type: Number }, // percent
-        upper_nav: { type: [String] },
     },
     {
         timestamps: true,

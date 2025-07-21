@@ -16,9 +16,8 @@ export interface IWebSettings {
     whatsapp_link?: string;
     welcome_message?: string;
     privacy_policy?: string;
+    shipping_info?: string;
     terms?: string;
-    demand_charge: number;
     delivery_charge: number;
     vat?: number; // percent
-    upper_nav: string[];
 };
