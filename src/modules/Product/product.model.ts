@@ -31,21 +31,20 @@ const productSchema = new Schema<IProductInterface>(
       type: Schema.Types.ObjectId,
       ref: "subcategories",
     },
-
-    // attributes_details: [
-    //   {
-    //     attribute_name: {
-    //       type: String,
-    //     },
-    //     attribute_values: [
-    //       {
-    //         attribute_value_name: {
-    //           type: String,
-    //         },
-    //       },
-    //     ],
-    //   },
-    // ],
+    attributes_details: [
+      {
+        attribute_name: {
+          type: String,
+        },
+        attribute_values: [
+          {
+            attribute_value_name: {
+              type: String,
+            },
+          },
+        ],
+      },
+    ],
     barcode: {
       type: String,
     },
@@ -86,24 +85,18 @@ const productSchema = new Schema<IProductInterface>(
       default: null, // unlimited if not specified
       min: 0
     },
-
-    // product_quantity: {
-    //   type: String,
-    // },
-
     product_quantity: {
       type: Number,
       default: null, // unlimited if not specified
       min: 0
     },
-
     product_alert_quantity: {
       type: Number,
     },
-    // is_variation: {
-    //   type: Boolean,
-    //   default: false, // Default value can be added
-    // },
+    is_variation: {
+      type: Boolean,
+      default: false, // Default value can be added
+    },
     product_warrenty: {
       type: String,
     },

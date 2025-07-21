@@ -3,6 +3,14 @@ import { ICategoryInterface } from "../Category/category.interface";
 import { ISubcategoryInterface } from "../Subcategory/subcategory.interface";
 import { IAdminInterface } from "../Admin/admin.interface";
 
+interface attribute_valuesArray {
+  attribute_value_name?: string;
+}
+
+export interface attributesArray {
+  attribute_name?: string;
+  attribute_values?: attribute_valuesArray[];
+}
 
 export interface additionalImagesArray {
   additional_image?: string;
@@ -44,17 +52,15 @@ export interface IProductInterface {
   product_is_delivery_dhaka_only?: boolean;
   popular_product_show?: boolean
   bestselling_product_show?: boolean
-
   product_order_count?: number;
-
   offered_product_show?: boolean
   product_publisher_id?: Types.ObjectId | IAdminInterface;
   product_updated_by?: Types.ObjectId | IAdminInterface;
-
   video_url?: string;
-  // is_flat_discount_show?: boolean;
-  // is_percent_discount_show?: boolean;
   discount_show: ''; //'flat' | 'percent'
+
+  attributes_details?: attributesArray[];
+  is_variation?: true | false;
 }
 
 export const productSearchableField = [
