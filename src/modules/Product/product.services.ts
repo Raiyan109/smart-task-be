@@ -1,4 +1,5 @@
 
+import mongoose from "mongoose";
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
 import { additionalImagesArray, IProductInterface, productSearchableField } from "./product.interface";
@@ -8,7 +9,7 @@ import ProductModel from "./product.model";
 // Create A Product
 const postProductServices = async (
   data: IProductInterface,
-  // session: mongoose.ClientSession
+  session: mongoose.ClientSession
 ): Promise<IProductInterface | {} | any> => {
   const createProduct: IProductInterface | {} | any = await ProductModel.create(
     [data],

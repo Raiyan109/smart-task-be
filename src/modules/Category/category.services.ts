@@ -141,15 +141,15 @@ export const findNavbarCategoryServices = async () => {
 
 // find featured categories
 export const findFeaturedCategoryServices = async () => {
-  const featuredCategories = await CategoryModel.find({ category_status: 'active', category_is_featured_show: true }, {
+  const categories = await CategoryModel.find({ category_status: 'active', category_is_featured_show: true }, {
     category_name: 1,
     category_slug: 1,
-    category_serial: 1,  
+    category_serial: 1,
   })
     .sort({ category_serial: 1 })
     .lean()
 
-    const products = await ProductModel.find(
+  const products = await ProductModel.find(
     { product_status: 'active' },
     {
       product_name: 1,
@@ -157,8 +157,21 @@ export const findFeaturedCategoryServices = async () => {
       category_id: 1,
     }
   )
+    .populate('category_id')
     .sort({ createdAt: 1 })
     .lean();
+
+  const featuredCategories = categories.map((cat) => {
+    const catProducts = products.filter((product) => product.category_id._id.equals(cat?._id))
+    return {
+      ...cat,
+      products: catProducts.map((catProd => ({
+        _id: catProd._id,
+        product_name: catProd.product_name,
+        product_slug: catProd.product_slug
+      })))
+    }
+  })
 
   return featuredCategories
 };
