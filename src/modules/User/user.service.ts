@@ -43,7 +43,39 @@ const signUpServices = async (user_phone: string, user_name: string, user_passwo
 
 // Login user with phone number and OTP
 const loginServices = async (payload: IUserInterface) => {
-
+  const { user_phone, user_password } = payload;
+  if (!user_phone || !user_password) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Please provide phone number and password");
+  }
+  const existingUser = await userModel.findOne({ user_phone }).select('+user_password');
+  if (!existingUser) {
+    throw new AppError(httpStatus.BAD_REQUEST, "User doesn't exist!");
+  }
+  // Check password
+  const isPasswordMatch = await comparePassword(user_password, existingUser.user_password as string);
+  if (!isPasswordMatch) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Password is incorrect!");
+  }
+  // Generate JWT token
+  const accessToken = createToken(
+    {
+      _id: existingUser._id as string,
+      user_phone: existingUser.user_phone,
+      role: existingUser.role,
+    },
+    config.jwt_access_secret as string,
+    // '7d'
+  );
+  // Return user data and access token
+  const user = existingUser.toObject();
+  delete user.user_password; // Remove password from user data
+  delete user.otp_code; // Remove OTP code from user data
+  delete user.otp_expires_at; // Remove OTP expiration from user data
+  const newUser = {
+    ...user,
+    accessToken: accessToken,
+  };
+  return { user, accessToken, newUser };
 }
 
 const updateUserServices = async (_id: string, payload: Partial<IUserInterface>) => {

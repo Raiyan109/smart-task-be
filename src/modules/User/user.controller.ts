@@ -9,7 +9,7 @@ import AppError from "../../errors/AppError";
 const signUp = catchAsync(async (req, res) => {
     const { user_phone, user_name, user_password } = req.body;
 
-    const user = await UserServices.signUpServices(user_phone,user_name, user_password);
+    const user = await UserServices.signUpServices(user_phone, user_name, user_password);
 
     res.status(httpStatus.OK).json({
         success: true,
@@ -33,14 +33,14 @@ const signUp = catchAsync(async (req, res) => {
 
 // Login
 const login = catchAsync(async (req, res) => {
-    // const { ...loginData } = req.body;
-    // const { user, accessToken, newUser } = await UserServices.loginServices(loginData);
+    const { ...loginData } = req.body;
+    const { user, accessToken, newUser } = await UserServices.loginServices(loginData);
 
     res.status(httpStatus.OK).json({
         success: true,
         message: "User logged in successfully",
-        // data: user || newUser,
-        // accessToken: accessToken,
+        data: user || newUser,
+        accessToken: accessToken,
     });
 });
 
