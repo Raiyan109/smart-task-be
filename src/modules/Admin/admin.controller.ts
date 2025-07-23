@@ -25,8 +25,8 @@ const loginAdmin = catchAsync(async (req, res) => {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Admin logged in successfully',
-    token: accessToken,
-    data: adminLoginInfo
+    data: adminLoginInfo,
+    accessToken: accessToken,
   });
 });
 

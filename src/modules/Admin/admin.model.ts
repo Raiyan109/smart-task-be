@@ -18,10 +18,6 @@ const adminSchema = new Schema<IAdminInterface, IExtendedAdminInterface>(
     admin_address: {
       type: String,
     },
-    admin_role_id: {
-      type: Schema.Types.ObjectId,
-      ref: "roles",
-    },
     admin_profile: {
       type: String,
     },

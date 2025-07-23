@@ -10,7 +10,7 @@ const router = express.Router();
 router
     .route("/")
     .get(AdminControllers.getAllAdmins)
-    .post(auth('admin'), AdminControllers.registerAdmin)
+    .post( AdminControllers.registerAdmin)
     .patch(FileUploadHelper.ImageUpload.fields([
         { name: "admin_profile", maxCount: 1 },
     ]), AdminControllers.updateAdmin)
