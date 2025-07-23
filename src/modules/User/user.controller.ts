@@ -7,22 +7,14 @@ import httpStatus from "http-status";
 import AppError from "../../errors/AppError";
 
 const signUp = catchAsync(async (req, res) => {
-    console.log(req.body);
+    const { user_phone, user_name, user_password } = req.body;
 
-
-    // const { user_phone, user_is_verified, user_password, user_email, user_name } = await UserServices.signUpServices(user_phone);
-
-    // const userData = {
-    //     user_phone: phone,
-    //     user_phone_is_verified,
-    //     otp_code,
-    //     otp_expires_at
-    // }
+    const user = await UserServices.signUpServices(user_phone, user_name, user_password);
 
     res.status(httpStatus.OK).json({
         success: true,
         message: "User signed up successfully",
-        // data: userData,
+        // data: user,
     });
 });
 
@@ -41,14 +33,14 @@ const signUp = catchAsync(async (req, res) => {
 
 // Login
 const login = catchAsync(async (req, res) => {
-    // const { ...loginData } = req.body;
-    // const { user, accessToken, newUser } = await UserServices.loginServices(loginData);
+    const { ...loginData } = req.body;
+    const { user, accessToken, newUser } = await UserServices.loginServices(loginData);
 
     res.status(httpStatus.OK).json({
         success: true,
         message: "User logged in successfully",
-        // data: user || newUser,
-        // accessToken: accessToken,
+        data: user || newUser,
+        accessToken: accessToken,
     });
 });
 
@@ -147,18 +139,6 @@ const changePassword = catchAsync(async (req, res) => {
     });
 });
 
-const deleteUserOwnAccount = catchAsync(async (req, res) => {
-    const userId = req.user._id;
-    const { delete_confirmation } = req.body;
-    await UserServices.deleteUserOwnAccountServices(userId, delete_confirmation);
-
-    sendResponse(res, {
-        success: true,
-        statusCode: httpStatus.OK,
-        message: 'Account scheduled for deletion in 30 days.',
-    });
-});
-
 const getUserById = catchAsync(async (req, res) => {
     const user = req.user;
     // console.log(req.user)
@@ -181,6 +161,5 @@ export const UserControllers = {
     forgotPassword,
     resetPassword,
     changePassword,
-    deleteUserOwnAccount,
     getUserById
 };  
