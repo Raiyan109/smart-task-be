@@ -13,9 +13,30 @@ import { IChangePassword } from "../../types/auth";
 
 
 // Send phone otp
-const signUpServices = async (user_phone: string) => {
+const signUpServices = async (user_phone: string, user_name: string, user_password: string) => {
+  console.log('user_phone >>>>>>>>>', user_phone);
+  console.log('user_name >>>>>>>>>', user_name);
+  console.log('user_password >>>>>>>>>', user_password);
   const existingUser = await userModel.findOne({ user_phone });
 
+  if (existingUser) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Phone number already registered");
+  }
+  if (!user_phone || !user_name || !user_password) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Please provide all required fields");
+  }
+
+  const hashedPassword = await hashPassword(user_password);
+  console.log('hashedPassword >>>>>>>>>', hashedPassword);
+
+  if (!existingUser) {
+    const newUser = await userModel.create({
+      user_phone,
+      user_name,
+      user_password: hashedPassword,
+    });
+    return newUser;
+  }
 
 }
 
@@ -147,21 +168,6 @@ const changePasswordServices = async (user: JwtPayload, payload: IChangePassword
   return result;
 }
 
-// User delete own account
-const deleteUserOwnAccountServices = async (userId: string, delete_confirmation: string) => {
-  if (delete_confirmation !== "DELETE") {
-    throw new AppError(httpStatus.BAD_REQUEST, "Please provide 'delete' to confirm account deletion.");
-  }
-  const user = await userModel.findById(userId);
-
-  if (!user) throw new AppError(
-    httpStatus.NOT_FOUND,
-    "User not found"
-  );
-
-  user.scheduledForDeletionAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
-  await user.save();
-}
 
 // logged in User info
 const getUserByIdServices = async (user_phone_or_email: string) => {
@@ -184,6 +190,5 @@ export const UserServices = {
   forgotPasswordServices,
   resetPasswordServices,
   changePasswordServices,
-  deleteUserOwnAccountServices,
   getUserByIdServices
 };  
