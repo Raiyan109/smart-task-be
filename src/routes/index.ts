@@ -8,6 +8,7 @@ import { SubcategoryRoutes } from '../modules/Subcategory/subcategory.routes';
 import { ProductRoutes } from '../modules/Product/product.routes';
 import { AddressRoutes } from '../modules/Address/address.route';
 import { OrderRoutes } from '../modules/Order/order.route';
+import { AttributeRoutes } from '../modules/Attribute/attribute.route';
 
 
 
@@ -37,6 +38,10 @@ const moduleRoutes = [
     {
         path: '/subcategory',
         route: SubcategoryRoutes,
+    },
+    {
+        path: '/attribute',
+        route: AttributeRoutes,
     },
     {
         path: '/product',
