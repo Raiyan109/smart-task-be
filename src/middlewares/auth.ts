@@ -43,7 +43,7 @@ export const auth = (...requiredRole: TUserRole[]) => {
       //   userData = await AdminModel.findOne({ admin_phone });
       // }
       if (role !== 'user') {
-        userData = await AdminModel.findOne({ admin_phone }).populate('admin_role_id');
+        userData = await AdminModel.findOne({ admin_phone })
       }
 
       if (!userData) {
@@ -68,7 +68,7 @@ export const auth = (...requiredRole: TUserRole[]) => {
       req.user = {
         ...decoded,
         _id: userData._id,
-        permissions: role !== 'user' ? (userData as IAdminInterface).admin_role_id : null
+        // permissions: role !== 'user' ? (userData as IAdminInterface).admin_role_id : null
       };
       next();
     } catch (error) {

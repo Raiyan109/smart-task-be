@@ -93,32 +93,11 @@ const findAllDashboardBanners = catchAsync(async (req, res) => {
   //   });
   // }
 
-  const groupedObj = result.reduce((acc, banner) => {
-    const bannerPosition = banner.banner_position?.trim() || 'Uncategorized';
-
-    const key = `${bannerPosition}`; // unique composite key
-
-    if (!acc[key]) {
-      acc[key] = {
-        banner_position: bannerPosition,
-        banners: [],
-      };
-    }
-
-    acc[key].banners.push(banner);
-    return acc;
-  }, {} as Record<string, {
-    banner_position: string;
-    banners: IBanner[];
-  }>);
-
-  const groupedArray = Object.values(groupedObj);
-
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Dashboard banners retrieved successfully',
-    data: groupedArray,
+    data: result,
   });
 });
 

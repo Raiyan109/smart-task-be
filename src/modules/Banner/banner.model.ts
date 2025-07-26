@@ -3,6 +3,10 @@ import { IBanner } from './banner.interface';
 
 const BannerSchema = new mongoose.Schema<IBanner>(
   {
+    banner_title: {
+      type: String,
+      required: true,
+    },
     banner_image: {
       type: String,
       required: true,
