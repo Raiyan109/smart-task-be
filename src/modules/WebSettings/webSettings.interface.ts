@@ -20,4 +20,6 @@ export interface IWebSettings {
     terms?: string;
     delivery_charge: number;
     vat?: number; // percent
+
+    video_url?: string;
 };

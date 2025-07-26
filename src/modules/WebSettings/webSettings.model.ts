@@ -23,6 +23,8 @@ const WebSettingsSchema = new mongoose.Schema<IWebSettings>(
         terms: { type: String },
         delivery_charge: { type: Number },
         vat: { type: Number }, // percent
+
+        video_url: { type: String },
     },
     {
         timestamps: true,
