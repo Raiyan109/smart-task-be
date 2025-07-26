@@ -87,7 +87,7 @@ const registerAdminServices = async (payload: IAdminInterface) => {
 
 //get all admins
 const getAllAdminsServices = async (queryParams: Record<string, unknown>) => {
-    const modelQuery = AdminModel.find().select('-admin_password').sort({ _id: 1 }).populate('admin_role_id');
+    const modelQuery = AdminModel.find().select('-admin_password').sort({ _id: 1 })
 
     const query = new QueryBuilder(modelQuery, queryParams)
         .search(['admin_name', 'admin_phone']) // Provide searchable fields
@@ -106,7 +106,7 @@ const getAllAdminsServices = async (queryParams: Record<string, unknown>) => {
 
 // logged in admin info
 const getAdminByIdServices = async (admin_phone: string) => {
-    const result = await AdminModel.findOne({ admin_phone }).select('-admin_password').populate('admin_role_id');;
+    const result = await AdminModel.findOne({ admin_phone }).select('-admin_password');
     return result;
 };
 

@@ -7,7 +7,6 @@ export interface IAdminInterface {
     admin_name: string;
     admin_phone: string;
     admin_address?: string;
-    admin_role_id: Types.ObjectId;
     admin_profile?: string;
     admin_profile_key?: string;
     admin_status: "active" | "in-active";

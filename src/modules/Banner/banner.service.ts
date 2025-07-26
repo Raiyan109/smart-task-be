@@ -17,16 +17,13 @@ const createBannerServices = async (banner: IBanner) => {
 
 // Find Banners
 const findBannersServices = async (queryParams: Record<string, unknown>) => {
-  const banner_position = queryParams.banner_position;
   // Build initial query with category filter if provided
   const initialQuery: any = {
     banner_status: {
       $in: ['active']
     }
   };
-  if (banner_position) {
-    initialQuery.banner_position = banner_position;
-  }
+
   const modelQuery = BannerModel.find(initialQuery).sort({ banner_serial: 1 }) // Initial Mongoose query
 
   const query = new QueryBuilder(modelQuery, queryParams)
@@ -46,7 +43,7 @@ export const findAllDashboardBannerServices = async (queryParams: Record<string,
   const modelQuery = BannerModel.find().sort({ banner_serial: 1 });
 
   const query = new QueryBuilder(modelQuery, queryParams)
-    .search(['banner_title_english']) // Provide searchable fields
+    .search(['banner_title']) // Provide searchable fields
     // .filter()
     .sort()
     .paginate()
