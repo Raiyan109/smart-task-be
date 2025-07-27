@@ -49,8 +49,6 @@ const loginAdminServices = async (payload: IAdminLoginInterface) => {
 
 };
 
-
-
 // create an Admin
 const registerAdminServices = async (payload: IAdminInterface) => {
 
