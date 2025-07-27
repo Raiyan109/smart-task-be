@@ -11,7 +11,15 @@ import { IAdminInterface } from '../modules/Admin/admin.interface';
 export const auth = (...requiredRole: TUserRole[]) => {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const token = req.headers.authorization?.split(' ')[1] || req.cookies?.token;
+      // const token = req.headers.authorization?.split(' ')[1] || req.cookies?.token;
+      // Check for token in multiple locations
+      const token =
+        req.headers.authorization?.split(' ')[1] ||
+        req.cookies?.['next-auth.session-token'] ||
+        req.cookies?.token;
+
+      console.log('req.headers >>>>>>>>>', req.headers);
+      console.log('token >>>>>>>>>', token);
       if (!token) {
         res.status(httpStatus.UNAUTHORIZED).json({
           success: false,
@@ -25,6 +33,8 @@ export const auth = (...requiredRole: TUserRole[]) => {
         token,
         config.jwt_access_secret as string,
       ) as JwtPayload;
+
+      console.log('decoded >>>>>>>>>', decoded);
 
       const { role, user_phone, admin_phone, _id } = decoded;
 
@@ -46,6 +56,8 @@ export const auth = (...requiredRole: TUserRole[]) => {
         userData = await AdminModel.findOne({ admin_phone })
       }
 
+      console.log('userData >>>>>>>>>', userData);
+
       if (!userData) {
         res.status(httpStatus.UNAUTHORIZED).json({
           success: false,
@@ -55,14 +67,14 @@ export const auth = (...requiredRole: TUserRole[]) => {
         return;
       }
 
-      if (requiredRole && !requiredRole.includes(role)) {
-        res.status(httpStatus.UNAUTHORIZED).json({
-          success: false,
-          statusCode: 401,
-          message: 'You have no access to this route',
-        });
-        return;
-      }
+      // if (requiredRole && !requiredRole.includes(role)) {
+      //   res.status(httpStatus.UNAUTHORIZED).json({
+      //     success: false,
+      //     statusCode: 401,
+      //     message: 'You have no access to this route',
+      //   });
+      //   return;
+      // }
 
       // req.user = decoded;
       req.user = {
