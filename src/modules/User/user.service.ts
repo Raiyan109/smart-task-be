@@ -12,7 +12,7 @@ import { JwtPayload } from "jsonwebtoken";
 import { IChangePassword } from "../../types/auth";
 
 
-// Send phone otp
+// Sign up
 const signUpServices = async (user_phone: string, user_name: string, user_password: string) => {
   console.log('user_phone >>>>>>>>>', user_phone);
   console.log('user_name >>>>>>>>>', user_name);
@@ -41,7 +41,7 @@ const signUpServices = async (user_phone: string, user_name: string, user_passwo
 }
 
 
-// Login user with phone number and OTP
+// Login user with phone number and password
 const loginServices = async (payload: IUserInterface) => {
   const { user_phone, user_password } = payload;
   if (!user_phone || !user_password) {

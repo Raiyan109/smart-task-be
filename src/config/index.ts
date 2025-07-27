@@ -18,6 +18,8 @@ export default {
     },
     baseApiWebLocal: 'http://localhost:3000',
     // baseApiWebLive: '',
+
+    NEXTAUTH_SECRET: 'QQGl+EDJZB+fl075i6NkSLexv2hw8rT0OmPoLMVoTNE='
 }
 
 // export default {

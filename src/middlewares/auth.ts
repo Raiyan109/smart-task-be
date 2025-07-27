@@ -1,17 +1,22 @@
-import { NextFunction, Request, RequestHandler, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import config from '../config';
 import { TUserRole } from '../modules/User/user.interface';
-import catchAsync from '../utils/catchAsync';
 import userModel from '../modules/User/user.model';
 import AdminModel from '../modules/Admin/admin.model';
-import { IAdminInterface } from '../modules/Admin/admin.interface';
+
 
 export const auth = (...requiredRole: TUserRole[]) => {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const token = req.headers.authorization?.split(' ')[1] || req.cookies?.token;
+      // const token = req.headers.authorization?.split(' ')[1] || req.cookies?.token;
+      // Check for token in multiple locations
+      const token =
+        req.headers.authorization?.split(' ')[1] ||
+        req.cookies?.['next-auth.session-token'] ||
+        req.cookies?.token;
+
       if (!token) {
         res.status(httpStatus.UNAUTHORIZED).json({
           success: false,
@@ -55,14 +60,14 @@ export const auth = (...requiredRole: TUserRole[]) => {
         return;
       }
 
-      if (requiredRole && !requiredRole.includes(role)) {
-        res.status(httpStatus.UNAUTHORIZED).json({
-          success: false,
-          statusCode: 401,
-          message: 'You have no access to this route',
-        });
-        return;
-      }
+      // if (requiredRole && !requiredRole.includes(role)) {
+      //   res.status(httpStatus.UNAUTHORIZED).json({
+      //     success: false,
+      //     statusCode: 401,
+      //     message: 'You have no access to this route',
+      //   });
+      //   return;
+      // }
 
       // req.user = decoded;
       req.user = {

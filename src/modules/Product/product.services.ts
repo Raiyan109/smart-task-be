@@ -24,10 +24,6 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
   const searchTerm = queryParams?.searchTerm as string;
   const category_name = queryParams?.category_name as string;
   const subcategory_name = queryParams?.subcategory_name as string;
-  const childcategory_name = queryParams?.childcategory_name as string;
-
-  console.log(childcategory_name);
-
 
   let page = parseInt(queryParams?.page as string) || 1;
   let limit = parseInt(queryParams?.limit as string) || 100;
@@ -36,21 +32,14 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
   const aggregationPipeline: any[] = [
     {
       $lookup: {
-        from: 'brands',
-        localField: 'brand_id',
-        foreignField: '_id',
-        as: 'brand_id',
-      },
-    },
-    { $unwind: { path: '$brand_id', preserveNullAndEmptyArrays: true } },
-
-    {
-      $lookup: {
         from: 'categories',
         localField: 'category_id',
         foreignField: '_id',
         as: 'category_id',
-      },
+        pipeline: [
+          { $project: { category_name: 1, _id: 0 } } // Only include category_name
+        ]
+      }
     },
     { $unwind: { path: '$category_id', preserveNullAndEmptyArrays: true } },
 
@@ -60,19 +49,24 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
         localField: 'subcategory_id',
         foreignField: '_id',
         as: 'subcategory_id',
-      },
+        pipeline: [
+          { $project: { subcategory_name: 1, _id: 0 } } // Only include subcategory_name
+        ]
+      }
     },
     { $unwind: { path: '$subcategory_id', preserveNullAndEmptyArrays: true } },
-
     {
-      $lookup: {
-        from: 'childcategories',
-        localField: 'childcategory_id',
-        foreignField: '_id',
-        as: 'childcategory_id',
-      },
-    },
-    { $unwind: { path: '$childcategory_id', preserveNullAndEmptyArrays: true } },
+      $project: {
+        product_name: 1,
+        product_price: 1,
+        product_discount_price: 1,
+        thumbnail_image: 1,
+        product_status: 1,
+        product_quantity: 1,
+        category_id: 1,
+        subcategory_id: 1,
+      }
+    }
   ];
 
   // Filter by category/subcategory/childcategory names
@@ -90,11 +84,6 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
     });
   }
 
-  if (childcategory_name) {
-    nameFilterConditions.push({
-      'childcategory_id.childcategory_name': { $regex: childcategory_name, $options: 'i' },
-    });
-  }
 
   if (nameFilterConditions.length > 0) {
     aggregationPipeline.push({
@@ -285,9 +274,7 @@ const findSingleProductServices = async (id: string) => {
     product_status: { $in: ['active', 'temporary-in-active'] } // Ensure the product is active or temporarily inactive
   })
     .populate('category_id')
-    .populate('childcategory_id')
     .populate('subcategory_id')
-    .populate('brand_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
 
@@ -295,10 +282,7 @@ const findSingleProductServices = async (id: string) => {
     throw new AppError(404, "Product Not Found !");
   }
 
-  // return {
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // };
+  return product
 }
 
 // get products by IDs (cart)
