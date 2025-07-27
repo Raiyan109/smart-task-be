@@ -1,12 +1,11 @@
-import { NextFunction, Request, RequestHandler, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import config from '../config';
 import { TUserRole } from '../modules/User/user.interface';
-import catchAsync from '../utils/catchAsync';
 import userModel from '../modules/User/user.model';
 import AdminModel from '../modules/Admin/admin.model';
-import { IAdminInterface } from '../modules/Admin/admin.interface';
+
 
 export const auth = (...requiredRole: TUserRole[]) => {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -18,8 +17,6 @@ export const auth = (...requiredRole: TUserRole[]) => {
         req.cookies?.['next-auth.session-token'] ||
         req.cookies?.token;
 
-      console.log('req.headers >>>>>>>>>', req.headers);
-      console.log('token >>>>>>>>>', token);
       if (!token) {
         res.status(httpStatus.UNAUTHORIZED).json({
           success: false,
@@ -33,8 +30,6 @@ export const auth = (...requiredRole: TUserRole[]) => {
         token,
         config.jwt_access_secret as string,
       ) as JwtPayload;
-
-      console.log('decoded >>>>>>>>>', decoded);
 
       const { role, user_phone, admin_phone, _id } = decoded;
 
@@ -55,8 +50,6 @@ export const auth = (...requiredRole: TUserRole[]) => {
       if (role !== 'user') {
         userData = await AdminModel.findOne({ admin_phone })
       }
-
-      console.log('userData >>>>>>>>>', userData);
 
       if (!userData) {
         res.status(httpStatus.UNAUTHORIZED).json({
