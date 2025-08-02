@@ -18,7 +18,6 @@ const postProductServices = async (
   return createProduct[0];
 };
 
-
 // get all dashboard products
 export const findAllDashboardProductServices = async (queryParams: Record<string, unknown>) => {
   const searchTerm = queryParams?.searchTerm as string;
@@ -138,7 +137,7 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
   };
 };
 
-//get all active products for all products page
+// get all active products for all products page
 const findAllProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
   // Extract category_id from query params if it exists
   const categoryId = queryParams.category_id || queryParams.categoryId; // ✅ handle both cases
@@ -221,7 +220,7 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
   return { products, totalCount };
 }
 
-//get all active products for search
+// get all active products for search
 const findSearchProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
 
   const products = await ProductModel.find({ product_status: { $in: ['active', 'temporary-in-active'] } }).lean();
