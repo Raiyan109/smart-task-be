@@ -201,7 +201,7 @@ export const findSingleCategoryServices = async (_id: string) => {
 
 // Category wise product page single category with subcategories
 export const findCategoryWisePageSingleCategoryServices = async (_id: string) => {
-  const category = await CategoryModel.findOne({ _id: _id, category_status: 'active' })
+  const category = await CategoryModel.findOne({ category_slug: _id, category_status: 'active' })
     .select('-category_is_featured_show -category_status -category_logo_key -category_banner')
     .lean()
 
