@@ -155,7 +155,7 @@ export const deleteSubcategoryServices = async (
 
 // Find a single category
 export const findSingleSubcategoryServices = async (_id: string) => {
-  const subcategory = await SubcategoryModel.findOne({ _id: _id, subcategory_status: 'active' })
+  const subcategory = await SubcategoryModel.findOne({ subcategory_slug: _id, subcategory_status: 'active' })
     .select('-subcategory_status -subcategory_logo_key -subcategory_banner -subcategory_slug -category_id -subcategory_banner_key')
   return subcategory
 }
