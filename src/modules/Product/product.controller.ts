@@ -361,19 +361,6 @@ const findProductsByCategory = catchAsync(async (req, res, next: NextFunction) =
   // Step 1: Fetch products using the service
   const result = await ProductServices.findProductsByCategoryServices(query);
 
-  //console.log(products.length);
-
-
-  // Step 2: Check if no data is found
-  // if (!result || result.length === 0) {
-  //   return sendResponse(res, {
-  //     success: true,
-  //     statusCode: httpStatus.NO_CONTENT,
-  //     message: 'No data found.',
-  //     data: [],
-  //   });
-  // }
-
   // Step 3: Send the response
   sendResponse(res, {
     success: true,
