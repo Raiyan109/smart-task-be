@@ -9,15 +9,15 @@ const router = express.Router();
 router
     .route("/")
     .get(ProductControllers.findAllProduct)
-    .post(  FileUploadHelper.ImageUpload.any(), ProductControllers.postProduct)
-    .patch(auth('admin'),  FileUploadHelper.ImageUpload.any(), ProductControllers.updateProduct)
-    .delete(auth('admin'),  ProductControllers.deleteProduct);
+    .post(FileUploadHelper.ImageUpload.any(), ProductControllers.postProduct)
+    .patch(auth('admin'), FileUploadHelper.ImageUpload.any(), ProductControllers.updateProduct)
+    .delete(auth('admin'), ProductControllers.deleteProduct);
 
 router.route('/search').get(ProductControllers.findSearchProduct)
-router.route('/dashboard').get(auth('admin'),  ProductControllers.findAllDashboardProduct)
+router.route('/dashboard').get(auth('admin'), ProductControllers.findAllDashboardProduct)
 
 // get products by category
-router.route('/categories/:slug').post(ProductControllers.findProductsByCategory)
+router.route('/categories/:slug').get(ProductControllers.findProductsByCategory)
 
 // get products by ids (cart)
 router.route('/ids').post(ProductControllers.findProductsByIds)
