@@ -7,6 +7,7 @@ import {
   deleteCategoryServices,
   findAllCategoryServices,
   findAllDashboardCategoryServices,
+  findCategoryWisePageSingleCategoryServices,
   findFeaturedCategoryServices,
   findNavbarCategoryServices,
   findSingleCategoryServices,
@@ -212,6 +213,23 @@ export const findSingleCategory: RequestHandler = async (
     statusCode: httpStatus.OK,
     success: true,
     message: "Single Category Found Successfully !",
+    data: result,
+  });
+}
+
+// Category wise product page single category with subcategories
+export const findCategoryWisePageSingleCategory: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<ICategoryInterface | any> => {
+  const { _id } = req.params
+
+  const result = await findCategoryWisePageSingleCategoryServices(_id);
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Category wise product page single category found successfully !",
     data: result,
   });
 }

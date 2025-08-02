@@ -103,7 +103,7 @@ export const findAllDashboardCategoryServices = async (
   return findCategory;
 };
 
-// GET navbar categories
+// Find navbar categories
 // Find Category
 export const findNavbarCategoryServices = async () => {
   const navbarCategories = await CategoryModel.find({ category_status: 'active' }, {
@@ -196,8 +196,41 @@ export const findFeaturedCategoryServices = async () => {
 export const findSingleCategoryServices = async (_id: string) => {
   const category = await CategoryModel.findOne({ _id: _id, category_status: 'active' })
     .select('-category_is_featured_show -category_status -category_logo_key -category_logo')
-  console.log('category >>>>>>>>>', category);
   return category
+}
+
+// Category wise product page single category with subcategories
+export const findCategoryWisePageSingleCategoryServices = async (_id: string) => {
+  const category = await CategoryModel.findOne({ _id: _id, category_status: 'active' })
+    .select('-category_is_featured_show -category_status -category_logo_key -category_logo')
+    .lean()
+
+  const subcategories = await SubcategoryModel.find(
+    { subcategory_status: 'active' },
+    {
+      subcategory_name: 1,
+      subcategory_logo: 1,
+      subcategory_banner: 1,
+      subcategory_slug: 1,
+      subcategory_serial: 1,
+      category_id: 1,
+    }
+  )
+    .sort({ subcategory_serial: 1 })
+    .lean();
+
+  const catSubs = subcategories.filter(sub => sub.category_id.equals(category?._id));
+  return {
+    ...category,
+    subcategories: catSubs.map(sub => ({
+      _id: sub._id,
+      subcategory_name: sub.subcategory_name,
+      subcategory_logo: sub.subcategory_logo,
+      subcategory_banner: sub.subcategory_banner,
+      subcategory_slug: sub.subcategory_slug,
+      subcategory_serial: sub.subcategory_serial,
+    })),
+  };
 }
 
 // Update a Category

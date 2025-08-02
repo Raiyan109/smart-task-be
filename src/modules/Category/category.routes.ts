@@ -3,6 +3,7 @@ import {
   deleteACategoryInfo,
   findAllCategory,
   findAllDashboardCategory,
+  findCategoryWisePageSingleCategory,
   findFeaturedCategory,
   findNavbarCategory,
   findSingleCategory,
@@ -49,5 +50,7 @@ router.route("/featured").get(findFeaturedCategory);
 //get single category
 router.route("/:_id").get(findSingleCategory)
 
+// Category wise product page single category with subcategories
+router.route("/products/:_id").get(findCategoryWisePageSingleCategory)
 
 export const CategoryRoutes = router;
