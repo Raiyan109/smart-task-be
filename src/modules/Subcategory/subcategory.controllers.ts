@@ -5,7 +5,7 @@ import slugify from "slugify";
 
 import { ISubcategoryInterface, subcategorySearchableField } from "./subcategory.interface";
 import SubcategoryModel from "./subcategory.model";
-import { deleteSubcategoryServices, findAllDashboardSubcategoryServices, findAllGrocerySubcategoryServices, findAllSubcategoryServices, postSubcategoryServices, updateSubcategoryServices } from "./subcategory.services";
+import { deleteSubcategoryServices, findAllDashboardSubcategoryServices, findAllGrocerySubcategoryServices, findAllSubcategoryServices, findSingleSubcategoryServices, postSubcategoryServices, updateSubcategoryServices } from "./subcategory.services";
 import AppError from "../../errors/AppError";
 import { FileUploadHelper } from "../../helpers/FileUploadHelper";
 import sendResponse from "../../utils/sendResponse";
@@ -463,6 +463,23 @@ export const deleteASubcategoryInfo = async (
     next(error);
   }
 };
+
+// Single subcategory
+export const findSingleSubCategory: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<ISubcategoryInterface | any> => {
+  const { _id } = req.params
+
+  const result = await findSingleSubcategoryServices(_id);
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Single subcategory found successfully !",
+    data: result,
+  });
+}
 
 
 // //get single category item

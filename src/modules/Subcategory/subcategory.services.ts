@@ -113,7 +113,7 @@ export const findAllDashboardSubcategoryServices = async (
 
 // Find Sub Category
 export const findAllGrocerySubcategoryServices = async (searchTerm: any): Promise<ISubcategoryInterface[] | []> => {
-  const findSubcategory: ISubcategoryInterface[] | [] = await SubcategoryModel.find({category_id: '682467fb3f5c881dc43b21f7'})
+  const findSubcategory: ISubcategoryInterface[] | [] = await SubcategoryModel.find({ category_id: '682467fb3f5c881dc43b21f7' })
     .sort({ subcategory_serial: 1 })
   // .select("-__v");
   return findSubcategory;
@@ -152,3 +152,10 @@ export const deleteSubcategoryServices = async (
   );
   return Subcategory;
 };
+
+// Find a single category
+export const findSingleSubcategoryServices = async (_id: string) => {
+  const subcategory = await SubcategoryModel.findOne({ _id: _id, subcategory_status: 'active' })
+    .select('-subcategory_status -subcategory_logo_key -subcategory_banner -subcategory_slug -category_id -subcategory_banner_key')
+  return subcategory
+}

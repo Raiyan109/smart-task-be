@@ -16,14 +16,29 @@ const createSettingsServices = async (settings: IWebSettings) => {
 };
 
 // Find Settings
-const getSettingsServices = async () => {
-    const result = await WebSettingsModel.find();
-    return result[0];
+// const getSettingsServices = async () => {
+//     const result = await WebSettingsModel.find();
+//     return result[0];
+// };
+// Service
+const getSettingsServices = async (fields?: string[]) => {
+    let projection: Record<string, 1> | undefined = undefined;
+
+    if (fields && fields.length > 0) {
+        projection = fields.reduce((acc, field) => {
+            acc[field] = 1;
+            return acc;
+        }, {} as Record<string, 1>);
+    }
+
+    const result = await WebSettingsModel.findOne({}, projection);
+    return result;
 };
+
 
 // Update Settings
 const updateSettingsServices = async (payload: Partial<IWebSettings>) => {
-    
+
     const updatedSettings = await WebSettingsModel.findOneAndUpdate({}, payload, {
         new: true,
         runValidators: true,
