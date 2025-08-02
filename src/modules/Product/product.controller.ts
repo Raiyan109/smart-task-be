@@ -354,22 +354,36 @@ const findSearchProduct = catchAsync(async (req, res, next: NextFunction) => {
   });
 });
 
-const findProductsByCategory = catchAsync(async (req, res, next: NextFunction) => {
-  const query = req.query; // Get all query parameters
+// const findProductsByCategory = catchAsync(async (req, res, next: NextFunction) => {
+//   const query = req.query; // Get all query parameters
 
 
-  // Step 1: Fetch products using the service
-  const result = await ProductServices.findProductsByCategoryServices(query);
+//   // Step 1: Fetch products using the service
+//   const result = await ProductServices.findProductsByCategoryServices(query);
 
-  // Step 3: Send the response
+//   // Step 3: Send the response
+//   sendResponse(res, {
+//     success: true,
+//     statusCode: httpStatus.OK,
+//     message: 'Search Products retrieved successfully',
+//     // totalData: totalCount,
+//     data: result,
+//   });
+// });
+const findProductsByCategory = catchAsync(async (req, res, next) => {
+  const result = await ProductServices.findProductsByCategoryServices({
+    ...req.query,
+    slug: req.params.slug
+  });
+
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'Search Products retrieved successfully',
-    // totalData: totalCount,
+    message: 'Products by category retrieved successfully',
     data: result,
   });
 });
+
 
 // get single dashboard product
 const findSingleDashboardProduct = catchAsync(async (req, res, next: NextFunction) => {

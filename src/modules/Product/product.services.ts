@@ -1,5 +1,5 @@
 
-import mongoose from "mongoose";
+import mongoose, { PipelineStage } from "mongoose";
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
 import { additionalImagesArray, IProductInterface, productSearchableField } from "./product.interface";
@@ -237,9 +237,137 @@ const findSearchProductServices = async (queryParams: Record<string, unknown>): 
 }
 
 // get products by category
-const findProductsByCategoryServices = async (queryParams: Record<string, unknown>) => {
+// const findProductsByCategoryServices = async (queryParams: Record<string, unknown>) => {
 
-}
+// }
+export const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
+  const {
+    slug,
+    availability,
+    min_price,
+    max_price,
+    sort_by,
+    page = 1,
+    limit = 10,
+  } = queryParams;
+
+  const skip = (Number(page) - 1) * Number(limit);
+
+  const pipeline: PipelineStage[] = [];
+
+  // 1. Match category by slug
+  pipeline.push({
+    $lookup: {
+      from: 'categories',
+      localField: 'category_id',
+      foreignField: '_id',
+      as: 'category',
+    },
+  });
+  pipeline.push({ $unwind: '$category' });
+  pipeline.push({ $match: { 'category.category_slug': slug } });
+  pipeline.push({ $match: { product_status: 'active' } });
+
+
+  pipeline.push({
+    $project: {
+      product_name: 1,
+      product_price: 1,
+      product_discount_price: 1,
+      thumbnail_image: 1,
+      product_slug: 1,
+      discount_show: 1,
+      product_quantity: 1,
+      category_id: {
+        _id: '$category._id',
+        category_slug: '$category.category_slug'
+      },
+    }
+  });
+  // 2. Lookup variations
+  pipeline.push({
+    $lookup: {
+      from: 'variations',
+      localField: '_id',
+      foreignField: 'product_id',
+      as: 'variations',
+    },
+  });
+
+  // 3. Calculate effective price and quantity
+  pipeline.push({
+    $addFields: {
+      effective_price: {
+        $cond: [
+          { $gt: [{ $size: '$variations' }, 0] },
+          {
+            $min: {
+              $map: {
+                input: '$variations',
+                as: 'v',
+                in: {
+                  $ifNull: ['$$v.variation_discount_price', '$$v.variation_price']
+                }
+              }
+            }
+          },
+          { $ifNull: ['$product_discount_price', '$product_price'] }
+        ]
+      },
+      total_quantity: {
+        $cond: [
+          { $gt: [{ $size: '$variations' }, 0] },
+          { $sum: '$variations.variation_quantity' },
+          '$product_quantity'
+        ]
+      }
+    }
+  });
+
+  // 4. Availability filter
+  if (availability) {
+    if (availability === 'in-stock') {
+      pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+    } else if (availability === 'out-of-stock') {
+      pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+    }
+  }
+
+  // 5. Price filter
+  if (min_price) {
+    pipeline.push({ $match: { effective_price: { $gte: Number(min_price) } } });
+  }
+  if (max_price) {
+    pipeline.push({ $match: { effective_price: { $lte: Number(max_price) } } });
+  }
+
+  // 6. Sorting
+  const sortOptions: Record<string, any> = {
+    featured: { popular_product_show: -1 },
+    best_selling: { product_order_count: -1 },
+    alphabetical_az: { product_name: 1 },
+    alphabetical_za: { product_name: -1 },
+    price_low_high: { effective_price: 1 },
+    price_high_low: { effective_price: -1 },
+    date_old_new: { createdAt: 1 },
+    date_new_old: { createdAt: -1 },
+  };
+
+  if (sort_by && sortOptions[sort_by]) {
+    pipeline.push({ $sort: sortOptions[sort_by] });
+  } else {
+    pipeline.push({ $sort: { createdAt: -1 } });
+  }
+
+  // 7. Pagination
+  pipeline.push({ $skip: skip });
+  pipeline.push({ $limit: Number(limit) });
+
+  // Execute aggregation
+  const products = await ProductModel.aggregate(pipeline);
+
+  return products;
+};
 
 // get single dashboard product
 const findSingleDashboardProductServices = async (productId: string) => {
