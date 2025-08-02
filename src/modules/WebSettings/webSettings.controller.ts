@@ -56,14 +56,39 @@ const createSettings = catchAsync(async (req, res) => {
 });
 
 
-const getSettings = catchAsync(async (req, res) => {
-    const result = await WebSettingsService.getSettingsServices();
+// const getSettings = catchAsync(async (req, res) => {
+//     const result = await WebSettingsService.getSettingsServices();
 
-    // Check if the database collection is empty or no matching data is found
+//     // Check if the database collection is empty or no matching data is found
+//     if (!result) {
+//         return sendResponse(res, {
+//             success: false,
+//             statusCode: httpStatus.NOT_FOUND,
+//             message: 'No data found.',
+//             data: [],
+//         });
+//     }
+
+//     sendResponse(res, {
+//         success: true,
+//         statusCode: httpStatus.OK,
+//         message: 'Settings retrieved successfully',
+//         data: result,
+//     });
+// });
+
+// Controller
+const getSettings = catchAsync(async (req, res) => {
+    const fields = req.query.fields
+        ? (req.query.fields as string).split(',').map(field => field.trim())
+        : undefined;
+
+    const result = await WebSettingsService.getSettingsServices(fields);
+
     if (!result) {
         return sendResponse(res, {
-            success: false,
-            statusCode: httpStatus.NOT_FOUND,
+            success: true,
+            statusCode: httpStatus.NO_CONTENT,
             message: 'No data found.',
             data: [],
         });
@@ -76,6 +101,7 @@ const getSettings = catchAsync(async (req, res) => {
         data: result,
     });
 });
+
 
 const updateSettings = catchAsync(async (req, res) => {
     // Fetch existing settings from DB to get old image keys
