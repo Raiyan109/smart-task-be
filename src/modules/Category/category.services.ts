@@ -202,7 +202,7 @@ export const findSingleCategoryServices = async (_id: string) => {
 // Category wise product page single category with subcategories
 export const findCategoryWisePageSingleCategoryServices = async (_id: string) => {
   const category = await CategoryModel.findOne({ _id: _id, category_status: 'active' })
-    .select('-category_is_featured_show -category_status -category_logo_key -category_logo')
+    .select('-category_is_featured_show -category_status -category_logo_key -category_banner')
     .lean()
 
   const subcategories = await SubcategoryModel.find(
@@ -210,7 +210,6 @@ export const findCategoryWisePageSingleCategoryServices = async (_id: string) =>
     {
       subcategory_name: 1,
       subcategory_logo: 1,
-      subcategory_banner: 1,
       subcategory_slug: 1,
       subcategory_serial: 1,
       category_id: 1,
@@ -226,7 +225,6 @@ export const findCategoryWisePageSingleCategoryServices = async (_id: string) =>
       _id: sub._id,
       subcategory_name: sub.subcategory_name,
       subcategory_logo: sub.subcategory_logo,
-      subcategory_banner: sub.subcategory_banner,
       subcategory_slug: sub.subcategory_slug,
       subcategory_serial: sub.subcategory_serial,
     })),
