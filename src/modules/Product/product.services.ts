@@ -2,7 +2,7 @@
 import mongoose, { PipelineStage } from "mongoose";
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
-import { additionalImagesArray, IProductInterface, productSearchableField } from "./product.interface";
+import { additionalImagesArray, attributesArray, IProductInterface, productSearchableField } from "./product.interface";
 import ProductModel from "./product.model";
 import VariationModel from "../Variation/variation.model";
 
@@ -401,7 +401,8 @@ const findSingleProductServices = async (id: string) => {
     product_discount_price: 1,
     thumbnail_image: 1,
     additional_images: 1,
-    is_variation: 1
+    is_variation: 1,
+    attributes_details: 1,
   })
     // .populate('category_id')
     // .populate('subcategory_id')
@@ -417,6 +418,13 @@ const findSingleProductServices = async (id: string) => {
   if (product?.is_variation) {
     const variations = await VariationModel.find({
       product_id: product?._id,
+    }, {
+      variation_alert_quantity: 0,
+      variation_barcode: 0,
+      variation_barcode_image: 0,
+      variation_sku: 0,
+      product_id: 0,
+
     })
       .select("-__v")
       .lean();
@@ -432,12 +440,18 @@ const findSingleProductServices = async (id: string) => {
 
       return { ...variation };
     });
+
+    // const attributesMap = {};
+    // product.attributes_details?.forEach((attr: attributesArray) => {
+    //   attributesMap[attr?.attribute_name] = attr?.attribute_values.map(val => val.attribute_value_name);
+    // });
+
     return { ...product, variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
   } else {
     const discountPercentage = product.product_discount_price && (product?.product_price ?? 0)
       ? Math.round((((product?.product_price ?? 0) - product.product_discount_price) / (product?.product_price ?? 1)) * 100)
       : 0;
-    return { ...product,  discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
+    return { ...product, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
   }
   // return product
 }
