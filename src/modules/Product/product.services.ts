@@ -4,6 +4,7 @@ import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
 import { additionalImagesArray, IProductInterface, productSearchableField } from "./product.interface";
 import ProductModel from "./product.model";
+import VariationModel from "../Variation/variation.model";
 
 
 // Create A Product
@@ -57,6 +58,7 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
     {
       $project: {
         product_name: 1,
+        product_slug: 1,
         product_price: 1,
         product_discount_price: 1,
         thumbnail_image: 1,
@@ -194,30 +196,23 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
   // Step 3: Execute the query to get the products
   const products = await query.modelQuery;
 
-  // Add availability check to each product
-  // const productsWithAvailability = products.map(product => ({
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // }))
+  const productsWithVariations = await Promise.all(
+    products.map(async (product) => {
+      if (product?.is_variation) {
+        const variations = await VariationModel.find({
+          product_id: product?._id,
+        })
+          .select("-__v")
+          .lean();
 
-  // Step 4: For each product, conditionally fetch variations if is_variation is true
-  // const productsWithVariations = await Promise.all(
-  //   products.map(async (product) => {
-  //     if (product?.is_variation) {
-  //       const variations = await VariationModel.find({
-  //         product_id: product?._id,
-  //       })
-  //         .select("-__v")
-  //         .lean();
-
-  //       return { ...product, variations };
-  //     } else {
-  //       return { ...product, variations: [] };
-  //     }
-  //   })
-  // );
+        return { ...product, variations };
+      } else {
+        return { ...product, variations: [] };
+      }
+    })
+  );
   const totalCount = await ProductModel.countDocuments(query.modelQuery.getFilter());
-  return { products, totalCount };
+  return { products: productsWithVariations, totalCount };
 }
 
 // get all active products for search
@@ -399,9 +394,17 @@ const findSingleProductServices = async (id: string) => {
   const product = await ProductModel.findOne({
     product_slug: id,
     product_status: { $in: ['active', 'temporary-in-active'] } // Ensure the product is active or temporarily inactive
+  }, {
+    product_name: 1,
+    product_quantity: 1,
+    product_price: 1,
+    product_discount_price: 1,
+    thumbnail_image: 1,
+    additional_images: 1,
+    is_variation: 1
   })
-    .populate('category_id')
-    .populate('subcategory_id')
+    // .populate('category_id')
+    // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
 
@@ -409,7 +412,34 @@ const findSingleProductServices = async (id: string) => {
     throw new AppError(404, "Product Not Found !");
   }
 
-  return product
+  let discountPercentage = 0;
+
+  if (product?.is_variation) {
+    const variations = await VariationModel.find({
+      product_id: product?._id,
+    })
+      .select("-__v")
+      .lean();
+
+    const variationsWithDiscount = variations.map(variation => {
+      const price = variation.variation_price;
+      const discountPrice = variation.variation_discount_price;
+
+
+      if (price && discountPrice) {
+        discountPercentage = Math.round(((price - discountPrice) / price) * 100);
+      }
+
+      return { ...variation };
+    });
+    return { ...product, variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
+  } else {
+    const discountPercentage = product.product_discount_price && (product?.product_price ?? 0)
+      ? Math.round((((product?.product_price ?? 0) - product.product_discount_price) / (product?.product_price ?? 1)) * 100)
+      : 0;
+    return { ...product,  discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
+  }
+  // return product
 }
 
 // get products by IDs (cart)
