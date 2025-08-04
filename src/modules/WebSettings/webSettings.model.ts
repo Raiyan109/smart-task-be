@@ -24,7 +24,26 @@ const WebSettingsSchema = new mongoose.Schema<IWebSettings>(
         delivery_charge: { type: Number },
         vat: { type: Number }, // percent
 
-        video_url: { type: String },
+        // Video component
+        // video_url: { type: String },
+        // video_subtitle: { type: String },
+        // video_title: { type: String },
+        // video_description: { type: String },
+
+        // Shipping configuration
+        shipping_days_outside_dhaka: { type: String },
+        shipping_charge_outside_dhaka: { type: String },
+        shipping_days_inside_dhaka: { type: String },
+        shipping_charge_inside_dhaka: { type: String },
+
+        // Currency
+        currency_symbol: { type: String },
+        currency_code: { type: String },
+
+        // OTP by phone credentials
+        otp_phone_user: { type: String },
+        otp_phone_password: { type: String },
+        otp_phone_body: { type: String },
     },
     {
         timestamps: true,
