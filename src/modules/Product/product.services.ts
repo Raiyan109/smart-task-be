@@ -232,9 +232,6 @@ const findSearchProductServices = async (queryParams: Record<string, unknown>): 
 }
 
 // get products by category
-// const findProductsByCategoryServices = async (queryParams: Record<string, unknown>) => {
-
-// }
 export const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
   const {
     slug,
