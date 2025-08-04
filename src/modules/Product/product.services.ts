@@ -55,6 +55,30 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
       }
     },
     { $unwind: { path: '$subcategory_id', preserveNullAndEmptyArrays: true } },
+    // Add lookup for variations
+    {
+      $lookup: {
+        from: 'variations',
+        localField: '_id',
+        foreignField: 'product_id',
+        as: 'variations',
+        pipeline: [
+          { $project: { __v: 0 } } // Exclude __v field from variations
+        ]
+      }
+    },
+    // Only include variations if is_variation is true
+    {
+      $addFields: {
+        variations: {
+          $cond: {
+            if: { $eq: ['$is_variation', true] },
+            then: '$variations',
+            else: []
+          }
+        }
+      }
+    },
     {
       $project: {
         product_name: 1,
@@ -66,6 +90,8 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
         product_quantity: 1,
         category_id: 1,
         subcategory_id: 1,
+        is_variation: 1,
+        variations: 1
       }
     }
   ];
@@ -98,8 +124,7 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
       $match: {
         $or: [
           { product_name: { $regex: searchTerm, $options: 'i' } },
-          { 'brand_id.brand_name': { $regex: searchTerm, $options: 'i' } },
-          //{ 'category_id.category_name': { $regex: searchTerm, $options: 'i' } },
+          { 'category_id.category_name': { $regex: searchTerm, $options: 'i' } },
           // { 'subcategory_id.subcategory_name': { $regex: searchTerm, $options: 'i' } },
           // { 'childcategory_id.childcategory_name': { $regex: searchTerm, $options: 'i' } },
         ],
