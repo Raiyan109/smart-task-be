@@ -9,6 +9,7 @@ import {
   categorySearchableField,
 } from "./category.interface";
 import CategoryModel from "./category.model";
+import mongoose from "mongoose"; // for ObjectId.equals()
 
 // Create A Category
 export const postCategoryServices = async (
@@ -194,7 +195,7 @@ export const findNavbarCategoryServices = async () => {
 //   return featuredCategories
 // };
 
-import mongoose from "mongoose"; // for ObjectId.equals()
+
 
 export const findFeaturedCategoryServices = async () => {
   const categories = await CategoryModel.find(
@@ -247,19 +248,19 @@ export const findFeaturedCategoryServices = async () => {
         if (product.is_variation) {
           productVariations = variations
             .filter(v => v.product_id.toString() === product._id.toString())
-            // .map(variation => {
-            //   const price = variation.variation_price;
-            //   const discountPrice = variation.variation_discount_price;
-            //   let discount_percentage = 0;
+          // .map(variation => {
+          //   const price = variation.variation_price;
+          //   const discountPrice = variation.variation_discount_price;
+          //   let discount_percentage = 0;
 
-            //   if (price && discountPrice) {
-            //     discount_percentage = Math.round(((price - discountPrice) / price) * 100);
-            //   }
+          //   if (price && discountPrice) {
+          //     discount_percentage = Math.round(((price - discountPrice) / price) * 100);
+          //   }
 
-            //   return {
-            //     ...variation,
-            //   };
-            // });
+          //   return {
+          //     ...variation,
+          //   };
+          // });
         }
 
         return {
