@@ -24,10 +24,15 @@ const findBannersServices = async (queryParams: Record<string, unknown>) => {
     }
   };
 
-  const modelQuery = BannerModel.find(initialQuery).sort({ banner_serial: 1 }) // Initial Mongoose query
+  const modelQuery = BannerModel.find(initialQuery, {
+    banner_title: 1,
+    banner_description: 1,
+    banner_image: 1,
+    banner_path: 1,
+  }).sort({ banner_serial: 1 }) // Initial Mongoose query
 
   const query = new QueryBuilder(modelQuery, queryParams)
-    .search(['banner_title_english']) // Provide searchable fields
+    .search(['banner_title']) // Provide searchable fields
     // .filter()
     .sort()
     .paginate()

@@ -4,6 +4,7 @@ import { IAdminInterface } from "../Admin/admin.interface";
 
 export interface IBanner {
   banner_title: string;
+  banner_description: string;
   banner_image?: string;
   banner_image_key?: string;
   banner_status: "active" | "in-active";

@@ -7,6 +7,10 @@ const BannerSchema = new mongoose.Schema<IBanner>(
       type: String,
       required: true,
     },
+    banner_description: {
+      type: String,
+      required: true,
+    },
     banner_image: {
       type: String,
       required: true,
@@ -41,7 +45,7 @@ const BannerSchema = new mongoose.Schema<IBanner>(
 
     banner_position: {
       type: String,
-      enum: ["home-top", "home-center", "popular-products", "combo", "hot-deal", "weekday"],
+      enum: ["home-top", "home-center"],
     },
   },
   {
