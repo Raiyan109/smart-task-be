@@ -1,88 +1,83 @@
 import mongoose, { Schema } from 'mongoose';
 import { IOrder } from './order.interface';
 
-const DeliverySlotSchema = new Schema(
-    {
-        delivery_date: { type: String },
-        delivery_start_time: { type: String },
-        delivery_end_time: { type: String },
+const OrderSchema = new mongoose.Schema<IOrder>(
+  {
+    order_id: {
+      type: String,
+      required: true,
+      unique: true,
     },
-    { _id: false }
-);
-
-const OrderDetailsSchema = new Schema(
-    {
-        product_price: { type: Number, required: true },
-        previous_product_price: { type: Number },
-        discount: { type: Number },
-        coupon: { type: String },
-        // coupon: { type: Schema.Types.ObjectId, ref: 'coupons' },
-        coupon_discount: { type: Number },
-        vat: { type: Number },
-        delivery_charge: { type: Number },
-        demand_charge: { type: Number },
-        wallet_used: { type: Number },
+    order_user_id: {
+      type: Schema.Types.ObjectId,
+      ref: 'users',
+      required: true,
     },
-    { _id: false }
-);
-
-const OrderItemSchema = new Schema({
-    _id: { type: Schema.Types.ObjectId, ref: 'products', required: true },
-    quantity: { type: Number, required: true },
-    previous_quantity: { type: Number },
-    quantity_decreased: { type: Number },
-    price: { type: Number, required: true },
-    type: { type: String },
-    update_action: {
-        type: String,
-        enum: ["decrease", "remove"],
+    order_publisher_note: {
+      type: String,
     },
-}, { _id: false });
-
-
-const OrderSchema = new Schema<IOrder>(
-    {
-        order_id: { type: String, required: true, unique: true },
-        order_user_id: { type: Schema.Types.ObjectId, ref: 'users', required: true },
-        order_product_id: { type: Schema.Types.ObjectId, ref: 'products' },
-        order_publisher_note: { type: String },
-        order_tip: { type: Number },
-        order_delivery_slot: { type: DeliverySlotSchema },
-        order_delivery_location: {
-            type: Schema.Types.ObjectId,
-            ref: 'addresses',
-            required: true,
-        },
-        order_status: {
-            type: String,
-            enum: ["pending", "processing", "on-the-way", "delivered", "canceled"],
-            default: 'pending',
-            required: true
-        },
-        order_payment_method: {
-            type: String,
-            // enum: ["cash-on-delivery", "ssl"],
-            required: true
-        },
-        order_items: [{
-            type: OrderItemSchema,
-            required: true,
-        },
-        ],
-        order_details: { type: OrderDetailsSchema, required: true },
-        note: { type: String },
-
-        // Payment related fields
-        order_payment_status: { type: String },
-        order_payment_transactionId: { type: String },
-        order_payable_amount: { type: Number },
-        previous_order_payable_amount: { type: Number },
-
-        order_publisher_id: { type: Schema.Types.ObjectId, ref: 'admins' },
+    order_delivery_location: {
+      house_road_block: { type: String, required: true },
+      police_station: { type: String, required: true },
+      disctrict: { type: String, required: true },
     },
-    {
-        timestamps: true,
-    }
+    order_status: {
+      type: String,
+      enum: ['pending', 'processing', 'on-the-way', 'delivered', 'canceled'],
+      default: 'pending',
+      required: true,
+    },
+    order_payment_method: {
+      type: String,
+      required: true,
+      // You can optionally use enum if only specific values are accepted
+    //   enum: ['cash-on-delivery', 'ssl'],
+    },
+    order_items: [
+      {
+        _id: {
+          type: Schema.Types.ObjectId,
+          ref: 'products',
+          required: true,
+        },
+        variation_id: {
+          type: Schema.Types.ObjectId,
+          ref: 'variations',
+        },
+        quantity: {
+          type: Number,
+          required: true,
+        },
+        price: {
+          type: Number,
+        },
+      },
+    ],
+    order_details: {
+      product_price: {
+        type: Number,
+        required: true,
+      },
+      delivery_charge: {
+        type: Number,
+        required: true,
+      },
+    },
+    note: {
+      type: String,
+    },
+    order_payment_status: {
+      type: String,
+      required: true,
+    },
+    order_publisher_id: {
+      type: Schema.Types.ObjectId,
+      ref: 'admins',
+    },
+  },
+  {
+    timestamps: true,
+  }
 );
 
 export const OrderModel = mongoose.model<IOrder>('orders', OrderSchema);
