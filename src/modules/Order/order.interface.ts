@@ -7,6 +7,12 @@ import { IAdminInterface } from "../Admin/admin.interface";
 import { IVariationInterface } from "../Variation/variation.interface";
 
 
+export interface IDeliveryLocation {
+    house_road_block: string;
+    police_station: string;
+    disctrict: string;
+}
+
 export interface IOrderDetails {
     product_price: number;
     delivery_charge: number;
@@ -23,7 +29,7 @@ export interface IOrder {
     order_id: string;
     order_user_id: Types.ObjectId | IUserInterface;
     order_publisher_note?: string;
-    order_delivery_location: Types.ObjectId | IAddress;
+    order_delivery_location: IDeliveryLocation;
     order_status: "pending" | "processing" | "on-the-way" | "delivered" | "canceled";
     order_payment_method: string; //"cash-on-delivery" | "ssl";
     order_items: [IOrderItems];
