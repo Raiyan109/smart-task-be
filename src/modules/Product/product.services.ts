@@ -267,7 +267,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
     page = 1,
     limit = 10,
   } = queryParams;
-  console.log('sort_by product service >>>>>>>>>', sort_by);
+  // console.log('sort_by product service >>>>>>>>>', sort_by);
 
   const skip = (Number(page) - 1) * Number(limit);
 
@@ -301,6 +301,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
         category_slug: '$category.category_slug'
       },
       is_variation: 1,
+      createdAt: 1,
     }
   });
   // 2. Lookup variations
@@ -399,8 +400,15 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 
   // Execute aggregation
   const products = await ProductModel.aggregate(pipeline);
+  const sanitizedProducts = products.map(product => {
+    const { variations, createdAt, category_id, ...rest } = product;
+    return {
+      ...rest,
+      // category_slug: category_id?.category_slug // Keep only slug
+    };
+  });
 
-  return products;
+  return sanitizedProducts;
 };
 
 // get single dashboard product
