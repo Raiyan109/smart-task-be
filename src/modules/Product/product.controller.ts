@@ -325,34 +325,19 @@ const findAllProduct = catchAsync(async (req, res, next: NextFunction) => {
 });
 
 const findSearchProduct = catchAsync(async (req, res, next: NextFunction) => {
-  const query = req.query; // Get all query parameters
+  const query = req.query;
 
-
-  // Step 1: Fetch products using the service
   const { products, totalCount } = await ProductServices.findSearchProductServices(query);
 
-  //console.log(products.length);
-
-
-  // Step 2: Check if no data is found
-  if (!products || products.length === 0) {
-    return sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.NO_CONTENT,
-      message: 'No data found.',
-      data: [],
-    });
-  }
-
-  // Step 3: Send the response
-  sendResponse(res, {
+  return sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: 'Search Products retrieved successfully',
-    totalData: totalCount,  // Include the total count here
+    message: products.length === 0 ? 'No data found.' : 'Search Products retrieved successfully',
+    totalData: totalCount,
     data: products,
   });
 });
+
 
 // const findProductsByCategory = catchAsync(async (req, res, next: NextFunction) => {
 //   const query = req.query; // Get all query parameters
@@ -464,7 +449,8 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Products by IDs retrieved successfully',
-    data: product,
+    data: product.products,
+    // totalData: product.totalCount
   });
 });
 

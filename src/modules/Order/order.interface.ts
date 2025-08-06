@@ -37,7 +37,6 @@ export interface IOrderItems {
 export interface IOrder {
     order_id: string;
     order_user_id: Types.ObjectId | IUserInterface;
-    order_product_id?: Types.ObjectId | IProductInterface; // Redundant field, can be removed if not needed
     order_publisher_note: string;
     order_tip: number;
     order_delivery_slot: IDeliverySlot;

@@ -241,20 +241,58 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
 }
 
 // get all active products for search
-const findSearchProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
+const findSearchProductServices = async (
+  queryParams: Record<string, unknown>
+): Promise<any> => {
+  const { query } = queryParams;
 
-  const products = await ProductModel.find({ product_status: { $in: ['active', 'temporary-in-active'] } }).lean();
+  const filter: any = {
+    product_status: 'active',
+  };
 
-  // Add availability check to each product
-  // const productsWithAvailability = products.map(product => ({
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // }))
+  if (query) {
+    filter.product_name = { $regex: query, $options: 'i' };
+  }
+
+  const products: IProductInterface[] = await ProductModel.find(filter)
+    .select('product_name product_price product_discount_price thumbnail_image is_variation')
+    .limit(20)
+    .lean();
+
+  const processedProducts = await Promise.all(
+    products.map(async (product) => {
+      let product_price = product.product_price || 0;
+      let product_discount_price = product.product_discount_price || 0;
+
+      // If it's a variation product, get the cheapest variation
+      if (product.is_variation) {
+        const cheapestVariation = await VariationModel.findOne({ product_id: product._id })
+          .sort({ variation_price: 1 }) // lowest price first
+          .select('variation_price variation_discount_price')
+          .lean();
+
+        if (cheapestVariation) {
+          product_price = cheapestVariation.variation_price;
+          product_discount_price = cheapestVariation.variation_discount_price || 0;
+        }
+      }
+
+      return {
+        product_name: product.product_name,
+        product_price,
+        product_discount_price,
+        thumbnail_image: product.thumbnail_image,
+        is_variation: product.is_variation,
+      };
+    })
+  );
+
+  const totalCount = await ProductModel.countDocuments(filter);
+
+  return { products: processedProducts, totalCount };
+};
 
 
-  const totalCount = await ProductModel.countDocuments();
-  // return { products: productsWithAvailability, totalCount };
-}
 
 // get products by category
 export const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
@@ -505,10 +543,104 @@ const findSingleProductServices = async (id: string) => {
 }
 
 // get products by IDs (cart)
-const findProductsByIdsServices = async (ids: Array<string>) => {
-  const products = await ProductModel.find({ _id: { $in: ids } })
-  return products
-}
+// const findProductsByIdsServices = async (ids: Array<string>) => {
+//   const products = await ProductModel.find({ _id: { $in: ids } })
+//     .select('product_name product_price product_discount_price thumbnail_image is_variation')
+//     .lean()
+
+
+//   const processedProducts = await Promise.all(
+//     products.map(async (product) => {
+//       let product_price = product.product_price || 0;
+//       let product_discount_price = product.product_discount_price || 0;
+//       let variationData = null;
+
+//       // If it's a variation product, get the cheapest variation
+//       if (product.is_variation) {
+//         const cheapestVariation = await VariationModel.find({ product_id: product._id })
+//           .sort({ variation_price: 1 }) // lowest price first
+//           .select('variation_price variation_discount_price')
+//           .lean();
+
+//         if (cheapestVariation) {
+//           product_price = cheapestVariation[0].variation_price;
+//           product_discount_price = cheapestVariation[0].variation_discount_price || 0;
+//           variationData = cheapestVariation;
+//         }
+//       }
+
+//       return {
+//         product_name: product.product_name,
+//         product_price,
+//         product_discount_price,
+//         thumbnail_image: product.thumbnail_image,
+//         is_variation: product.is_variation,
+//         variation: variationData,
+//       };
+//     })
+//   );
+//   console.log('processedProducts product service >>>>>>>>>', processedProducts);
+//   const totalCount = await ProductModel.countDocuments();
+
+//   return { products: processedProducts, totalCount };
+// }
+
+const findProductsByIdsServices = async (items: Array<{ product_id: string; variation_id?: string }>) => {
+  const productIds = items.map((item) => item.product_id);
+
+  const products = await ProductModel.find({ _id: { $in: productIds } })
+    .select('product_name thumbnail_image is_variation')
+    .lean();
+
+  const processedProducts = await Promise.all(
+    products.map(async (product) => {
+      const cartItem = items.find((item) => item.product_id === product._id.toString());
+
+      let variationData = null;
+      let product_price = 0;
+      let product_discount_price = 0;
+
+      if (product.is_variation && cartItem?.variation_id) {
+        // Fetch the specific variation by ID
+        const variation = await VariationModel.findOne({
+          _id: cartItem.variation_id,
+          product_id: product._id,
+        })
+          .select('variation_name variation_price variation_discount_price variation_image')
+          .lean();
+
+        if (variation) {
+          product_price = variation.variation_price;
+          product_discount_price = variation.variation_discount_price || 0;
+          variationData = variation;
+        }
+      } else {
+        // Regular product (non-variant)
+        const dbProduct = await ProductModel.findById(product._id)
+          .select('product_price product_discount_price')
+          .lean();
+
+        product_price = dbProduct?.product_price || 0;
+        product_discount_price = dbProduct?.product_discount_price || 0;
+      }
+
+      return {
+        _id: product._id,
+        product_name: product.product_name,
+        product_price,
+        product_discount_price,
+        thumbnail_image: product.thumbnail_image,
+        is_variation: product.is_variation,
+        variation: variationData,
+      };
+    })
+  );
+
+  const totalCount = await ProductModel.countDocuments();
+
+  return { products: processedProducts, totalCount };
+};
+
 
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({
