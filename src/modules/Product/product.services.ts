@@ -267,6 +267,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
     page = 1,
     limit = 10,
   } = queryParams;
+  console.log('sort_by product service >>>>>>>>>', sort_by);
 
   const skip = (Number(page) - 1) * Number(limit);
 
@@ -299,6 +300,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
         _id: '$category._id',
         category_slug: '$category.category_slug'
       },
+      is_variation: 1,
     }
   });
   // 2. Lookup variations
@@ -314,7 +316,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
   // 3. Calculate effective price and quantity
   pipeline.push({
     $addFields: {
-      effective_price: {
+      product_price: {
         $cond: [
           { $gt: [{ $size: '$variations' }, 0] },
           {
@@ -322,22 +324,37 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
               $map: {
                 input: '$variations',
                 as: 'v',
-                in: {
-                  $ifNull: ['$$v.variation_discount_price', '$$v.variation_price']
-                }
+                in: { $ifNull: ['$$v.variation_price', '$product_price'] }
               }
             }
           },
-          { $ifNull: ['$product_discount_price', '$product_price'] }
+          '$product_price'
         ]
       },
-      total_quantity: {
+      product_discount_price: {
         $cond: [
           { $gt: [{ $size: '$variations' }, 0] },
-          { $sum: '$variations.variation_quantity' },
-          '$product_quantity'
+          {
+            $min: {
+              $map: {
+                input: '$variations',
+                as: 'v',
+                in: { $ifNull: ['$$v.variation_discount_price', '$$v.variation_price'] }
+              }
+            }
+          },
+          {
+            $ifNull: ['$product_discount_price', '$product_price']
+          }
         ]
-      }
+      },
+      // total_quantity: {
+      //   $cond: [
+      //     { $gt: [{ $size: '$variations' }, 0] },
+      //     { $sum: '$variations.variation_quantity' },
+      //     '$product_quantity'
+      //   ]
+      // },
     }
   });
 
@@ -352,10 +369,10 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 
   // 5. Price filter
   if (min_price) {
-    pipeline.push({ $match: { effective_price: { $gte: Number(min_price) } } });
+    pipeline.push({ $match: { product_discount_price: { $gte: Number(min_price) } } });
   }
   if (max_price) {
-    pipeline.push({ $match: { effective_price: { $lte: Number(max_price) } } });
+    pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
   }
 
   // 6. Sorting
@@ -364,8 +381,8 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
     best_selling: { product_order_count: -1 },
     alphabetical_az: { product_name: 1 },
     alphabetical_za: { product_name: -1 },
-    price_low_high: { effective_price: 1 },
-    price_high_low: { effective_price: -1 },
+    price_low_high: { product_discount_price: 1 },
+    price_high_low: { product_discount_price: -1 },
     date_old_new: { createdAt: 1 },
     date_new_old: { createdAt: -1 },
   };
