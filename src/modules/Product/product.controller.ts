@@ -449,7 +449,8 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Products by IDs retrieved successfully',
-    data: product,
+    data: product.products,
+    // totalData: product.totalCount
   });
 });
 
