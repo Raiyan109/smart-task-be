@@ -241,20 +241,58 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
 }
 
 // get all active products for search
-const findSearchProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
+const findSearchProductServices = async (
+  queryParams: Record<string, unknown>
+): Promise<any> => {
+  const { query } = queryParams;
 
-  const products = await ProductModel.find({ product_status: { $in: ['active', 'temporary-in-active'] } }).lean();
+  const filter: any = {
+    product_status: 'active',
+  };
 
-  // Add availability check to each product
-  // const productsWithAvailability = products.map(product => ({
-  //   ...product,
-  //   availability: checkProductAvailability(product)
-  // }))
+  if (query) {
+    filter.product_name = { $regex: query, $options: 'i' };
+  }
+
+  const products: IProductInterface[] = await ProductModel.find(filter)
+    .select('product_name product_price product_discount_price thumbnail_image is_variation')
+    .limit(20)
+    .lean();
+
+  const processedProducts = await Promise.all(
+    products.map(async (product) => {
+      let product_price = product.product_price || 0;
+      let product_discount_price = product.product_discount_price || 0;
+
+      // If it's a variation product, get the cheapest variation
+      if (product.is_variation) {
+        const cheapestVariation = await VariationModel.findOne({ product_id: product._id })
+          .sort({ variation_price: 1 }) // lowest price first
+          .select('variation_price variation_discount_price')
+          .lean();
+
+        if (cheapestVariation) {
+          product_price = cheapestVariation.variation_price;
+          product_discount_price = cheapestVariation.variation_discount_price || 0;
+        }
+      }
+
+      return {
+        product_name: product.product_name,
+        product_price,
+        product_discount_price,
+        thumbnail_image: product.thumbnail_image,
+        is_variation: product.is_variation,
+      };
+    })
+  );
+
+  const totalCount = await ProductModel.countDocuments(filter);
+
+  return { products: processedProducts, totalCount };
+};
 
 
-  const totalCount = await ProductModel.countDocuments();
-  // return { products: productsWithAvailability, totalCount };
-}
 
 // get products by category
 export const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
