@@ -28,13 +28,13 @@ export interface IOrderItems {
 export interface IOrder {
     order_id: string;
     order_user_id: Types.ObjectId | IUserInterface;
-    order_publisher_note?: string;
     order_delivery_location: IDeliveryLocation;
     order_status: "pending" | "processing" | "on-the-way" | "delivered" | "canceled";
     order_payment_method: string; //"cash-on-delivery" | "ssl";
     order_items: [IOrderItems];
     order_details: IOrderDetails;
     note?: string;
+    order_publisher_note?: string;
 
     order_payment_status: string;
     order_publisher_id?: Types.ObjectId | IAdminInterface;
