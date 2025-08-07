@@ -1,7 +1,29 @@
 import mongoose, { Schema } from 'mongoose';
 import { IOrder } from './order.interface';
 
-const OrderSchema = new mongoose.Schema<IOrder>(
+const OrderItemSchema = new Schema(
+  {
+    _id: {
+      type: Schema.Types.ObjectId,
+      ref: 'products', // reference to Product model
+      required: true,
+    },
+    variation_id: {
+      type: Schema.Types.ObjectId,
+      ref: 'variations', // reference to Variation model
+    },
+    quantity: {
+      type: Number,
+      required: true,
+    },
+    price: {
+      type: Number,
+    },
+  },
+  { _id: false } // Prevents Mongoose from auto-adding _id to subdocs
+);
+
+const OrderSchema = new Schema<IOrder>(
   {
     order_id: {
       type: String,
@@ -13,62 +35,56 @@ const OrderSchema = new mongoose.Schema<IOrder>(
       ref: 'users',
       required: true,
     },
-    order_publisher_note: {
-      type: String,
-    },
-    order_delivery_location: {
-      house_road_block: { type: String, required: true },
-      police_station: { type: String, required: true },
-      disctrict: { type: String, required: true },
-    },
     order_status: {
       type: String,
+      required: true,
       enum: ['pending', 'processing', 'on-the-way', 'delivered', 'canceled'],
       default: 'pending',
-      required: true,
     },
     order_payment_method: {
       type: String,
       required: true,
-      // You can optionally use enum if only specific values are accepted
-    //   enum: ['cash-on-delivery', 'ssl'],
     },
-    order_items: [
-      {
-        _id: {
-          type: Schema.Types.ObjectId,
-          ref: 'products',
-          required: true,
-        },
-        variation_id: {
-          type: Schema.Types.ObjectId,
-          ref: 'variations',
-        },
-        quantity: {
-          type: Number,
-          required: true,
-        },
-        price: {
-          type: Number,
-        },
-      },
-    ],
-    order_details: {
-      product_price: {
-        type: Number,
-        required: true,
-      },
-      delivery_charge: {
-        type: Number,
-        required: true,
-      },
+    order_payment_status: {
+      type: String,
+    },
+    order_shipping_method: {
+      type: String,
+      required: true,
+    },
+    order_items: {
+      type: [OrderItemSchema],
+      required: true,
+    },
+    product_price: {
+      type: Number,
+      required: true,
+    },
+    delivery_charge: {
+      type: Number,
+    },
+    house_road_block: {
+      type: String,
+    },
+    police_station: {
+      type: String,
+    },
+    disctrict: {
+      type: String,
+      required: true,
+    },
+    user_name: {
+      type: String,
+    },
+    user_phone: {
+      type: String,
+      required: true,
     },
     note: {
       type: String,
     },
-    order_payment_status: {
+    order_publisher_note: {
       type: String,
-      required: true,
     },
     order_publisher_id: {
       type: Schema.Types.ObjectId,
