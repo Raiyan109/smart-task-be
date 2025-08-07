@@ -109,6 +109,8 @@ const findDashboardOrdersServices = async (
 const findSingleOrderServices = async (id: string) => {
     const order = await OrderModel.findOne({ order_id: id })
         .populate('order_user_id', 'user_name user_phone')
+        .populate('order_items._id', 'product_name')
+        .populate('order_items.variation_id')
     // .select("-__v")
     // .lean(); // Use .lean() to return a plain JavaScript object
 
