@@ -7,68 +7,94 @@ import httpStatus from "http-status";
 import { AddressModel } from "../Address/address.model";
 import SSLCommerzPayment from "sslcommerz-lts";
 import config from "../../config";
+import userModel from "../User/user.model";
+import { hashPassword } from "../../helpers/hashHelper";
+import AppError from "../../errors/AppError";
 
 const generateOrderId = () => {
     return Math.floor(100000 + Math.random() * 900000).toString(); // Ensures a 4-digit number
 };
 
-const createOrder: RequestHandler = async (
+export const createOrder = async (
     req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
-    const order_user_id = req.user?._id
-    const order_id = generateOrderId();
-    const {
-        order_details,
-        order_tip = 0,
-        order_payment_method,
-        order_delivery_location,
-        order_product_id
-    } = req.body;
+    try {
+        const order_id = generateOrderId();
+        const {
+            order_items,
+            product_price,
+            delivery_charge = 0,
+            house_road_block,
+            police_station,
+            disctrict,
+            user_name,
+            user_phone,
+            note,
+            order_payment_method,
+            order_shipping_method,
+        } = req.body;
 
-    // Extract necessary fields from order_details
-    const {
-        product_price,
-        coupon_discount = 0,
-        delivery_charge = 0,
-        vat = 0,
-        wallet_used = 0,
-        demand_charge = 0,
-    } = order_details;
+        let order_user_id;
 
-    // Calculate VAT amount (as percentage of product_price)
-    const vatAmount = product_price * (vat / 100);
+        // 🔐 If user is logged in, get from token
+        if (req.user?._id) {
+            order_user_id = req.user._id;
+        } else if (user_phone && user_name) {
+            // 👤 Guest user: create user account or fetch existing
+            const existingUser = await userModel.findOne({ user_phone });
 
-    // Calculate total payable amount (backend authority!)
-    const order_payable_amount =
-        product_price -
-        coupon_discount -
-        wallet_used +
-        delivery_charge +
-        vatAmount +
-        order_tip +
-        demand_charge;
+            if (existingUser) {
+                order_user_id = existingUser._id;
+            } else {
+                const newUser = await userModel.create({
+                    user_phone,
+                    user_name,
+                    user_status: 'active',
+                    role: 'user',
+                });
 
-    const order_payment_transactionId = `TXN-${Date.now()}`;
+                order_user_id = newUser._id;
+            }
+        } else {
+            throw new AppError(httpStatus.BAD_REQUEST, "User info missing (name/phone) for guest order");
+        }
 
-    const orderBody: any = {
-        ...req.body,
-        order_id,
-        order_user_id,
-        order_payable_amount,
-    };
+        const orderBody: IOrder = {
+            order_id,
+            order_user_id,
+            order_status: 'pending',
+            order_payment_method: order_payment_method || 'cash-on-delivery',
+            order_payment_status: 'unpaid',
+            order_shipping_method: order_shipping_method || 'inside-dhaka',
+            order_items,
 
-   
+            // Order details
+            product_price,
+            delivery_charge,
 
-    const result = await OrderServices.createOrderService(orderBody);
+            // Personal Info
+            house_road_block,
+            police_station,
+            disctrict,
+            user_name,
+            user_phone,
 
-    sendResponse<IOrder>(res, {
-        success: true,
-        statusCode: httpStatus.CREATED,
-        message: "Order created successfully",
-        data: result,
-    });
+            note,
+        };
+
+        const result = await OrderServices.createOrderService(orderBody);
+
+        sendResponse<IOrder>(res, {
+            success: true,
+            statusCode: httpStatus.CREATED,
+            message: 'Order created successfully',
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
 };
 
 // Orders by user id
@@ -152,18 +178,6 @@ const findSingleOrder = catchAsync(async (req, res, next: NextFunction) => {
     });
 });
 
-// Apply from wallet
-const applyFromWallet = catchAsync(async (req, res) => {
-    const userId = req.user?._id;
-    const { totalAmount } = req.body;
-    const result = await OrderServices.applyFromWalletServices(userId, totalAmount || 0);
-    sendResponse(res, {
-        statusCode: 200,
-        success: true,
-        message: 'Applied from wallet successfully',
-        data: result,
-    });
-});
 
 // Cancel order
 const cancelOrder = catchAsync(async (req, res) => {
@@ -200,103 +214,13 @@ const orderStatusUpdate = catchAsync(async (req, res) => {
     });
 })
 
-// SSL Commerz payment success
-const sslSuccess = async (req: Request, res: Response, next: NextFunction) => {
-    console.log(req.body, 'req.body from ssl success controller');
-    console.log(req.params, 'req.params from ssl success controller');
-    console.log(req.query, 'req.query from ssl success controller');
 
-    try {
-        const { order_id } = req.params;
-        const transactionId = req.body.tran_id;
-        const order_product_id = req.query.order_product_id;
-        const cardIssuer = req.body.card_issuer || "N/A";
-        const cardType = req.body.card_type || "N/A";
-
-        const cardMethod = cardType.split("-")[0]
-
-        // Mark order as paid
-        const updatedOrder = await OrderServices.updateOrderPaymentStatus(order_id, {
-            order_payment_status: "paid",
-            order_status: "processing",
-            order_payment_transactionId: transactionId,
-            order_payment_method: cardIssuer
-        });
-
-        // Redirect to frontend success page
-        if (order_product_id) {
-            return res.redirect(`${config.baseApiWebLocal}/payment-success?order_id=${order_id}&order_product_id=${order_product_id}`);
-        }
-        return res.redirect(`${config.baseApiWebLocal}/payment-success?order_id=${order_id}`);
-
-    } catch (err) {
-        next(err);
-    }
-};
-
-// SSL Commerz payment fail
-const sslFail = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const { order_id } = req.params;
-
-        // Mark order as failed
-        await OrderServices.updateOrderPaymentStatus(order_id, {
-            order_payment_status: "failed",
-            order_status: "canceled",
-        });
-
-        // Redirect to frontend failure page
-        return res.redirect(`${config.baseApiWebLocal}/payment-fail?order_id=${order_id}`);
-    } catch (err) {
-        next(err);
-    }
-};
-
-// Order update
-const orderUpdate = catchAsync(async (req, res) => {
-    const userId = req.user?._id;
-    const { order_id } = req.params;
-    //const { productId, action, quantity } = req.body;
-
-    const updates = req.body; // this is now an array
-    
-
-    // console.log('updates >>>>>>>>>', updates);
-    // console.log('productId >>>>>>>>>', productId);
-
-    // Validate action
-    // if (!['decrease', 'remove'].includes(action)) {
-    //     throw new Error('Invalid action. Must be "decrease" or "remove"');
-    // }
-
-    if (!Array.isArray(updates)) {
-        throw new Error("Invalid payload. Expected an array of update actions.");
-    }
-
-    // // Validate quantity if action is decrease
-    // if (action === 'decrease' && (!quantity || quantity <= 0)) {
-    //     throw new Error('Quantity must be a positive number for decrease action');
-    // }
-
-    const result = await OrderServices.orderUpdateService(order_id, /*productId, action, quantity*/ updates);
-    sendResponse(res, {
-        statusCode: 200,
-        success: true,
-        message: 'Order updated successfully',
-        data: result,
-    });
-})
 
 export const OrderControllers = {
     findOrdersByUserId,
     createOrder,
-    applyFromWallet,
     cancelOrder,
     orderStatusUpdate,
-    sslSuccess,
-    sslFail,
     findDashboardOrders,
     findSingleOrder,
-    orderUpdate,
-
 }

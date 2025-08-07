@@ -309,14 +309,6 @@ const orderStatusUpdateService = async (
             );
         }
 
-        if (status === 'canceled' && order.order_details.wallet_used) {
-            const userId = order.order_user_id;
-            await userModel.findOneAndUpdate(
-                { _id: userId },
-                { $inc: { user_wallet_amount: order.order_details.wallet_used } },
-                { session }
-            );
-        }
 
         await session.commitTransaction();
         return order;
@@ -339,163 +331,6 @@ const updateOrderPaymentStatus = async (orderId: string, updateData: Partial<IOr
 };
 
 
-const orderUpdateService = async (orderId: string, /*productId: string, action: 'decrease' | 'remove', quantity?: number*/ updates: {
-    action: 'decrease' | 'remove';
-    _id: { _id: string }; // nested _id
-    quantity?: number;
-}[]) => {
-    // Find the order containing the product
-    // const order = await OrderModel.findOne({ _id: orderId, 'order_items._id': productId });
-
-    // if (!order) {
-    //     throw new Error('Order or product not found');
-    // }
-
-    // // Find the specific product in order_items
-    // const productIndex = order.order_items.findIndex(item => item._id.toString() === productId);
-    // if (productIndex === -1) {
-    //     throw new Error('Product not found in order');
-    // }
-
-    // const product = order.order_items[productIndex];
-    // let productPriceChange = 0;
-
-    // if (action === 'decrease' && quantity) {
-    //     // Ensure we don't decrease below 0
-    //     const newQuantity = Math.max(0, product.quantity - quantity);
-    //     productPriceChange = (product.quantity - newQuantity) * (product.price ?? 0);
-    //     product.quantity = newQuantity;
-
-    //     // If quantity reaches 0, remove the item
-    //     if (newQuantity === 0) {
-    //         order.order_items.splice(productIndex, 1);
-    //     }
-    // } else if (action === 'remove') {
-    //     // Calculate the price change for complete removal
-    //     productPriceChange = product.quantity * (product.price ?? 0);
-    //     order.order_items.splice(productIndex, 1);
-    // }
-
-    // // Recalculate the total payable amount
-    // const { product_price: prevProductPrice, coupon_discount, vat, delivery_charge, wallet_used } = order.order_details;
-
-    // // Update product_price
-    // order.order_details.product_price = prevProductPrice - productPriceChange;
-
-    // const subtotal = order.order_details.product_price - coupon_discount;
-    // const taxAmount = (subtotal * vat) / 100;
-    // order.order_payable_amount = subtotal + taxAmount + delivery_charge - (wallet_used ?? 0);
-
-    // // Save the updated order
-    // const updatedOrder = await order.save();
-    // return updatedOrder;
-
-
-
-
-
-    //new way (order updates data as array)
-
-    const order = await OrderModel.findById(orderId);
-    if (!order) {
-        throw new Error('Order not found');
-    }
-
-    let totalPriceChange = 0;
-
-    // let productPriceChange = 0;
-
-    // Save previous values for later
-    const previous_product_price = order.order_details.product_price;
-    const previous_order_payable_amount = order.order_payable_amount;
-
-
-    for (const update of updates) {
-        const productId = update._id._id;
-        const { action, quantity } = update;
-
-        if (!['decrease', 'remove'].includes(action)) {
-            throw new Error(`Invalid action "${action}"`);
-        }
-
-        const index = order.order_items.findIndex(
-            (item) => item._id.toString() === productId
-        );
-        if (index === -1) continue; // Skip if product not found
-
-        const product = order.order_items[index];
-
-        if (action === 'decrease') {
-            if (!quantity || quantity <= 0) {
-                throw new Error(`Quantity must be > 0 for product ${productId}`);
-            }
-
-            // const newQuantity = Math.max(0, product.quantity - quantity);
-            const newQuantity = Math.max(0, quantity);
-            // const priceChange = (product.quantity - newQuantity) * (product.price ?? 0);
-
-            // ⬇️ Store previous quantity and how much decreased
-            product.previous_quantity = product.quantity;
-            product.quantity_decreased = product.quantity - newQuantity;
-
-            const priceChange = (newQuantity) * (product.price ?? 0);
-            //productPriceChange = (product.quantity - newQuantity) * (product.price ?? 0);
-            product.quantity = newQuantity;
-            totalPriceChange += priceChange;
-
-            // If quantity goes to 0, remove item
-            // if (newQuantity === 0) {
-            //     order.order_items.splice(index, 1);
-            // }
-
-            product.update_action = action;
-
-        } else if (action === 'remove') {
-            const priceChange = product.quantity * (product.price ?? 0);
-            //productPriceChange = product.quantity * (product.price ?? 0);
-            totalPriceChange += priceChange;
-            //order.order_items.splice(index, 1);
-
-            product.update_action = action;
-        }
-    }
-
-
-    const { coupon_discount, vat, delivery_charge, wallet_used } = order.order_details;
-
-
-    // Update product_price
-    //order.order_details.product_price = prevProductPrice - totalPriceChange;
-
-    // const updatedProductPrice = (order.order_items || []).reduce(
-    //     (sum, item) => sum + (item.quantity * (item.price ?? 0)),
-    //     0
-    // );
-
-    const updatedProductPrice = (order.order_items || [])
-        .filter(item => item.update_action !== 'remove')
-        .reduce(
-            (sum, item) => sum + (item.quantity * (item.price ?? 0)),
-            0
-        ); // calculate updated product price with quantity decreased products list only since we dont need removed products to calculate price.
-
-    order.order_details.product_price = updatedProductPrice;
-
-
-    // Also attach previous values to order for audit/logging
-    order.order_details.previous_product_price = previous_product_price;
-    order.previous_order_payable_amount = previous_order_payable_amount;
-
-
-    const subtotal = updatedProductPrice - coupon_discount;
-    const taxAmount = (subtotal * vat) / 100;
-    order.order_payable_amount = subtotal + taxAmount + delivery_charge - (wallet_used ?? 0);
-
-
-    const updatedOrder = await order.save();
-    return updatedOrder;
-}
-
 export const OrderServices = {
     findOrdersByUserIdServices,
     createOrderService,
@@ -505,5 +340,4 @@ export const OrderServices = {
     updateOrderPaymentStatus,
     findDashboardOrdersServices,
     findSingleOrderServices,
-    orderUpdateService,
 }

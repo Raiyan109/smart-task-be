@@ -5,6 +5,8 @@ import sendResponse from "../../utils/sendResponse";
 import { UserServices } from "./user.service";
 import httpStatus from "http-status";
 import AppError from "../../errors/AppError";
+import userModel from "./user.model";
+import { hashPassword } from "../../helpers/hashHelper";
 
 const signUp = catchAsync(async (req, res) => {
     const { user_phone, user_name, user_password } = req.body;
@@ -154,6 +156,35 @@ const getUserById = catchAsync(async (req, res) => {
 
 });
 
+// Guest user password set (who registered during order)
+const setPassword = catchAsync(async (req, res) => {
+    const { user_phone, user_password } = req.body;
+
+    if (!user_phone || !user_password) {
+        throw new AppError(httpStatus.BAD_REQUEST, "Phone and password required");
+    }
+
+    const user = await userModel.findOne({ user_phone });
+
+    if (!user) {
+        throw new AppError(httpStatus.BAD_REQUEST, "User not found");
+    }
+
+    if (user.user_password) {
+        throw new AppError(httpStatus.BAD_REQUEST, "Password already set");
+    }
+
+    user.user_password = await hashPassword(user_password);
+    await user.save();
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Password set successfully. You can now login.",
+    });
+});
+
+
 export const UserControllers = {
     signUp,
     login,
@@ -161,5 +192,6 @@ export const UserControllers = {
     forgotPassword,
     resetPassword,
     changePassword,
-    getUserById
+    getUserById,
+    setPassword
 };  

@@ -12,6 +12,10 @@ router.post('/signup', UserControllers.signUp);
 // router.post('/verify-otp-phone', UserControllers.verifyPhoneOtp)
 
 router.post('/login', UserControllers.login)
+
+// Guest user password set (who registered during order)
+router.post('/set-password', UserControllers.setPassword)
+
 router.patch('/profile', FileUploadHelper.ImageUpload.fields([
     { name: "user_profile", maxCount: 1 },
 ]), auth('user'), UserControllers.updateUser)
