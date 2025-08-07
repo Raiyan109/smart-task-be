@@ -589,14 +589,14 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
   const productIds = items.map((item) => item.product_id);
 
   const products = await ProductModel.find({ _id: { $in: productIds } })
-    .select('product_name thumbnail_image is_variation')
+    .select('product_name product_slug thumbnail_image is_variation')
     .lean();
 
   const processedProducts = await Promise.all(
-    products.map(async (product) => {
+    products.map(async (product: IProductInterface) => {
       const cartItem = items.find((item) => item.product_id === product._id.toString());
 
-      let variationData = null;
+      let variation_name: string | null = null;
       let product_price = 0;
       let product_discount_price = 0;
 
@@ -612,8 +612,19 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
         if (variation) {
           product_price = variation.variation_price;
           product_discount_price = variation.variation_discount_price || 0;
-          variationData = variation;
+          variation_name = variation.variation_name;
         }
+
+        return {
+          _id: product._id,
+          product_name: product.product_name,
+          product_slug: product.product_slug,
+          product_price,
+          product_discount_price,
+          thumbnail_image: product.thumbnail_image,
+          is_variation: product.is_variation,
+          variation_name,
+        };
       } else {
         // Regular product (non-variant)
         const dbProduct = await ProductModel.findById(product._id)
@@ -622,17 +633,20 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
 
         product_price = dbProduct?.product_price || 0;
         product_discount_price = dbProduct?.product_discount_price || 0;
+
+        return {
+          _id: product._id,
+          product_name: product.product_name,
+          product_slug: product.product_slug,
+          product_price,
+          product_discount_price,
+          thumbnail_image: product.thumbnail_image,
+          is_variation: product.is_variation,
+          // variation_name,
+        };
       }
 
-      return {
-        _id: product._id,
-        product_name: product.product_name,
-        product_price,
-        product_discount_price,
-        thumbnail_image: product.thumbnail_image,
-        is_variation: product.is_variation,
-        variation: variationData,
-      };
+
     })
   );
 
