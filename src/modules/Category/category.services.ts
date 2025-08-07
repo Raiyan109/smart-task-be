@@ -128,10 +128,13 @@ export const findNavbarCategoryServices = async () => {
   )
     .sort({ subcategory_serial: 1 })
     .lean();
-
+  console.log('navbarCategories >>>>>>>>>', navbarCategories);
+  console.log('subcategories >>>>>>>>>', subcategories);
   // Build nested structure
   const nested = navbarCategories.map(category => {
-    const catSubs = subcategories.filter(sub => sub.category_id.equals(category._id));
+    console.log('category >>>>>>>>>', category);
+    const catSubs = subcategories.filter(sub => sub?.category_id?.equals(category?._id));
+
     return {
       ...category,
       subcategories: catSubs.map(sub => ({
@@ -142,6 +145,8 @@ export const findNavbarCategoryServices = async () => {
       })),
     };
   });
+
+
   return nested
 };
 
