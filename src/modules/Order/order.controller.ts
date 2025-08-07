@@ -122,21 +122,48 @@ const findOrdersByUserId = catchAsync(async (req, res) => {
 });
 
 // Dashboard orders
+// const findDashboardOrders = catchAsync(async (req, res) => {
+//     const { page = 1, limit = 10, searchTerm = '', order_status,
+//         order_payment_status,
+//         order_payment_method } = req.query;
+//         console.log('req.query >>>>>>>>>', req.query);
+//     const pageNumber = Number(page);
+//     const limitNumber = Number(limit);
+//     const skip = (pageNumber - 1) * limitNumber;
+
+//     const filters = {
+//         ...(order_status && { order_status: String(order_status) }),
+//         ...(order_payment_status && { order_payment_status: String(order_payment_status) }),
+//         ...(order_payment_method && { order_payment_method: String(order_payment_method) })
+//     };
+
+//     const result = await OrderServices.findDashboardOrdersServices(limitNumber, skip, searchTerm as '', filters)
+
+//     sendResponse(res, {
+//         statusCode: 200,
+//         success: true,
+//         message: 'Dashboard orders retrieved successfully',
+//         data: result.data,
+//         totalData: result.total,
+//         pagination: {
+//             currentPage: result.page,
+//             limit: result.limit,
+//             totalPage: Math.ceil(result.total / result.limit),
+//         }
+//     });
+// });
 const findDashboardOrders = catchAsync(async (req, res) => {
-    const { page = 1, limit = 10, searchTerm = '', order_status,
-        order_payment_status,
-        order_payment_method } = req.query;
+    const { page = 1, limit = 10, searchTerm = '' } = req.query;
+
     const pageNumber = Number(page);
     const limitNumber = Number(limit);
     const skip = (pageNumber - 1) * limitNumber;
 
-    const filters = {
-        ...(order_status && { order_status: String(order_status) }),
-        ...(order_payment_status && { order_payment_status: String(order_payment_status) }),
-        ...(order_payment_method && { order_payment_method: String(order_payment_method) })
-    };
-
-    const result = await OrderServices.findDashboardOrdersServices(limitNumber, skip, searchTerm as '', filters)
+    const result = await OrderServices.findDashboardOrdersServices(
+        limitNumber,
+        skip,
+        String(searchTerm || '')
+    );
 
     sendResponse(res, {
         statusCode: 200,
@@ -151,6 +178,7 @@ const findDashboardOrders = catchAsync(async (req, res) => {
         }
     });
 });
+
 
 // get single product
 const findSingleOrder = catchAsync(async (req, res, next: NextFunction) => {
@@ -210,7 +238,7 @@ const orderStatusUpdate = catchAsync(async (req, res) => {
         statusCode: 200,
         success: true,
         message: 'Order status updated successfully',
-        data: result,
+        // data: result,
     });
 })
 

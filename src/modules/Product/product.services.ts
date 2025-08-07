@@ -292,8 +292,6 @@ const findSearchProductServices = async (
   return { products: processedProducts, totalCount };
 };
 
-
-
 // get products by category
 export const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
   const {
