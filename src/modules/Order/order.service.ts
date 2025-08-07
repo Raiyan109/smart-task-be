@@ -32,27 +32,6 @@ const findOrdersByUserIdServices = async (user_id: string, limit: number, skip: 
 };
 
 
-// find dashboard orders 
-// const findDashboardOrdersServices = async (limit: number, skip: number, searchTerm: string,filters: {
-//     order_status?: string;
-//     order_payment_status?: string;
-//     order_payment_method?: string;
-//   }) => {
-//     const orders = await OrderModel.find({})
-//         .populate('order_user_id order_delivery_location')
-//         .skip(skip)
-//         .limit(limit)
-//         .lean()
-
-//     const total = await OrderModel.countDocuments({});
-
-//     return {
-//         data: orders,
-//         total,
-//         page: Math.floor(skip / limit) + 1,
-//         limit
-//     };
-// };
 const findDashboardOrdersServices = async (
     limit: number,
     skip: number,
@@ -68,10 +47,7 @@ const findDashboardOrdersServices = async (
         .populate([
             {
                 path: 'order_user_id',
-                select: 'user_phone user_first_name user_last_name user_address user_profile'
-            },
-            {
-                path: 'order_delivery_location'
+                select: 'user_phone user_name'
             }
         ]);
 
@@ -131,14 +107,8 @@ const findDashboardOrdersServices = async (
 
 // find single order
 const findSingleOrderServices = async (id: string) => {
-    const order = await OrderModel.findById(id)
-        .populate('order_user_id')
-        .populate({
-            path: 'order_items._id',
-            select: 'product_name thumbnail_image'
-        })
-        .populate('order_delivery_location', '-user_id -address_status -address_email')
-    // .populate('brand_id')
+    const order = await OrderModel.findOne({ order_id: id })
+        .populate('order_user_id', 'user_name user_phone')
     // .select("-__v")
     // .lean(); // Use .lean() to return a plain JavaScript object
 
@@ -149,24 +119,6 @@ const findSingleOrderServices = async (id: string) => {
     return order
 }
 
-// Apply from wallet
-const applyFromWalletServices = async (user_id: string, totalAmount: number) => {
-    const user = await userModel.findById(user_id);
-
-    if (!user) {
-        throw new AppError(httpStatus.NOT_FOUND, 'User not found');
-    }
-    const walletBalance = user.user_wallet_amount || 0;
-    const amountToDeduct = Math.min(walletBalance, totalAmount);
-
-    const updatedUser = await userModel.findByIdAndUpdate(
-        user_id,
-        { $inc: { user_wallet_amount: -amountToDeduct } },
-        { new: true }
-    );
-
-    return { updatedUser, deductedAmount: amountToDeduct };
-};
 
 // User cancel order
 const cancelOrderService = async (orderId: string) => {
@@ -243,7 +195,7 @@ const cancelOrderService = async (orderId: string) => {
 // Admin order status update with transaction
 const orderStatusUpdateService = async (
     orderId: string,
-    status: "pending" | "processing" | "on-the-way" | "delivered" | "canceled",
+    status: "pending" | "on-the-way" | "delivered" | "canceled",
     order_publisher_note: string,
     userId: string,
     payment_status: string
@@ -281,7 +233,7 @@ const orderStatusUpdateService = async (
                 const productId = item._id;
                 const [product] = await Promise.all([
                     ProductModel.findById(productId).session(session).lean(),
-                 
+
                 ]);
 
                 if (!product) {
@@ -334,7 +286,6 @@ const updateOrderPaymentStatus = async (orderId: string, updateData: Partial<IOr
 export const OrderServices = {
     findOrdersByUserIdServices,
     createOrderService,
-    applyFromWalletServices,
     cancelOrderService,
     orderStatusUpdateService,
     updateOrderPaymentStatus,

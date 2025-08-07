@@ -16,7 +16,7 @@ export interface IOrderItems {
 export interface IOrder {
     order_id: string;
     order_user_id: Types.ObjectId | IUserInterface;
-    order_status: "pending" | "processing" | "on-the-way" | "delivered" | "canceled";
+    order_status: "pending" | "on-the-way" | "delivered" | "canceled";
     order_payment_method?: string; //"cash-on-delivery" | "ssl";
     order_payment_status?: string; // paid | unpaid
     order_shipping_method: string; // inside-dhaka | outside-dhaka
