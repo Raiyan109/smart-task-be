@@ -4,7 +4,7 @@ dotenv.config();
 export default {
     node_env: 'development',
     port: 5000,
-    db_url: 'mongodb+srv://kraiyan109:qfqBDFMqFWqPucpj@classicitdatabases.kazph.mongodb.net/ChairSource?retryWrites=true&w=majority&appName=classicITDatabases',
+    db_url: 'mongodb://classicit_chairsourceuser:yOjI3BASA6@103.240.4.56:27017/classicit_chairsourcedb?replicaSet=rs0&authSource=admin',
 
     bcrypt_salt_rounds: '10',
     jwt_access_secret: 'mysecretkey',
