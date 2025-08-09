@@ -17,7 +17,7 @@ export default {
         pass: 'awcy obyh xkfq kiji',
     },
     baseApiWebLocal: 'http://localhost:3000',
-    // baseApiWebLive: '',
+    // baseApiWebLive: 'https://chairsourcebd.com',
 
     NEXTAUTH_SECRET: 'QQGl+EDJZB+fl075i6NkSLexv2hw8rT0OmPoLMVoTNE='
 }

@@ -13,15 +13,15 @@ const router = express_1.default.Router();
 router
     .route("/")
     .get(product_controller_1.ProductControllers.findAllProduct)
-    .post((0, auth_1.auth)('admin'), FileUploadHelper_1.FileUploadHelper.ImageUpload.any(), product_controller_1.ProductControllers.postProduct)
+    .post(FileUploadHelper_1.FileUploadHelper.ImageUpload.any(), product_controller_1.ProductControllers.postProduct)
     .patch((0, auth_1.auth)('admin'), FileUploadHelper_1.FileUploadHelper.ImageUpload.any(), product_controller_1.ProductControllers.updateProduct)
     .delete((0, auth_1.auth)('admin'), product_controller_1.ProductControllers.deleteProduct);
 router.route('/search').get(product_controller_1.ProductControllers.findSearchProduct);
 router.route('/dashboard').get((0, auth_1.auth)('admin'), product_controller_1.ProductControllers.findAllDashboardProduct);
-router.route('/popular').get(product_controller_1.ProductControllers.findPopularProduct);
-router.route('/hot-deals').get(product_controller_1.ProductControllers.findHotDealsProduct);
-router.route('/new-uploaded').get(product_controller_1.ProductControllers.findNewUploadedProduct);
-router.route('/offered').get(product_controller_1.ProductControllers.findOfferedProduct);
+// get products by category
+router.route('/categories/:slug').get(product_controller_1.ProductControllers.findProductsByCategory);
+// get products by subcategory
+router.route('/subcategories/:slug').get(product_controller_1.ProductControllers.findProductsBySubcategory);
 // get products by ids (cart)
 router.route('/ids').post(product_controller_1.ProductControllers.findProductsByIds);
 // get single product

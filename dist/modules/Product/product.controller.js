@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductControllers = void 0;
+const mongoose_1 = __importDefault(require("mongoose"));
 const product_model_1 = __importDefault(require("./product.model"));
 const http_status_1 = __importDefault(require("http-status"));
 const path_1 = __importDefault(require("path"));
@@ -23,60 +24,44 @@ const AppError_1 = __importDefault(require("../../errors/AppError"));
 const FileUploadHelper_1 = require("../../helpers/FileUploadHelper");
 const sendResponse_1 = __importDefault(require("../../utils/sendResponse"));
 const catchAsync_1 = __importDefault(require("../../utils/catchAsync"));
+const variation_model_1 = __importDefault(require("../Variation/variation.model"));
 // Path to the upload folder
 const uploadDir = path_1.default.join(__dirname, "../../../uploads");
 // Post/create multiple images with product data
 const postProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    // const session = await mongoose.startSession();
-    // session.startTransaction();
     var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
+    const session = yield mongoose_1.default.startSession();
+    session.startTransaction();
     try {
         if (req.files || req.body) {
             const requestData = req.body;
             // Check existing barcode if showProductVariation == "false"
-            //     if (requestData?.showProductVariation == "false") {
-            //  if (requestData?.barcode) {
-            //       const barCodeCheck = await ProductModel.findOne({
-            //         barcode: requestData?.barcode,
-            //       }).session(session);
-            //       if (barCodeCheck) {
-            //         deleteAllFilesInDirectory(uploadDir);
-            //         throw new AppError(
-            //           httpStatus.BAD_REQUEST,
-            //           "Barcode already exists"
-            //         );
-            //       }
-            //     }
-            //     }
-            if (requestData === null || requestData === void 0 ? void 0 : requestData.barcode) {
-                const barCodeCheck = yield product_model_1.default.findOne({
-                    barcode: requestData === null || requestData === void 0 ? void 0 : requestData.barcode,
-                });
-                if (barCodeCheck) {
-                    (0, product_constant_1.deleteAllFilesInDirectory)(uploadDir);
-                    throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Barcode already exists");
+            if ((requestData === null || requestData === void 0 ? void 0 : requestData.showProductVariation) == "false") {
+                if (requestData === null || requestData === void 0 ? void 0 : requestData.barcode) {
+                    const barCodeCheck = yield product_model_1.default.findOne({
+                        barcode: requestData === null || requestData === void 0 ? void 0 : requestData.barcode,
+                    }).session(session);
+                    if (barCodeCheck) {
+                        (0, product_constant_1.deleteAllFilesInDirectory)(uploadDir);
+                        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Barcode already exists");
+                    }
                 }
             }
             // Check existing barcode if showProductVariation == "true"
-            // if (
-            //   requestData?.showProductVariation == "true" &&
-            //   requestData?.variation_details
-            // ) {
-            //   // const variationDetails = JSON.parse(requestData?.variation_details);
-            //   for (const variation of requestData?.variation_details) {
-            //     const { variation_barcode } = variation;
-            //     const barCodeCheck = await VariationModel.findOne({
-            //       variation_barcode: variation_barcode,
-            //     }).session(session);
-            //     if (barCodeCheck) {
-            //       deleteAllFilesInDirectory(uploadDir);
-            //       throw new AppError(
-            //         httpStatus.BAD_REQUEST,
-            //         `Barcode "${variation_barcode}" already exists`
-            //       );
-            //     }
-            //   }
-            // }
+            if ((requestData === null || requestData === void 0 ? void 0 : requestData.showProductVariation) == "true" &&
+                (requestData === null || requestData === void 0 ? void 0 : requestData.variation_details)) {
+                // const variationDetails = JSON.parse(requestData?.variation_details);
+                for (const variation of requestData === null || requestData === void 0 ? void 0 : requestData.variation_details) {
+                    const { variation_barcode } = variation;
+                    const barCodeCheck = yield variation_model_1.default.findOne({
+                        variation_barcode: variation_barcode,
+                    }).session(session);
+                    if (barCodeCheck) {
+                        (0, product_constant_1.deleteAllFilesInDirectory)(uploadDir);
+                        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, `Barcode "${variation_barcode}" already exists`);
+                    }
+                }
+            }
             const files = req.files;
             // Array to store thumbnail_image data
             let thumbnail_image;
@@ -89,8 +74,7 @@ const postProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
                 thumbnail_image_key = thumbnail_image_upload === null || thumbnail_image_upload === void 0 ? void 0 : thumbnail_image_upload.Key;
             }
             else {
-                thumbnail_image = requestData === null || requestData === void 0 ? void 0 : requestData.thumbnail_image;
-                thumbnail_image_key = requestData === null || requestData === void 0 ? void 0 : requestData.thumbnail_image_key;
+                console.log("Thumbnail image file is not available.");
             }
             // Array to store additional_images URLs and keys
             const additional_images = [];
@@ -103,81 +87,65 @@ const postProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
                     additional_image_key: imageUpload.Key,
                 });
             }
-            if (requestData === null || requestData === void 0 ? void 0 : requestData.additional_default_images) {
-                // Assuming requestData?.additional_default_images is defined as shown
-                const additionalImages = requestData === null || requestData === void 0 ? void 0 : requestData.additional_default_images;
-                // Combine `additional_image` and `additional_image_key` into objects, filtering out `undefined` values
-                const formattedImages = additionalImages.additional_image
-                    .map((image, index) => {
-                    const key = additionalImages.additional_image_key[index];
-                    // Skip if either `image` or `key` is `undefined`
-                    if (image === "undefined" || key === "undefined")
-                        return null;
-                    return { additional_image: image, additional_image_key: key };
-                })
-                    .filter(Boolean); // Remove any null values from the array
-                additional_images.push(...formattedImages);
-            }
             // Generate a unique slug for the product
             const product_slug = yield (0, product_constant_1.generateUniqueSlug)(requestData === null || requestData === void 0 ? void 0 : requestData.product_name);
             requestData.product_slug = product_slug;
+            requestData.is_variation = requestData === null || requestData === void 0 ? void 0 : requestData.showProductVariation;
             let barcode;
-            barcode = yield (0, product_constant_1.generateQRCode)();
-            //console.log(barcode);
-            requestData.barcode = (requestData === null || requestData === void 0 ? void 0 : requestData.barcode)
-                ? requestData === null || requestData === void 0 ? void 0 : requestData.barcode
-                : barcode;
-            requestData.barcode_image = yield qrcode_1.default.toDataURL(requestData === null || requestData === void 0 ? void 0 : requestData.barcode);
-            // if (requestData?.showProductVariation == "false") {
-            // }
+            if ((requestData === null || requestData === void 0 ? void 0 : requestData.showProductVariation) == "false") {
+                barcode = yield (0, product_constant_1.generateQRCode)();
+                // console.log(barcode);
+                requestData.barcode = (requestData === null || requestData === void 0 ? void 0 : requestData.barcode)
+                    ? requestData === null || requestData === void 0 ? void 0 : requestData.barcode
+                    : barcode;
+                requestData.barcode_image = yield qrcode_1.default.toDataURL(requestData === null || requestData === void 0 ? void 0 : requestData.barcode);
+            }
             // Create product object
             const productData = {
                 product_name: requestData === null || requestData === void 0 ? void 0 : requestData.product_name,
-                // product_article_number: requestData?.product_article_number,
+                product_article_number: requestData === null || requestData === void 0 ? void 0 : requestData.product_article_number,
                 product_slug: requestData === null || requestData === void 0 ? void 0 : requestData.product_slug,
                 product_sku: requestData === null || requestData === void 0 ? void 0 : requestData.product_sku,
                 product_status: requestData === null || requestData === void 0 ? void 0 : requestData.product_status,
-                product_inactivity_start: requestData === null || requestData === void 0 ? void 0 : requestData.product_inactivity_start,
-                product_inactivity_end: requestData === null || requestData === void 0 ? void 0 : requestData.product_inactivity_end,
                 category_id: requestData === null || requestData === void 0 ? void 0 : requestData.category_id,
                 subcategory_id: (requestData === null || requestData === void 0 ? void 0 : requestData.subcategory_id) ? requestData === null || requestData === void 0 ? void 0 : requestData.subcategory_id : undefined,
-                childcategory_id: (requestData === null || requestData === void 0 ? void 0 : requestData.childcategory_id) ? requestData === null || requestData === void 0 ? void 0 : requestData.childcategory_id : undefined,
-                // attributes_details: Object.values(requestData?.attributes_details ?? {})
-                //   .filter(
-                //     (att: any) =>
-                //       att?.attribute_name !== undefined &&
-                //       att?.attribute_values?.length > 0
-                //   )
-                //   .map((att: any) => ({
-                //     attribute_name: att?.attribute_name,
-                //     attribute_values:
-                //       att?.attribute_values?.map(
-                //         (value: { attribute_value_name: any }) => ({
-                //           attribute_value_name:
-                //             value?.attribute_value_name ?? undefined,
-                //         })
-                //       ) ?? [],
-                //   })),
-                barcode: (_a = requestData === null || requestData === void 0 ? void 0 : requestData.barcode) !== null && _a !== void 0 ? _a : "",
-                barcode_image: (_b = requestData === null || requestData === void 0 ? void 0 : requestData.barcode_image) !== null && _b !== void 0 ? _b : "",
-                description: (_c = requestData === null || requestData === void 0 ? void 0 : requestData.description) !== null && _c !== void 0 ? _c : "",
+                attributes_details: Object.values((_a = requestData === null || requestData === void 0 ? void 0 : requestData.attributes_details) !== null && _a !== void 0 ? _a : {})
+                    .filter((att) => {
+                    var _a;
+                    return (att === null || att === void 0 ? void 0 : att.attribute_name) !== undefined &&
+                        ((_a = att === null || att === void 0 ? void 0 : att.attribute_values) === null || _a === void 0 ? void 0 : _a.length) > 0;
+                })
+                    .map((att) => {
+                    var _a, _b;
+                    return ({
+                        attribute_name: att === null || att === void 0 ? void 0 : att.attribute_name,
+                        attribute_values: (_b = (_a = att === null || att === void 0 ? void 0 : att.attribute_values) === null || _a === void 0 ? void 0 : _a.map((value) => {
+                            var _a;
+                            return ({
+                                attribute_value_name: (_a = value === null || value === void 0 ? void 0 : value.attribute_value_name) !== null && _a !== void 0 ? _a : undefined,
+                            });
+                        })) !== null && _b !== void 0 ? _b : [],
+                    });
+                }),
+                barcode: (_b = requestData === null || requestData === void 0 ? void 0 : requestData.barcode) !== null && _b !== void 0 ? _b : "",
+                barcode_image: (_c = requestData === null || requestData === void 0 ? void 0 : requestData.barcode_image) !== null && _c !== void 0 ? _c : "",
+                description: (_d = requestData === null || requestData === void 0 ? void 0 : requestData.description) !== null && _d !== void 0 ? _d : "",
                 thumbnail_image: thumbnail_image,
                 thumbnail_image_key: thumbnail_image_key,
                 additional_images: additional_images !== null && additional_images !== void 0 ? additional_images : [],
                 product_price: (requestData === null || requestData === void 0 ? void 0 : requestData.product_price) && parseFloat(requestData === null || requestData === void 0 ? void 0 : requestData.product_price),
-                product_buying_price: (requestData === null || requestData === void 0 ? void 0 : requestData.product_buying_price) &&
-                    parseFloat(requestData === null || requestData === void 0 ? void 0 : requestData.product_buying_price),
+                product_production_cost: (requestData === null || requestData === void 0 ? void 0 : requestData.product_production_cost) &&
+                    parseFloat(requestData === null || requestData === void 0 ? void 0 : requestData.product_production_cost),
                 product_discount_price: (requestData === null || requestData === void 0 ? void 0 : requestData.product_discount_price) &&
                     parseFloat(requestData === null || requestData === void 0 ? void 0 : requestData.product_discount_price),
                 product_quantity: (requestData === null || requestData === void 0 ? void 0 : requestData.product_quantity) &&
                     parseInt(requestData === null || requestData === void 0 ? void 0 : requestData.product_quantity),
                 product_alert_quantity: (requestData === null || requestData === void 0 ? void 0 : requestData.product_alert_quantity) &&
                     parseInt(requestData === null || requestData === void 0 ? void 0 : requestData.product_alert_quantity),
-                // is_variation: requestData?.is_variation === "true",
-                product_warrenty: (_d = requestData === null || requestData === void 0 ? void 0 : requestData.product_warrenty) !== null && _d !== void 0 ? _d : "",
-                product_return: (_e = requestData === null || requestData === void 0 ? void 0 : requestData.product_return) !== null && _e !== void 0 ? _e : "",
-                unit: (_f = requestData === null || requestData === void 0 ? void 0 : requestData.unit) !== null && _f !== void 0 ? _f : "",
-                unit_quantity: (requestData === null || requestData === void 0 ? void 0 : requestData.unit_quantity) && parseInt(requestData === null || requestData === void 0 ? void 0 : requestData.unit_quantity),
+                is_variation: (requestData === null || requestData === void 0 ? void 0 : requestData.is_variation) === "true",
+                product_warrenty: (_e = requestData === null || requestData === void 0 ? void 0 : requestData.product_warrenty) !== null && _e !== void 0 ? _e : "",
+                product_return: (_f = requestData === null || requestData === void 0 ? void 0 : requestData.product_return) !== null && _f !== void 0 ? _f : "",
+                // unit: requestData?.unit ?? "",
                 meta_title: (_g = requestData === null || requestData === void 0 ? void 0 : requestData.meta_title) !== null && _g !== void 0 ? _g : "",
                 meta_description: (_h = requestData === null || requestData === void 0 ? void 0 : requestData.meta_description) !== null && _h !== void 0 ? _h : "",
                 meta_keywords: typeof (requestData === null || requestData === void 0 ? void 0 : requestData.meta_keywords) === "string"
@@ -185,74 +153,56 @@ const postProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
                     : (requestData === null || requestData === void 0 ? void 0 : requestData.meta_keywords) || [],
                 // product_publisher_id: requestData?.product_publisher_id,
                 // product_supplier_id: requestData?.product_supplier_id || null,
-                product_is_delivery_dhaka_only: (_j = requestData === null || requestData === void 0 ? void 0 : requestData.product_is_delivery_dhaka_only) !== null && _j !== void 0 ? _j : false,
-                // popular_product_show: requestData?.popular_product_show ?? false,
-                // bestselling_product_show: requestData?.bestselling_product_show ?? false,
-                offered_product_show: (_k = requestData === null || requestData === void 0 ? void 0 : requestData.offered_product_show) !== null && _k !== void 0 ? _k : false,
-                video_url: (requestData === null || requestData === void 0 ? void 0 : requestData.video_url) ? requestData === null || requestData === void 0 ? void 0 : requestData.video_url : '',
-                // is_flat_discount_show: requestData?.is_flat_discount_show ? requestData?.is_flat_discount_show : false,
-                // is_percent_discount_show: requestData?.is_percent_discount_show ? requestData?.is_percent_discount_show : false,
-                discount_show: (requestData === null || requestData === void 0 ? void 0 : requestData.discount_show) ? requestData === null || requestData === void 0 ? void 0 : requestData.discount_show : '',
-                brand_id: (requestData === null || requestData === void 0 ? void 0 : requestData.brand_id) ? requestData === null || requestData === void 0 ? void 0 : requestData.brand_id : null,
             };
             // Save product in the database
-            const newProduct = yield product_services_1.ProductServices.postProductServices(productData);
-            // const newProduct: any = await ProductServices.postProductServices(productData, session);
-            // if (requestData?.showProductVariation == "true") {
-            //   const variation_details = req?.body?.variation_details; //have to remove JSON Parse when working with frontend
-            //   // Process variation_details images
-            //   const updatedVariation_details: any = [];
-            //   for (let index = 0; index < variation_details?.length; index++) {
-            //     let product = variation_details[index];
-            //     console.log(product);
-            //     product.product_id = newProduct?._id?.toString();
-            //     const matchingFiles = files.filter(
-            //       (file) =>
-            //         file.fieldname === `variation_details[${index}][variation_image]`
-            //     );
-            //     let v_barcode: any;
-            //     v_barcode = await generateQRCode();
-            //     product.variation_barcode = product.variation_barcode
-            //       ? product.variation_barcode
-            //       : v_barcode;
-            //     product.variation_barcode_image = await QRCode.toDataURL(
-            //       product.variation_barcode
-            //     );
-            //     for (const file of matchingFiles) {
-            //       const imageUpload = await FileUploadHelper.uploadToSpaces(file);
-            //       product.variation_image = imageUpload.Location;
-            //       product.variation_image_key = imageUpload.Key;
-            //     }
-            //     updatedVariation_details.push(product);
-            //   }
-            //   console.log(updatedVariation_details);
-            //   const successVariationUpload: any = [];
-            //   // Loop through each state in the array
-            //   for (const variationDetails of updatedVariation_details) {
-            //     // Call the service to save the state with merged data
-            //     const result: IVariationInterface | {} = await VariationModel.create(
-            //       [variationDetails],
-            //       { session }
-            //     );
-            //     if (result) {
-            //       successVariationUpload.push(result);
-            //     }
-            //   }
-            //   if (successVariationUpload.length > 0) {
-            //     // Commit transaction
-            //     await session.commitTransaction();
-            //     session.endSession();
-            //     return sendResponse(res, {
-            //       statusCode: 200,
-            //       success: true,
-            //       message: "Product created successfully!",
-            //       data: newProduct
-            //     });
-            //   }
-            // }
+            const newProduct = yield product_services_1.ProductServices.postProductServices(productData, session);
+            if ((requestData === null || requestData === void 0 ? void 0 : requestData.showProductVariation) == "true") {
+                const variation_details = (_j = req === null || req === void 0 ? void 0 : req.body) === null || _j === void 0 ? void 0 : _j.variation_details; //have to remove JSON Parse when working with frontend
+                // Process variation_details images
+                const updatedVariation_details = [];
+                for (let index = 0; index < (variation_details === null || variation_details === void 0 ? void 0 : variation_details.length); index++) {
+                    let product = variation_details[index];
+                    console.log(product);
+                    product.product_id = (_k = newProduct === null || newProduct === void 0 ? void 0 : newProduct._id) === null || _k === void 0 ? void 0 : _k.toString();
+                    const matchingFiles = files.filter((file) => file.fieldname === `variation_details[${index}][variation_image]`);
+                    let v_barcode;
+                    v_barcode = yield (0, product_constant_1.generateQRCode)();
+                    product.variation_barcode = product.variation_barcode
+                        ? product.variation_barcode
+                        : v_barcode;
+                    product.variation_barcode_image = yield qrcode_1.default.toDataURL(product.variation_barcode);
+                    for (const file of matchingFiles) {
+                        const imageUpload = yield FileUploadHelper_1.FileUploadHelper.uploadToSpaces(file);
+                        product.variation_image = imageUpload.Location;
+                        product.variation_image_key = imageUpload.Key;
+                    }
+                    updatedVariation_details.push(product);
+                }
+                console.log(updatedVariation_details);
+                const successVariationUpload = [];
+                // Loop through each state in the array
+                for (const variationDetails of updatedVariation_details) {
+                    // Call the service to save the state with merged data
+                    const result = yield variation_model_1.default.create([variationDetails], { session });
+                    if (result) {
+                        successVariationUpload.push(result);
+                    }
+                }
+                if (successVariationUpload.length > 0) {
+                    // Commit transaction
+                    yield session.commitTransaction();
+                    session.endSession();
+                    return (0, sendResponse_1.default)(res, {
+                        statusCode: 200,
+                        success: true,
+                        message: "Product created successfully!",
+                        data: newProduct
+                    });
+                }
+            }
             // Commit transaction
-            // await session.commitTransaction();
-            // session.endSession();
+            yield session.commitTransaction();
+            session.endSession();
             return (0, sendResponse_1.default)(res, {
                 statusCode: 200,
                 success: true,
@@ -265,48 +215,12 @@ const postProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
         }
     }
     catch (error) {
-        // await session.abortTransaction();
-        // session.endSession();
+        yield session.abortTransaction();
+        session.endSession();
         next(error);
     }
 });
-// get all dashboard product
-// const findAllDashboardProduct = catchAsync(async (req, res, next: NextFunction) => {
-//   const query = req.query; // Get all query parameters
-//   // Step 1: Fetch products using the service
-//   const { products, totalCount } = await ProductServices.findAllDashboardProductServices(query);
-//   // Step 2: Check if no data is found
-//   // if (!products || products.length === 0) {
-//   //   return sendResponse(res, {
-//   //     success: false,
-//   //     statusCode: httpStatus.NOT_FOUND,
-//   //     message: 'No data found.',
-//   //     data: [],
-//   //   });
-//   // }
-//   // Step 3: Calculate total count for pagination
-//   // const andCondition = [];
-//   // if (query.searchTerm) {
-//   //   andCondition.push({
-//   //     $or: productSearchableField.map((field) => ({
-//   //       [field]: {
-//   //         $regex: query.searchTerm,
-//   //         $options: "i",
-//   //       },
-//   //     })),
-//   //   });
-//   // }
-//   // const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
-//   // const total = await ProductModel.countDocuments(whereCondition);
-//   // Step 4: Send the response
-//   sendResponse(res, {
-//     success: true,
-//     statusCode: httpStatus.OK,
-//     message: 'Dashboard products retrieved successfully',
-//     totalData: totalCount,  // Include the total count here
-//     data: products,
-//   });
-// });
+// get all dashboard products
 const findAllDashboardProduct = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const query = req.query;
     const result = yield product_services_1.ProductServices.findAllDashboardProductServices(query);
@@ -353,122 +267,48 @@ const findAllProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(v
     });
 }));
 const findSearchProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const query = req.query; // Get all query parameters
-    // Step 1: Fetch products using the service
+    const query = req.query;
     const { products, totalCount } = yield product_services_1.ProductServices.findSearchProductServices(query);
-    //console.log(products.length);
-    // Step 2: Check if no data is found
-    if (!products || products.length === 0) {
-        return (0, sendResponse_1.default)(res, {
-            success: true,
-            statusCode: http_status_1.default.NO_CONTENT,
-            message: 'No data found.',
-            data: [],
-        });
-    }
-    // Step 3: Send the response
-    (0, sendResponse_1.default)(res, {
+    return (0, sendResponse_1.default)(res, {
         success: true,
         statusCode: http_status_1.default.OK,
-        message: 'Search Products retrieved successfully',
-        totalData: totalCount, // Include the total count here
+        message: products.length === 0 ? 'No data found.' : 'Search Products retrieved successfully',
+        totalData: totalCount,
         data: products,
     });
 }));
-// get all popular product
-const findPopularProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const query = req.query; // Get all query parameters
-    // Step 1: Fetch products using the service
-    const { products, totalCount } = yield product_services_1.ProductServices.findPopularProductsServices(query);
-    //console.log(products.length);
-    // Step 2: Check if no data is found
-    if (!products || products.length === 0) {
-        return (0, sendResponse_1.default)(res, {
-            success: false,
-            statusCode: http_status_1.default.NOT_FOUND,
-            message: 'No data found.',
-            data: [],
-        });
-    }
-    // Step 3: Send the response
+// const findProductsByCategory = catchAsync(async (req, res, next: NextFunction) => {
+//   const query = req.query; // Get all query parameters
+//   // Step 1: Fetch products using the service
+//   const result = await ProductServices.findProductsByCategoryServices(query);
+//   // Step 3: Send the response
+//   sendResponse(res, {
+//     success: true,
+//     statusCode: httpStatus.OK,
+//     message: 'Search Products retrieved successfully',
+//     // totalData: totalCount,
+//     data: result,
+//   });
+// });
+const findProductsByCategory = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    // console.log('req.query >>>>>>>>>', req.query);
+    const result = yield product_services_1.ProductServices.findProductsByCategoryServices(Object.assign(Object.assign({}, req.query), { slug: req.params.slug }));
     (0, sendResponse_1.default)(res, {
         success: true,
         statusCode: http_status_1.default.OK,
-        message: 'Popular Products retrieved successfully',
-        totalData: totalCount, // Include the total count here
-        data: products,
+        message: 'Products by category retrieved successfully',
+        data: result,
     });
 }));
-// get all hot deals product
-const findHotDealsProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const query = req.query; // Get all query parameters
-    // Step 1: Fetch products using the service
-    const { products, totalCount } = yield product_services_1.ProductServices.findHotDealsProductsServices();
-    //console.log(products.length);
-    // Step 2: Check if no data is found
-    if (!products || products.length === 0) {
-        return (0, sendResponse_1.default)(res, {
-            success: true,
-            statusCode: http_status_1.default.NO_CONTENT,
-            message: 'No data found.',
-            data: [],
-        });
-    }
-    // Step 3: Send the response
+const findProductsBySubcategory = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    // console.log('req.query >>>>>>>>>', req.query);
+    const result = yield product_services_1.ProductServices.findProductsBySubcategoryServices(Object.assign(Object.assign({}, req.query), { slug: req.params.slug }));
     (0, sendResponse_1.default)(res, {
         success: true,
         statusCode: http_status_1.default.OK,
-        message: 'Hot deals Products retrieved successfully',
-        totalData: totalCount, // Include the total count here
-        data: products,
+        message: 'Products by subcategory retrieved successfully',
+        data: result,
     });
-}));
-// get all bestselling product
-const findNewUploadedProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const query = req.query; // Get all query parameters
-    // Step 1: Fetch products using the service
-    // const { products, totalCount } = await ProductServices.findNewUploadedProductsServices();
-    // //console.log(products.length);
-    // // Step 2: Check if no data is found
-    // if (!products || products.length === 0) {
-    //   return sendResponse(res, {
-    //     success: true,
-    //     statusCode: httpStatus.NO_CONTENT,
-    //     message: 'No data found.',
-    //     data: [],
-    //   });
-    // }
-    // Step 3: Send the response
-    // sendResponse(res, {
-    //   success: true,
-    //   statusCode: httpStatus.OK,
-    //   message: 'New uploaded Products retrieved successfully',
-    //   totalData: totalCount,  // Include the total count here
-    //   data: null,
-    // });
-}));
-// get all bestselling product
-const findOfferedProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    // // Step 1: Fetch products using the service
-    // const { products, totalCount } = await ProductServices.findOfferedProductsServices();
-    // //console.log(products.length);
-    // // Step 2: Check if no data is found
-    // if (!products || products.length === 0) {
-    //   return sendResponse(res, {
-    //     success: true,
-    //     statusCode: httpStatus.NO_CONTENT,
-    //     message: 'No data found.',
-    //     data: [],
-    //   });
-    // }
-    // // Step 3: Send the response
-    // sendResponse(res, {
-    //   success: true,
-    //   statusCode: httpStatus.OK,
-    //   message: 'Offered Products retrieved successfully',
-    //   totalData: totalCount,  // Include the total count here
-    //   data: products,
-    // });
 }));
 // get single dashboard product
 const findSingleDashboardProduct = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
@@ -533,7 +373,8 @@ const findProductsByIds = (0, catchAsync_1.default)((req, res, next) => __awaite
         success: true,
         statusCode: http_status_1.default.OK,
         message: 'Products by IDs retrieved successfully',
-        data: product,
+        data: product.products,
+        // totalData: product.totalCount
     });
 }));
 const statusBulkUpdate = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
@@ -871,15 +712,13 @@ exports.ProductControllers = {
     postProduct,
     findAllDashboardProduct,
     findAllProduct,
-    findPopularProduct,
-    findHotDealsProduct,
-    findNewUploadedProduct,
+    findProductsByCategory,
+    findProductsBySubcategory,
     updateProduct,
     deleteProduct,
     findSingleDashboardProduct,
     findSingleProduct,
     findProductsByIds,
-    findOfferedProduct,
     findSearchProduct,
     statusBulkUpdate,
 };

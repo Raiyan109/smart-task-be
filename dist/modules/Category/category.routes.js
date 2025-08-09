@@ -26,10 +26,14 @@ category_controllers_1.postCategory)
 // auth('admin'), checkAdminPermission(AdminPermissions.CATEGORY_UPDATE),
 category_controllers_1.updateCategory)
     .delete((0, auth_1.auth)('admin'), category_controllers_1.deleteACategoryInfo);
-//get single category
-//router.route("/singleCategory").get(getSingleCategory)
 // get all category in dashboard
 router.route("/dashboard").get((0, auth_1.auth)('admin'), category_controllers_1.findAllDashboardCategory);
-// get nested category
-router.route("/nested").get(category_controllers_1.findNestedCategory);
+// get navbar categories
+router.route("/navbar").get(category_controllers_1.findNavbarCategory);
+// get featured categories
+router.route("/featured").get(category_controllers_1.findFeaturedCategory);
+//get single category
+router.route("/:_id").get(category_controllers_1.findSingleCategory);
+// Category wise product page single category with subcategories
+router.route("/products/:_id").get(category_controllers_1.findCategoryWisePageSingleCategory);
 exports.CategoryRoutes = router;

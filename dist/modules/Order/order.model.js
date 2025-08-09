@@ -35,71 +35,91 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderModel = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
-const DeliverySlotSchema = new mongoose_1.Schema({
-    delivery_date: { type: String },
-    delivery_start_time: { type: String },
-    delivery_end_time: { type: String },
-}, { _id: false });
-const OrderDetailsSchema = new mongoose_1.Schema({
-    product_price: { type: Number, required: true },
-    previous_product_price: { type: Number },
-    discount: { type: Number },
-    coupon: { type: String },
-    // coupon: { type: Schema.Types.ObjectId, ref: 'coupons' },
-    coupon_discount: { type: Number },
-    vat: { type: Number },
-    delivery_charge: { type: Number },
-    demand_charge: { type: Number },
-    wallet_used: { type: Number },
-}, { _id: false });
 const OrderItemSchema = new mongoose_1.Schema({
-    _id: { type: mongoose_1.Schema.Types.ObjectId, ref: 'products', required: true },
-    quantity: { type: Number, required: true },
-    previous_quantity: { type: Number },
-    quantity_decreased: { type: Number },
-    price: { type: Number, required: true },
-    type: { type: String },
-    update_action: {
-        type: String,
-        enum: ["decrease", "remove"],
-    },
-}, { _id: false });
-const OrderSchema = new mongoose_1.Schema({
-    order_id: { type: String, required: true, unique: true },
-    order_user_id: { type: mongoose_1.Schema.Types.ObjectId, ref: 'users', required: true },
-    order_product_id: { type: mongoose_1.Schema.Types.ObjectId, ref: 'products' },
-    order_publisher_note: { type: String },
-    order_tip: { type: Number },
-    order_delivery_slot: { type: DeliverySlotSchema },
-    order_delivery_location: {
+    _id: {
         type: mongoose_1.Schema.Types.ObjectId,
-        ref: 'addresses',
+        ref: 'products', // reference to Product model
+        required: true,
+    },
+    variation_id: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: 'variations', // reference to Variation model
+    },
+    quantity: {
+        type: Number,
+        required: true,
+    },
+    price: {
+        type: Number,
+    },
+}, { _id: false } // Prevents Mongoose from auto-adding _id to subdocs
+);
+const OrderSchema = new mongoose_1.Schema({
+    order_id: {
+        type: String,
+        required: true,
+        unique: true,
+    },
+    order_user_id: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: 'users',
         required: true,
     },
     order_status: {
         type: String,
-        enum: ["pending", "processing", "on-the-way", "delivered", "canceled"],
+        required: true,
+        enum: ['pending', 'processing', 'on-the-way', 'delivered', 'canceled'],
         default: 'pending',
-        required: true
     },
     order_payment_method: {
         type: String,
-        // enum: ["cash-on-delivery", "ssl"],
-        required: true
+        required: true,
     },
-    order_items: [{
-            type: OrderItemSchema,
-            required: true,
-        },
-    ],
-    order_details: { type: OrderDetailsSchema, required: true },
-    note: { type: String },
-    // Payment related fields
-    order_payment_status: { type: String },
-    order_payment_transactionId: { type: String },
-    order_payable_amount: { type: Number },
-    previous_order_payable_amount: { type: Number },
-    order_publisher_id: { type: mongoose_1.Schema.Types.ObjectId, ref: 'admins' },
+    order_payment_status: {
+        type: String,
+    },
+    order_shipping_method: {
+        type: String,
+        required: true,
+    },
+    order_items: {
+        type: [OrderItemSchema],
+        required: true,
+    },
+    product_price: {
+        type: Number,
+        required: true,
+    },
+    delivery_charge: {
+        type: Number,
+    },
+    house_road_block: {
+        type: String,
+    },
+    police_station: {
+        type: String,
+    },
+    disctrict: {
+        type: String,
+        required: true,
+    },
+    user_name: {
+        type: String,
+    },
+    user_phone: {
+        type: String,
+        required: true,
+    },
+    note: {
+        type: String,
+    },
+    order_publisher_note: {
+        type: String,
+    },
+    order_publisher_id: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: 'admins',
+    },
 }, {
     timestamps: true,
 });

@@ -26,9 +26,21 @@ const createSettingsServices = (settings) => __awaiter(void 0, void 0, void 0, f
     return result;
 });
 // Find Settings
-const getSettingsServices = () => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield webSettings_model_1.WebSettingsModel.find();
-    return result[0];
+// const getSettingsServices = async () => {
+//     const result = await WebSettingsModel.find();
+//     return result[0];
+// };
+// Service
+const getSettingsServices = (fields) => __awaiter(void 0, void 0, void 0, function* () {
+    let projection = undefined;
+    if (fields && fields.length > 0) {
+        projection = fields.reduce((acc, field) => {
+            acc[field] = 1;
+            return acc;
+        }, {});
+    }
+    const result = yield webSettings_model_1.WebSettingsModel.findOne({}, projection);
+    return result;
 });
 // Update Settings
 const updateSettingsServices = (payload) => __awaiter(void 0, void 0, void 0, function* () {

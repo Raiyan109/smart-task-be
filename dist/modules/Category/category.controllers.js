@@ -56,7 +56,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteACategoryInfo = exports.updateCategory = exports.findNestedCategory = exports.findAllDashboardCategory = exports.findAllCategory = exports.postCategory = void 0;
+exports.deleteACategoryInfo = exports.updateCategory = exports.findCategoryWisePageSingleCategory = exports.findSingleCategory = exports.findFeaturedCategory = exports.findNavbarCategory = exports.findAllDashboardCategory = exports.findAllCategory = exports.postCategory = void 0;
 const category_interface_1 = require("./category.interface");
 const category_services_1 = require("./category.services");
 const fs = __importStar(require("fs"));
@@ -66,7 +66,6 @@ const slugify_1 = __importDefault(require("slugify"));
 const AppError_1 = __importDefault(require("../../errors/AppError"));
 const FileUploadHelper_1 = require("../../helpers/FileUploadHelper");
 const sendResponse_1 = __importDefault(require("../../utils/sendResponse"));
-const subcategory_model_1 = __importDefault(require("../Subcategory/subcategory.model"));
 // Add A Category
 const postCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     if (!req.files || !("category_logo" in req.files)) {
@@ -187,32 +186,53 @@ const findAllDashboardCategory = (req, res, next) => __awaiter(void 0, void 0, v
     }
 });
 exports.findAllDashboardCategory = findAllDashboardCategory;
-// Find Nested category 
-const findNestedCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const categories = yield category_model_1.default.find({ category_status: 'active' })
-            .sort({ category_serial: 1 })
-            .lean();
-        const subcategories = yield subcategory_model_1.default.find({ subcategory_status: 'active' })
-            .sort({ subcategory_serial: 1 })
-            .lean();
-        // Build nested structure
-        const nested = categories.map(category => {
-            const catSubs = subcategories.filter(sub => sub.category_id.equals(category._id));
-            return Object.assign({}, category);
-        });
-        return (0, sendResponse_1.default)(res, {
-            statusCode: http_status_1.default.OK,
-            success: true,
-            message: "Nested category Found Successfully !",
-            data: nested,
-        });
-    }
-    catch (error) {
-        next(error);
-    }
+// Navbar categories
+// Find All dashboard Category
+const findNavbarCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield (0, category_services_1.findNavbarCategoryServices)();
+    return (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Navbar Categories Found Successfully !",
+        data: result,
+    });
 });
-exports.findNestedCategory = findNestedCategory;
+exports.findNavbarCategory = findNavbarCategory;
+// Featured categories
+const findFeaturedCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield (0, category_services_1.findFeaturedCategoryServices)();
+    return (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Featured Categories Found Successfully !",
+        data: result,
+    });
+});
+exports.findFeaturedCategory = findFeaturedCategory;
+// Single category
+const findSingleCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const { _id } = req.params;
+    const result = yield (0, category_services_1.findSingleCategoryServices)(_id);
+    return (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Single Category Found Successfully !",
+        data: result,
+    });
+});
+exports.findSingleCategory = findSingleCategory;
+// Category wise product page single category with subcategories
+const findCategoryWisePageSingleCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const { _id } = req.params;
+    const result = yield (0, category_services_1.findCategoryWisePageSingleCategoryServices)(_id);
+    return (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Category wise product page single category found successfully !",
+        data: result,
+    });
+});
+exports.findCategoryWisePageSingleCategory = findCategoryWisePageSingleCategory;
 // Update A Category
 const updateCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;

@@ -36,6 +36,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.BannerModel = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const BannerSchema = new mongoose_1.default.Schema({
+    banner_title: {
+        type: String,
+        required: true,
+    },
+    banner_description: {
+        type: String,
+        required: true,
+    },
     banner_image: {
         type: String,
         required: true,
@@ -69,7 +77,7 @@ const BannerSchema = new mongoose_1.default.Schema({
     },
     banner_position: {
         type: String,
-        enum: ["home-top", "home-center", "popular-products", "combo", "hot-deal", "weekday"],
+        enum: ["home-top", "home-center"],
     },
 }, {
     timestamps: true,

@@ -69,7 +69,7 @@ const registerAdminServices = (payload) => __awaiter(void 0, void 0, void 0, fun
 });
 //get all admins
 const getAllAdminsServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
-    const modelQuery = admin_model_1.default.find().select('-admin_password').sort({ _id: 1 }).populate('admin_role_id');
+    const modelQuery = admin_model_1.default.find().select('-admin_password').sort({ _id: 1 });
     const query = new QueryBuilder_1.default(modelQuery, queryParams)
         .search(['admin_name', 'admin_phone']) // Provide searchable fields
         // .filter()
@@ -82,8 +82,7 @@ const getAllAdminsServices = (queryParams) => __awaiter(void 0, void 0, void 0, 
 });
 // logged in admin info
 const getAdminByIdServices = (admin_phone) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield admin_model_1.default.findOne({ admin_phone }).select('-admin_password').populate('admin_role_id');
-    ;
+    const result = yield admin_model_1.default.findOne({ admin_phone }).select('-admin_password');
     return result;
 });
 //update an admin

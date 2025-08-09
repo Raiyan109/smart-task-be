@@ -8,89 +8,50 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ProductServices = exports.deleteProductServices = exports.findAllDashboardProductServices = void 0;
+exports.ProductServices = exports.deleteProductServices = exports.findProductsBySubcategoryServices = exports.findProductsByCategoryServices = exports.findAllDashboardProductServices = void 0;
 const QueryBuilder_1 = __importDefault(require("../../builder/QueryBuilder"));
 const AppError_1 = __importDefault(require("../../errors/AppError"));
 const product_model_1 = __importDefault(require("./product.model"));
+const variation_model_1 = __importDefault(require("../Variation/variation.model"));
 // Create A Product
-const postProductServices = (data) => __awaiter(void 0, void 0, void 0, function* () {
+const postProductServices = (data, session) => __awaiter(void 0, void 0, void 0, function* () {
     const createProduct = yield product_model_1.default.create([data]);
     return createProduct[0];
 });
 // get all dashboard products
-// const findAllDashboardProductServices = async (queryParams: Record<string, unknown>): Promise<any> => {
-//   console.log(' >>>>>>>>>', queryParams);
-//   // Step 1: Build the base query with population and sorting
-//   const modelQuery = ProductModel.find()
-//     .populate([
-//       { path: "category_id" },
-//       { path: "childcategory_id" },
-//       { path: "subcategory_id" },
-//       { path: "brand_id" },
-//       // { path: "product_publisher_id" },
-//       // { path: "product_updated_by" },
-//     ])
-//     .sort({ createdAt: -1 })
-//     .select("-__v")
-//     .lean(); // Return plain JavaScript objects for easier processing
-//   // Step 2: Use QueryBuilder to handle search, filter, sort, paginate, etc.
-//   const query = new QueryBuilder(modelQuery, queryParams)
-//     .search(['product_name'])
-//     // .search(productSearchableField) // Provide searchable fields
-//     // .filter() // Uncomment and implement if needed
-//     .sort()
-//     .paginate();
-//   // .fields(); // Uncomment and implement if needed
-//   // Step 3: Execute the query to get the products
-//   const products = await query.modelQuery;
-//   // Step 4: For each product, conditionally fetch variations if is_variation is true
-//   // const productsWithVariations = await Promise.all(
-//   //   products.map(async (product) => {
-//   //     if (product?.is_variation) {
-//   //       const variations = await VariationModel.find({
-//   //         product_id: product?._id,
-//   //       })
-//   //         .select("-__v")
-//   //         .lean();
-//   //       return { ...product, variations };
-//   //     } else {
-//   //       return { ...product, variations: [] };
-//   //     }
-//   //   })
-//   // );
-//   const totalCount = await ProductModel.countDocuments(query.modelQuery.getFilter());
-//   return { products, totalCount };
-// }
 const findAllDashboardProductServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
     const searchTerm = queryParams === null || queryParams === void 0 ? void 0 : queryParams.searchTerm;
     const category_name = queryParams === null || queryParams === void 0 ? void 0 : queryParams.category_name;
     const subcategory_name = queryParams === null || queryParams === void 0 ? void 0 : queryParams.subcategory_name;
-    const childcategory_name = queryParams === null || queryParams === void 0 ? void 0 : queryParams.childcategory_name;
-    console.log(childcategory_name);
     let page = parseInt(queryParams === null || queryParams === void 0 ? void 0 : queryParams.page) || 1;
     let limit = parseInt(queryParams === null || queryParams === void 0 ? void 0 : queryParams.limit) || 100;
     let skip = (page - 1) * limit;
     const aggregationPipeline = [
         {
             $lookup: {
-                from: 'brands',
-                localField: 'brand_id',
-                foreignField: '_id',
-                as: 'brand_id',
-            },
-        },
-        { $unwind: { path: '$brand_id', preserveNullAndEmptyArrays: true } },
-        {
-            $lookup: {
                 from: 'categories',
                 localField: 'category_id',
                 foreignField: '_id',
                 as: 'category_id',
-            },
+                pipeline: [
+                    { $project: { category_name: 1, _id: 0 } } // Only include category_name
+                ]
+            }
         },
         { $unwind: { path: '$category_id', preserveNullAndEmptyArrays: true } },
         {
@@ -99,18 +60,51 @@ const findAllDashboardProductServices = (queryParams) => __awaiter(void 0, void 
                 localField: 'subcategory_id',
                 foreignField: '_id',
                 as: 'subcategory_id',
-            },
+                pipeline: [
+                    { $project: { subcategory_name: 1, _id: 0 } } // Only include subcategory_name
+                ]
+            }
         },
         { $unwind: { path: '$subcategory_id', preserveNullAndEmptyArrays: true } },
+        // Add lookup for variations
         {
             $lookup: {
-                from: 'childcategories',
-                localField: 'childcategory_id',
-                foreignField: '_id',
-                as: 'childcategory_id',
-            },
+                from: 'variations',
+                localField: '_id',
+                foreignField: 'product_id',
+                as: 'variations',
+                pipeline: [
+                    { $project: { __v: 0 } } // Exclude __v field from variations
+                ]
+            }
         },
-        { $unwind: { path: '$childcategory_id', preserveNullAndEmptyArrays: true } },
+        // Only include variations if is_variation is true
+        {
+            $addFields: {
+                variations: {
+                    $cond: {
+                        if: { $eq: ['$is_variation', true] },
+                        then: '$variations',
+                        else: []
+                    }
+                }
+            }
+        },
+        {
+            $project: {
+                product_name: 1,
+                product_slug: 1,
+                product_price: 1,
+                product_discount_price: 1,
+                thumbnail_image: 1,
+                product_status: 1,
+                product_quantity: 1,
+                category_id: 1,
+                subcategory_id: 1,
+                is_variation: 1,
+                variations: 1
+            }
+        }
     ];
     // Filter by category/subcategory/childcategory names
     const nameFilterConditions = [];
@@ -124,11 +118,6 @@ const findAllDashboardProductServices = (queryParams) => __awaiter(void 0, void 
             'subcategory_id.subcategory_name': { $regex: subcategory_name, $options: 'i' },
         });
     }
-    if (childcategory_name) {
-        nameFilterConditions.push({
-            'childcategory_id.childcategory_name': { $regex: childcategory_name, $options: 'i' },
-        });
-    }
     if (nameFilterConditions.length > 0) {
         aggregationPipeline.push({
             $match: { $and: nameFilterConditions },
@@ -140,8 +129,7 @@ const findAllDashboardProductServices = (queryParams) => __awaiter(void 0, void 
             $match: {
                 $or: [
                     { product_name: { $regex: searchTerm, $options: 'i' } },
-                    { 'brand_id.brand_name': { $regex: searchTerm, $options: 'i' } },
-                    //{ 'category_id.category_name': { $regex: searchTerm, $options: 'i' } },
+                    { 'category_id.category_name': { $regex: searchTerm, $options: 'i' } },
                     // { 'subcategory_id.subcategory_name': { $regex: searchTerm, $options: 'i' } },
                     // { 'childcategory_id.childcategory_name': { $regex: searchTerm, $options: 'i' } },
                 ],
@@ -172,28 +160,22 @@ const findAllDashboardProductServices = (queryParams) => __awaiter(void 0, void 
     };
 });
 exports.findAllDashboardProductServices = findAllDashboardProductServices;
-//get all active products for customers
+// get all active products for all products page
 const findAllProductServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
     // Extract category_id from query params if it exists
     const categoryId = queryParams.category_id || queryParams.categoryId; // ✅ handle both cases
     const subcategoryId = queryParams.subcategory_id;
-    const childcategoryId = queryParams.childcategory_id;
     const minPrice = Number(queryParams.min_price);
     const maxPrice = Number(queryParams.max_price);
     // Build initial query with category filter if provided
     const initialQuery = {
-        product_status: {
-            $in: ['active', 'temporary-in-active']
-        }
+        product_status: 'active'
     };
     if (categoryId) {
         initialQuery.category_id = categoryId;
     }
     if (subcategoryId) {
         initialQuery.subcategory_id = subcategoryId;
-    }
-    if (childcategoryId) {
-        initialQuery.childcategory_id = childcategoryId;
     }
     if (!isNaN(minPrice)) {
         initialQuery.product_price = Object.assign(Object.assign({}, (initialQuery.product_price || {})), { $gte: minPrice });
@@ -202,33 +184,26 @@ const findAllProductServices = (queryParams) => __awaiter(void 0, void 0, void 0
         initialQuery.product_price = Object.assign(Object.assign({}, (initialQuery.product_price || {})), { $lte: maxPrice });
     }
     const initialSort = {};
-    const sortBy = queryParams.sort_by || 'bestselling_product_show';
+    const sortBy = queryParams.sort_by || 'product_name';
     const sortOrder = queryParams.sort_order || 'asc';
-    if (sortBy === 'bestselling_product_show') {
-        initialSort.bestselling_product_show = sortOrder === 'asc' ? 1 : -1;
+    if (sortBy === 'product_name') {
+        initialSort.product_name = sortOrder === 'asc' ? 1 : -1;
     }
     else if (sortBy === 'product_price') {
         initialSort.product_price = sortOrder === 'asc' ? 1 : -1;
-    }
-    else if (sortBy === 'product_name') {
-        initialSort.product_name = sortOrder === 'asc' ? 1 : -1;
     }
     else {
         initialSort._id = sortOrder === 'asc' ? 1 : -1; // Default sorting by _id
     }
     // Step 1: Build the base query with population and sorting
     const modelQuery = product_model_1.default.find(initialQuery)
-        .populate([
-        { path: "category_id" },
-        { path: "childcategory_id" },
-        { path: "subcategory_id" },
-        { path: "brand_id" },
-        // { path: "product_publisher_id" },
-        // { path: "product_updated_by" },
-    ])
+        // .populate([
+        //   { path: "category_id" },
+        //   { path: "subcategory_id" },
+        // ])
         .sort(initialSort)
         // .select("product_order_count product_name")
-        .select("-__v -meta_description -meta_keywords -meta_title -product_return -product_warrenty")
+        .select("-__v -meta_description -meta_keywords -meta_title -product_return -product_warrenty -barcode -barcode_image -description -thumbnail_image_key -product_production_cost -product_status")
         .lean(); // Return plain JavaScript objects for easier processing
     // Step 2: Use QueryBuilder to handle search, filter, sort, paginate, etc.
     const query = new QueryBuilder_1.default(modelQuery, queryParams)
@@ -240,192 +215,515 @@ const findAllProductServices = (queryParams) => __awaiter(void 0, void 0, void 0
     // .fields(); // Uncomment and implement if needed
     // Step 3: Execute the query to get the products
     const products = yield query.modelQuery;
-    // Add availability check to each product
-    // const productsWithAvailability = products.map(product => ({
-    //   ...product,
-    //   availability: checkProductAvailability(product)
-    // }))
-    // Step 4: For each product, conditionally fetch variations if is_variation is true
-    // const productsWithVariations = await Promise.all(
-    //   products.map(async (product) => {
-    //     if (product?.is_variation) {
-    //       const variations = await VariationModel.find({
-    //         product_id: product?._id,
-    //       })
-    //         .select("-__v")
-    //         .lean();
-    //       return { ...product, variations };
-    //     } else {
-    //       return { ...product, variations: [] };
-    //     }
-    //   })
-    // );
-    const totalCount = yield product_model_1.default.countDocuments(query.modelQuery.getFilter());
-    // return { products: productsWithAvailability, totalCount };
-});
-//get all active products for customers
-const findSearchProductServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
-    const products = yield product_model_1.default.find({ product_status: { $in: ['active', 'temporary-in-active'] } }).lean();
-    // Add availability check to each product
-    // const productsWithAvailability = products.map(product => ({
-    //   ...product,
-    //   availability: checkProductAvailability(product)
-    // }))
-    const totalCount = yield product_model_1.default.countDocuments();
-    // return { products: productsWithAvailability, totalCount };
-});
-//get all popular products for customers
-const findPopularProductsServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
-    // Extract category_id from query params if it exists
-    const categoryId = queryParams.category_id;
-    // Build initial query with category filter if provided
-    const initialQuery = {
-        product_order_count: { $gte: 1 }
-    };
-    if (categoryId) {
-        initialQuery.category_id = categoryId;
-    }
-    // Step 1: Build the base query with population and sorting
-    const modelQuery = product_model_1.default.find(initialQuery)
-        .populate([
-        { path: "category_id" },
-        { path: "childcategory_id" },
-        { path: "subcategory_id" },
-        { path: "brand_id" },
-        //  { path: "category_id", select: "category_name category_slug category_logo category_status category_serial category_banner" },
-        // { path: "childcategory_id", select: "subcategory_name subcategory_slug subcategory_logo subcategory_status subcategory_serial subcategory_banner category_id" },
-        // { path: "subcategory_id", select: "childcategory_name childcategory_slug childcategory_logo childcategory_status childcategory_serial childcategory_banner subcategory_id" },
-        // { path: "brand_id" },
-        // { path: "product_publisher_id" },
-        // { path: "product_updated_by" },
-    ])
-        .sort({ product_order_count: -1 })
-        .select("-__v")
-        .lean()
-        .limit(100);
-    // Step 2: Use QueryBuilder to handle search, filter, sort, paginate, etc.
-    const query = new QueryBuilder_1.default(modelQuery, queryParams)
-        .search(['product_name'])
-        // .search(productSearchableField) // Provide searchable fields
-        // .filter() // Uncomment and implement if needed
-        .sort()
-        .paginate();
-    // .fields(); // Uncomment and implement if needed
-    // Step 3: Execute the query to get the products
-    const products = yield query.modelQuery;
-    const totalCount = yield product_model_1.default.countDocuments(query.modelQuery.getFilter());
-    // Add availability check to each product
-    // const productsWithAvailability = products.map(product => ({
-    //   ...product,
-    //   availability: checkProductAvailability(product)
-    // }))
-    // return { products: productsWithAvailability, totalCount };
-});
-//find hot deals
-const findHotDealsProductsServices = () => __awaiter(void 0, void 0, void 0, function* () {
-    const filter = {
-        $expr: {
-            $lte: ["$product_discount_price", { $multiply: ["$product_price", 0.6] }] // discount_price <= 0.6 * price
+    const productsWithVariations = yield Promise.all(products.map((product) => __awaiter(void 0, void 0, void 0, function* () {
+        if (product === null || product === void 0 ? void 0 : product.is_variation) {
+            const variations = yield variation_model_1.default.find({
+                product_id: product === null || product === void 0 ? void 0 : product._id,
+            })
+                .select("-__v")
+                .lean();
+            return Object.assign(Object.assign({}, product), { variations });
         }
+        else {
+            return Object.assign(Object.assign({}, product), { variations: [] });
+        }
+    })));
+    const totalCount = yield product_model_1.default.countDocuments(query.modelQuery.getFilter());
+    return { products: productsWithVariations, totalCount };
+});
+// get all active products for search
+const findSearchProductServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
+    const { query } = queryParams;
+    const filter = {
+        product_status: 'active',
     };
+    if (query) {
+        filter.product_name = { $regex: query, $options: 'i' };
+    }
     const products = yield product_model_1.default.find(filter)
-        .populate([
-        { path: "category_id" },
-        { path: "childcategory_id" },
-        { path: "subcategory_id" },
-        { path: "brand_id" },
-    ])
-        .sort({ _id: -1 })
-        .select("-__v")
+        .select('product_name product_slug product_price product_discount_price thumbnail_image is_variation')
+        .limit(20)
         .lean();
+    const processedProducts = yield Promise.all(products.map((product) => __awaiter(void 0, void 0, void 0, function* () {
+        let product_price = product.product_price || 0;
+        let product_discount_price = product.product_discount_price || 0;
+        // If it's a variation product, get the cheapest variation
+        if (product.is_variation) {
+            const cheapestVariation = yield variation_model_1.default.findOne({ product_id: product._id })
+                .sort({ variation_price: 1 }) // lowest price first
+                .select('variation_price variation_discount_price')
+                .lean();
+            if (cheapestVariation) {
+                product_price = cheapestVariation.variation_price;
+                product_discount_price = cheapestVariation.variation_discount_price || 0;
+            }
+        }
+        return {
+            product_name: product.product_name,
+            product_slug: product.product_slug,
+            product_price,
+            product_discount_price,
+            thumbnail_image: product.thumbnail_image,
+            is_variation: product.is_variation,
+        };
+    })));
     const totalCount = yield product_model_1.default.countDocuments(filter);
-    return { products, totalCount };
+    return { products: processedProducts, totalCount };
 });
-//find hot deals
-const findNewUploadedProductsServices = () => __awaiter(void 0, void 0, void 0, function* () {
-    const products = yield product_model_1.default.find()
-        .populate([
-        { path: "category_id" },
-        { path: "childcategory_id" },
-        { path: "subcategory_id" },
-        { path: "brand_id" },
-    ])
-        .sort({ createdAt: -1 })
-        .select("-__v -meta_description -meta_keywords -meta_title -product_return -product_warrenty")
-        .lean();
-    const totalCount = yield product_model_1.default.countDocuments();
-    // const productsWithAvailability = products.map(product => ({
-    //   ...product,
-    //   availability: checkProductAvailability(product)
-    // }))
-    // return { products: productsWithAvailability, totalCount };
+// get products by category
+const findProductsByCategoryServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
+    const { slug, availability, min_price, max_price, sort_by, page = 1, limit = 10, } = queryParams;
+    // console.log('sort_by product service >>>>>>>>>', sort_by);
+    const skip = (Number(page) - 1) * Number(limit);
+    const pipeline = [];
+    // 1. Match category by slug
+    pipeline.push({
+        $lookup: {
+            from: 'categories',
+            localField: 'category_id',
+            foreignField: '_id',
+            as: 'category',
+        },
+    });
+    pipeline.push({ $unwind: '$category' });
+    pipeline.push({ $match: { 'category.category_slug': slug } });
+    pipeline.push({ $match: { product_status: 'active' } });
+    pipeline.push({
+        $project: {
+            product_name: 1,
+            product_price: 1,
+            product_discount_price: 1,
+            thumbnail_image: 1,
+            additional_images: 1,
+            product_slug: 1,
+            discount_show: 1,
+            product_quantity: 1,
+            category_id: {
+                _id: '$category._id',
+                category_slug: '$category.category_slug'
+            },
+            is_variation: 1,
+            createdAt: 1,
+        }
+    });
+    // 2. Lookup variations
+    pipeline.push({
+        $lookup: {
+            from: 'variations',
+            localField: '_id',
+            foreignField: 'product_id',
+            as: 'variations',
+        },
+    });
+    // 3. Calculate effective price and quantity
+    pipeline.push({
+        $addFields: {
+            product_price: {
+                $cond: [
+                    { $gt: [{ $size: '$variations' }, 0] },
+                    {
+                        $min: {
+                            $map: {
+                                input: '$variations',
+                                as: 'v',
+                                in: { $ifNull: ['$$v.variation_price', '$product_price'] }
+                            }
+                        }
+                    },
+                    '$product_price'
+                ]
+            },
+            product_discount_price: {
+                $cond: [
+                    { $gt: [{ $size: '$variations' }, 0] },
+                    {
+                        $min: {
+                            $map: {
+                                input: '$variations',
+                                as: 'v',
+                                in: { $ifNull: ['$$v.variation_discount_price', '$$v.variation_price'] }
+                            }
+                        }
+                    },
+                    {
+                        $ifNull: ['$product_discount_price', '$product_price']
+                    }
+                ]
+            },
+            total_quantity: {
+                $cond: [
+                    { $gt: [{ $size: '$variations' }, 0] },
+                    { $sum: '$variations.variation_quantity' },
+                    '$product_quantity'
+                ]
+            },
+        }
+    });
+    // 4. Availability filter
+    if (availability) {
+        if (availability === 'in-stock') {
+            pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+        }
+        else if (availability === 'out-of-stock') {
+            pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+        }
+    }
+    // 5. Price filter
+    if (min_price) {
+        pipeline.push({ $match: { product_discount_price: { $gte: Number(min_price) } } });
+    }
+    if (max_price) {
+        pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
+    }
+    // 6. Sorting
+    const sortOptions = {
+        featured: { popular_product_show: -1 },
+        best_selling: { product_order_count: -1 },
+        alphabetical_az: { product_name: 1 },
+        alphabetical_za: { product_name: -1 },
+        price_low_high: { product_discount_price: 1 },
+        price_high_low: { product_discount_price: -1 },
+        date_old_new: { createdAt: 1 },
+        date_new_old: { createdAt: -1 },
+    };
+    if (sort_by && sortOptions[sort_by]) {
+        pipeline.push({ $sort: sortOptions[sort_by] });
+    }
+    else {
+        pipeline.push({ $sort: { createdAt: -1 } });
+    }
+    // 7. Pagination
+    pipeline.push({ $skip: skip });
+    pipeline.push({ $limit: Number(limit) });
+    // Execute aggregation
+    const products = yield product_model_1.default.aggregate(pipeline);
+    const sanitizedProducts = products.map(product => {
+        const { variations, createdAt, category_id } = product, rest = __rest(product, ["variations", "createdAt", "category_id"]);
+        return Object.assign({}, rest);
+    });
+    return sanitizedProducts;
 });
-//find offered products
-const findOfferedProductsServices = () => __awaiter(void 0, void 0, void 0, function* () {
-    const products = yield product_model_1.default.find({ offered_product_show: true })
-        .populate([
-        { path: "category_id" },
-        { path: "childcategory_id" },
-        { path: "subcategory_id" },
-        { path: "brand_id" },
-    ])
-        .sort({ createdAt: -1 })
-        .select("-__v")
-        .lean();
-    // Add availability check to each product
-    // const productsWithAvailability = products.map(product => ({
-    //   ...product,
-    //   availability: checkProductAvailability(product)
-    // }))
-    // const totalCount = products.length ? products.length : 0;
-    // return { products: productsWithAvailability, totalCount };
+exports.findProductsByCategoryServices = findProductsByCategoryServices;
+// get products by subcategory
+const findProductsBySubcategoryServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
+    const { slug, availability, min_price, max_price, sort_by, page = 1, limit = 10, } = queryParams;
+    const skip = (Number(page) - 1) * Number(limit);
+    const pipeline = [];
+    // 1. Match subcategory by slug (only change needed)
+    pipeline.push({
+        $lookup: {
+            from: 'subcategories',
+            localField: 'subcategory_id',
+            foreignField: '_id',
+            as: 'subcategory',
+        },
+    });
+    pipeline.push({ $unwind: '$subcategory' });
+    pipeline.push({ $match: { 'subcategory.subcategory_slug': slug } });
+    pipeline.push({ $match: { product_status: 'active' } });
+    // Rest of the pipeline remains the same
+    pipeline.push({
+        $project: {
+            product_name: 1,
+            product_price: 1,
+            product_discount_price: 1,
+            thumbnail_image: 1,
+            additional_images: 1,
+            product_slug: 1,
+            discount_show: 1,
+            product_quantity: 1,
+            subcategory_id: {
+                _id: '$subcategory._id',
+                subcategory_slug: '$subcategory.subcategory_slug'
+            },
+            is_variation: 1,
+            createdAt: 1,
+        }
+    });
+    // 2. Lookup variations
+    pipeline.push({
+        $lookup: {
+            from: 'variations',
+            localField: '_id',
+            foreignField: 'product_id',
+            as: 'variations',
+        },
+    });
+    // 3. Calculate effective price and quantity
+    pipeline.push({
+        $addFields: {
+            product_price: {
+                $cond: [
+                    { $gt: [{ $size: '$variations' }, 0] },
+                    {
+                        $min: {
+                            $map: {
+                                input: '$variations',
+                                as: 'v',
+                                in: { $ifNull: ['$$v.variation_price', '$product_price'] }
+                            }
+                        }
+                    },
+                    '$product_price'
+                ]
+            },
+            product_discount_price: {
+                $cond: [
+                    { $gt: [{ $size: '$variations' }, 0] },
+                    {
+                        $min: {
+                            $map: {
+                                input: '$variations',
+                                as: 'v',
+                                in: { $ifNull: ['$$v.variation_discount_price', '$$v.variation_price'] }
+                            }
+                        }
+                    },
+                    {
+                        $ifNull: ['$product_discount_price', '$product_price']
+                    }
+                ]
+            },
+            // total_quantity: {
+            //   $cond: [
+            //     { $gt: [{ $size: '$variations' }, 0] },
+            //     { $sum: '$variations.variation_quantity' },
+            //     '$product_quantity'
+            //   ]
+            // },
+        }
+    });
+    // 4. Availability filter
+    if (availability) {
+        if (availability === 'in-stock') {
+            pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+        }
+        else if (availability === 'out-of-stock') {
+            pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+        }
+    }
+    // 5. Price filter
+    if (min_price) {
+        pipeline.push({ $match: { product_discount_price: { $gte: Number(min_price) } } });
+    }
+    if (max_price) {
+        pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
+    }
+    // 6. Sorting
+    const sortOptions = {
+        featured: { popular_product_show: -1 },
+        best_selling: { product_order_count: -1 },
+        alphabetical_az: { product_name: 1 },
+        alphabetical_za: { product_name: -1 },
+        price_low_high: { product_discount_price: 1 },
+        price_high_low: { product_discount_price: -1 },
+        date_old_new: { createdAt: 1 },
+        date_new_old: { createdAt: -1 },
+    };
+    if (sort_by && sortOptions[sort_by]) {
+        pipeline.push({ $sort: sortOptions[sort_by] });
+    }
+    else {
+        pipeline.push({ $sort: { createdAt: -1 } });
+    }
+    // 7. Pagination
+    pipeline.push({ $skip: skip });
+    pipeline.push({ $limit: Number(limit) });
+    const products = yield product_model_1.default.aggregate(pipeline);
+    const sanitizedProducts = products.map(product => {
+        const { variations, createdAt, subcategory_id } = product, rest = __rest(product, ["variations", "createdAt", "subcategory_id"]);
+        return rest;
+    });
+    return sanitizedProducts;
 });
-// get single dashboard products
+exports.findProductsBySubcategoryServices = findProductsBySubcategoryServices;
+// get single dashboard product
 const findSingleDashboardProductServices = (productId) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c;
     const product = yield product_model_1.default.findById(productId)
-        .populate('category_id')
-        .populate('childcategory_id')
-        .populate('subcategory_id')
-        .populate('brand_id')
+        .populate('category_id', 'category_name category_slug')
+        .populate('subcategory_id', 'subcategory_name subcategory_slug')
         .select("-__v")
         .lean(); // Use .lean() to return a plain JavaScript object
     if (!product) {
         throw new AppError_1.default(404, "Product Not Found !");
     }
-    // if (product?.is_variation) {
-    //   // Step 2: Find variations related to the product and populate attributes
-    //   const variations = await VariationModel.find({ product_id: productId })
-    //     .select("-__v")
-    //     .lean();
-    //   // Step 3: Combine product data with variations
-    //   return { ...product, variations };
-    // }
-    return Object.assign({}, product);
+    let discountPercentage = 0;
+    if (product === null || product === void 0 ? void 0 : product.is_variation) {
+        const variations = yield variation_model_1.default.find({
+            product_id: product === null || product === void 0 ? void 0 : product._id,
+        }, {
+            variation_alert_quantity: 0,
+            variation_barcode: 0,
+            variation_barcode_image: 0,
+            variation_sku: 0,
+            product_id: 0,
+        })
+            .select("-__v")
+            .lean();
+        const variationsWithDiscount = variations.map(variation => {
+            const price = variation.variation_price;
+            const discountPrice = variation.variation_discount_price;
+            if (price && discountPrice) {
+                discountPercentage = Math.round(((price - discountPrice) / price) * 100);
+            }
+            return Object.assign({}, variation);
+        });
+        return Object.assign(Object.assign({}, product), { variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 });
+    }
+    else {
+        const discountPercentage = product.product_discount_price && ((_a = product === null || product === void 0 ? void 0 : product.product_price) !== null && _a !== void 0 ? _a : 0)
+            ? Math.round(((((_b = product === null || product === void 0 ? void 0 : product.product_price) !== null && _b !== void 0 ? _b : 0) - product.product_discount_price) / ((_c = product === null || product === void 0 ? void 0 : product.product_price) !== null && _c !== void 0 ? _c : 1)) * 100)
+            : 0;
+        return Object.assign(Object.assign({}, product), { discount_percentage: discountPercentage > 0 ? discountPercentage : 0 });
+    }
 });
-// get single products
+// get single product
 const findSingleProductServices = (id) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c;
     const product = yield product_model_1.default.findOne({
         product_slug: id,
-        product_status: { $in: ['active', 'temporary-in-active'] } // Ensure the product is active or temporarily inactive
+        product_status: { $in: 'active' } // Ensure the product is active or temporarily inactive
+    }, {
+        product_name: 1,
+        product_quantity: 1,
+        product_price: 1,
+        product_discount_price: 1,
+        thumbnail_image: 1,
+        additional_images: 1,
+        is_variation: 1,
+        attributes_details: 1,
+        description: 1,
     })
-        .populate('category_id')
-        .populate('childcategory_id')
-        .populate('subcategory_id')
-        .populate('brand_id')
+        .populate('category_id', 'category_name')
+        // .populate('subcategory_id')
         .select("-__v")
         .lean(); // Use .lean() to return a plain JavaScript object
     if (!product) {
         throw new AppError_1.default(404, "Product Not Found !");
     }
-    // return {
-    //   ...product,
-    //   availability: checkProductAvailability(product)
-    // };
+    let discountPercentage = 0;
+    if (product === null || product === void 0 ? void 0 : product.is_variation) {
+        const variations = yield variation_model_1.default.find({
+            product_id: product === null || product === void 0 ? void 0 : product._id,
+        }, {
+            variation_alert_quantity: 0,
+            variation_barcode: 0,
+            variation_barcode_image: 0,
+            variation_sku: 0,
+            product_id: 0,
+        })
+            .select("-__v")
+            .lean();
+        const variationsWithDiscount = variations.map(variation => {
+            const price = variation.variation_price;
+            const discountPrice = variation.variation_discount_price;
+            if (price && discountPrice) {
+                discountPercentage = Math.round(((price - discountPrice) / price) * 100);
+            }
+            return Object.assign({}, variation);
+        });
+        return Object.assign(Object.assign({}, product), { variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 });
+    }
+    else {
+        const discountPercentage = product.product_discount_price && ((_a = product === null || product === void 0 ? void 0 : product.product_price) !== null && _a !== void 0 ? _a : 0)
+            ? Math.round(((((_b = product === null || product === void 0 ? void 0 : product.product_price) !== null && _b !== void 0 ? _b : 0) - product.product_discount_price) / ((_c = product === null || product === void 0 ? void 0 : product.product_price) !== null && _c !== void 0 ? _c : 1)) * 100)
+            : 0;
+        return Object.assign(Object.assign({}, product), { discount_percentage: discountPercentage > 0 ? discountPercentage : 0 });
+    }
+    // return product
 });
 // get products by IDs (cart)
-const findProductsByIdsServices = (ids) => __awaiter(void 0, void 0, void 0, function* () {
-    const products = yield product_model_1.default.find({ _id: { $in: ids } });
-    return products;
+// const findProductsByIdsServices = async (ids: Array<string>) => {
+//   const products = await ProductModel.find({ _id: { $in: ids } })
+//     .select('product_name product_price product_discount_price thumbnail_image is_variation')
+//     .lean()
+//   const processedProducts = await Promise.all(
+//     products.map(async (product) => {
+//       let product_price = product.product_price || 0;
+//       let product_discount_price = product.product_discount_price || 0;
+//       let variationData = null;
+//       // If it's a variation product, get the cheapest variation
+//       if (product.is_variation) {
+//         const cheapestVariation = await VariationModel.find({ product_id: product._id })
+//           .sort({ variation_price: 1 }) // lowest price first
+//           .select('variation_price variation_discount_price')
+//           .lean();
+//         if (cheapestVariation) {
+//           product_price = cheapestVariation[0].variation_price;
+//           product_discount_price = cheapestVariation[0].variation_discount_price || 0;
+//           variationData = cheapestVariation;
+//         }
+//       }
+//       return {
+//         product_name: product.product_name,
+//         product_price,
+//         product_discount_price,
+//         thumbnail_image: product.thumbnail_image,
+//         is_variation: product.is_variation,
+//         variation: variationData,
+//       };
+//     })
+//   );
+//   console.log('processedProducts product service >>>>>>>>>', processedProducts);
+//   const totalCount = await ProductModel.countDocuments();
+//   return { products: processedProducts, totalCount };
+// }
+const findProductsByIdsServices = (items) => __awaiter(void 0, void 0, void 0, function* () {
+    const productIds = items.map((item) => item.product_id);
+    const products = yield product_model_1.default.find({ _id: { $in: productIds } })
+        .select('product_name product_slug thumbnail_image is_variation')
+        .lean();
+    const processedProducts = yield Promise.all(products.map((product) => __awaiter(void 0, void 0, void 0, function* () {
+        const cartItem = items.find((item) => item.product_id === product._id.toString());
+        let variation_name = null;
+        let product_price = 0;
+        let product_discount_price = 0;
+        if (product.is_variation && (cartItem === null || cartItem === void 0 ? void 0 : cartItem.variation_id)) {
+            // Fetch the specific variation by ID
+            const variation = yield variation_model_1.default.findOne({
+                _id: cartItem.variation_id,
+                product_id: product._id,
+            })
+                .select('variation_name variation_price variation_discount_price variation_image')
+                .lean();
+            if (variation) {
+                product_price = variation.variation_price;
+                product_discount_price = variation.variation_discount_price || 0;
+                variation_name = variation.variation_name;
+            }
+            return {
+                _id: product._id,
+                product_name: product.product_name,
+                product_slug: product.product_slug,
+                product_price,
+                product_discount_price,
+                thumbnail_image: product.thumbnail_image,
+                is_variation: product.is_variation,
+                variation_name,
+            };
+        }
+        else {
+            // Regular product (non-variant)
+            const dbProduct = yield product_model_1.default.findById(product._id)
+                .select('product_price product_discount_price')
+                .lean();
+            product_price = (dbProduct === null || dbProduct === void 0 ? void 0 : dbProduct.product_price) || 0;
+            product_discount_price = (dbProduct === null || dbProduct === void 0 ? void 0 : dbProduct.product_discount_price) || 0;
+            return {
+                _id: product._id,
+                product_name: product.product_name,
+                product_slug: product.product_slug,
+                product_price,
+                product_discount_price,
+                thumbnail_image: product.thumbnail_image,
+                is_variation: product.is_variation,
+                // variation_name,
+            };
+        }
+    })));
+    const totalCount = yield product_model_1.default.countDocuments();
+    return { products: processedProducts, totalCount };
 });
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = (_a) => __awaiter(void 0, [_a], void 0, function* ({ productIds, product_status, product_inactivity_start, product_inactivity_end, }) {
@@ -482,15 +780,13 @@ exports.ProductServices = {
     postProductServices,
     findAllDashboardProductServices: exports.findAllDashboardProductServices,
     findAllProductServices,
-    findPopularProductsServices,
-    findHotDealsProductsServices,
-    findNewUploadedProductsServices,
+    findProductsByCategoryServices: exports.findProductsByCategoryServices,
+    findProductsBySubcategoryServices: exports.findProductsBySubcategoryServices,
     updateProductServices,
     deleteProductServices: exports.deleteProductServices,
     findSingleDashboardProductServices,
     findSingleProductServices,
     findProductsByIdsServices,
-    findOfferedProductsServices,
     findSearchProductServices,
     statusBulkUpdateService,
 };

@@ -90,25 +90,11 @@ const findAllDashboardBanners = (0, catchAsync_1.default)((req, res) => __awaite
     //     data: [],
     //   });
     // }
-    const groupedObj = result.reduce((acc, banner) => {
-        var _a;
-        const bannerPosition = ((_a = banner.banner_position) === null || _a === void 0 ? void 0 : _a.trim()) || 'Uncategorized';
-        const key = `${bannerPosition}`; // unique composite key
-        if (!acc[key]) {
-            acc[key] = {
-                banner_position: bannerPosition,
-                banners: [],
-            };
-        }
-        acc[key].banners.push(banner);
-        return acc;
-    }, {});
-    const groupedArray = Object.values(groupedObj);
     (0, sendResponse_1.default)(res, {
         success: true,
         statusCode: http_status_1.default.OK,
         message: 'Dashboard banners retrieved successfully',
-        data: groupedArray,
+        data: result,
     });
 }));
 const updateBanner = (0, catchAsync_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {

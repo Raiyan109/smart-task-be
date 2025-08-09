@@ -20,105 +20,57 @@ const AppError_1 = __importDefault(require("../../errors/AppError"));
 const createToken_1 = require("../../utils/createToken");
 const config_1 = __importDefault(require("../../config"));
 const sendPhoneOTP_1 = require("../../middlewares/sendPhoneOTP");
-// Send phone otp
-const sendPhoneOtpService = (user_phone) => __awaiter(void 0, void 0, void 0, function* () {
+// Sign up
+const signUpServices = (user_phone, user_name, user_password) => __awaiter(void 0, void 0, void 0, function* () {
+    console.log('user_phone >>>>>>>>>', user_phone);
+    console.log('user_name >>>>>>>>>', user_name);
+    console.log('user_password >>>>>>>>>', user_password);
     const existingUser = yield user_model_1.default.findOne({ user_phone });
-    // if (existingUser && existingUser.user_phone_is_verified) {
-    //     throw new Error("Phone number already registered");
-    // }
-    const otp_code = '1234';
-    // const otp_code = Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
-    const otp_expires_at = new Date(Date.now() + 10 * 60 * 1000); // OTP valid for 10 minutes
     if (existingUser) {
-        existingUser.otp_code = Number(otp_code);
-        existingUser.otp_expires_at = otp_expires_at;
-        (0, sendPhoneOTP_1.SendPhoneOTP)(otp_code, user_phone);
-        yield existingUser.save();
-        return existingUser;
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Phone number already registered");
     }
-    const user = yield user_model_1.default.create({
-        user_phone,
-        otp_code,
-        otp_expires_at,
-        user_status: 'in-active',
-        login_type: 'phone',
-        user_phone_is_verified: false,
-        role: 'user',
-    });
-    return user;
+    if (!user_phone || !user_name || !user_password) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Please provide all required fields");
+    }
+    const hashedPassword = yield (0, hashHelper_1.hashPassword)(user_password);
+    console.log('hashedPassword >>>>>>>>>', hashedPassword);
+    if (!existingUser) {
+        const newUser = yield user_model_1.default.create({
+            user_phone,
+            user_name,
+            user_password: hashedPassword,
+        });
+        return newUser;
+    }
 });
-// Login user with phone number and OTP
+// Login user with phone number and password
 const loginServices = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const { user_phone, otp_code, otp_expires_at, user_password, user_email, login_type, social_id, device_id, role, google_id } = payload;
-    if (user_phone && otp_code) {
-        // Validate both phone and OTP are provided
-        if (!user_phone || !otp_code) {
-            throw new Error("Both phone number and OTP are required");
-        }
-        const user = yield user_model_1.default.findOne({ user_phone, otp_code });
-        if (!user) {
-            throw new Error("Invalid OTP or phone number");
-        }
-        user.user_phone_is_verified = true;
-        user.user_status = 'active';
-        user.otp_code = undefined;
-        user.otp_expires_at = undefined;
-        yield user.save();
-        //create token
-        const accessToken = (0, createToken_1.createToken)({
-            _id: user._id,
-            user_phone: user.user_phone,
-            role: user.role,
-        }, config_1.default.jwt_access_secret);
-        return { accessToken, user: user };
+    const { user_phone, user_password } = payload;
+    if (!user_phone || !user_password) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Please provide phone number and password");
     }
-    if (google_id && user_email) {
-        let user = (yield user_model_1.default.findOne({ google_id })) || (yield user_model_1.default.findOne({ user_email }));
-        if (!user) {
-            user = yield user_model_1.default.create({
-                user_email,
-                // user_name,
-                // user_profile,
-                google_id,
-                user_status: 'active',
-                user_phone_is_verified: false,
-            });
-        }
-        else {
-            user.google_id = google_id;
-            // user.user_name = user_name || user.user_name;
-            // user.user_profile = user_profile || user.user_profile;
-            yield user.save();
-        }
-        const accessToken = (0, createToken_1.createToken)({ _id: user._id, user_email: user.user_email, user_phone: user_phone, role: user.role }, config_1.default.jwt_access_secret);
-        return { accessToken, user };
+    const existingUser = yield user_model_1.default.findOne({ user_phone }).select('+user_password');
+    if (!existingUser) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "User doesn't exist!");
     }
-    // Facebook login
-    // if (facebook_id && user_email) {
-    //     let user = await userModel.findOne({ facebook_id }) || await userModel.findOne({ user_email });
-    //     if (!user) {
-    //       user = await userModel.create({
-    //         user_email,
-    //         user_name,
-    //         user_profile,
-    //         facebook_id,
-    //         user_status: 'active',
-    //         user_phone_is_verified: false,
-    //       });
-    //     } else {
-    //       user.facebook_id = facebook_id;
-    //       user.user_name = user_name || user.user_name;
-    //       user.user_profile = user_profile || user.user_profile;
-    //       await user.save();
-    //     }
-    //     const accessToken = createToken(
-    //       { _id: user._id, user_email: user.user_email, role: user.role },
-    //       config.jwt_access_secret,
-    //       '7d'
-    //     );
-    //     return { accessToken, user };
-    //   }
-    throw new Error("Invalid login request");
+    // Check password
+    const isPasswordMatch = yield (0, hashHelper_1.comparePassword)(user_password, existingUser.user_password);
+    if (!isPasswordMatch) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Password is incorrect!");
+    }
+    // Generate JWT token
+    const accessToken = (0, createToken_1.createToken)({
+        _id: existingUser._id,
+        user_phone: existingUser.user_phone,
+        role: existingUser.role,
+    }, config_1.default.jwt_access_secret);
+    // Return user data and access token
+    const user = existingUser.toObject();
+    delete user.user_password; // Remove password from user data
+    delete user.otp_code; // Remove OTP code from user data
+    delete user.otp_expires_at; // Remove OTP expiration from user data
+    const newUser = Object.assign(Object.assign({}, user), { accessToken: accessToken });
+    return { user, accessToken, newUser };
 });
 const updateUserServices = (_id, payload) => __awaiter(void 0, void 0, void 0, function* () {
     const userData = yield user_model_1.default.findById(_id);
@@ -207,17 +159,6 @@ const changePasswordServices = (user, payload) => __awaiter(void 0, void 0, void
     const result = yield user_model_1.default.findOneAndUpdate({ _id: user._id }, updateData, { new: true });
     return result;
 });
-// User delete own account
-const deleteUserOwnAccountServices = (userId, delete_confirmation) => __awaiter(void 0, void 0, void 0, function* () {
-    if (delete_confirmation !== "DELETE") {
-        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Please provide 'delete' to confirm account deletion.");
-    }
-    const user = yield user_model_1.default.findById(userId);
-    if (!user)
-        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "User not found");
-    user.scheduledForDeletionAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
-    yield user.save();
-});
 // logged in User info
 const getUserByIdServices = (user_phone_or_email) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield user_model_1.default.findOne({
@@ -230,12 +171,11 @@ const getUserByIdServices = (user_phone_or_email) => __awaiter(void 0, void 0, v
     return result;
 });
 exports.UserServices = {
+    signUpServices,
     loginServices,
-    sendPhoneOtpService,
     updateUserServices,
     forgotPasswordServices,
     resetPasswordServices,
     changePasswordServices,
-    deleteUserOwnAccountServices,
     getUserByIdServices
 };

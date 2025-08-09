@@ -34,8 +34,8 @@ const loginAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, voi
         success: true,
         statusCode: http_status_1.default.OK,
         message: 'Admin logged in successfully',
-        token: accessToken,
-        data: adminLoginInfo
+        data: adminLoginInfo,
+        accessToken: accessToken,
     });
 }));
 // Logout
