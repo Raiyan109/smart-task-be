@@ -296,9 +296,9 @@ const orderStatusUpdateService = async (
                         update.$inc.product_quantity = -item.quantity;
                     } else {
                         // If product_quantity is null or not a number, set it to the negative quantity
-                        update.$set = {
-                            product_quantity: -item.quantity,
-                        };
+                        // update.$set = {
+                        //     product_quantity: -item.quantity,
+                        // };
                     }
 
                     await ProductModel.findByIdAndUpdate(productId, update, {

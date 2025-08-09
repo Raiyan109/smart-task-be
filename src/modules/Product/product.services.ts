@@ -452,24 +452,48 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 // get single dashboard product
 const findSingleDashboardProductServices = async (productId: string) => {
   const product = await ProductModel.findById(productId)
-    .populate('category_id')
-    .populate('subcategory_id')
+    .populate('category_id', 'category_name category_slug')
+    .populate('subcategory_id', 'subcategory_name subcategory_slug')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
 
   if (!product) {
     throw new AppError(404, "Product Not Found !");
   }
-  // if (product?.is_variation) {
-  //   // Step 2: Find variations related to the product and populate attributes
-  //   const variations = await VariationModel.find({ product_id: productId })
-  //     .select("-__v")
-  //     .lean();
+  let discountPercentage = 0;
 
-  //   // Step 3: Combine product data with variations
-  //   return { ...product, variations };
-  // }
-  return { ...product };
+  if (product?.is_variation) {
+    const variations = await VariationModel.find({
+      product_id: product?._id,
+    }, {
+      variation_alert_quantity: 0,
+      variation_barcode: 0,
+      variation_barcode_image: 0,
+      variation_sku: 0,
+      product_id: 0,
+
+    })
+      .select("-__v")
+      .lean();
+
+    const variationsWithDiscount = variations.map(variation => {
+      const price = variation.variation_price;
+      const discountPrice = variation.variation_discount_price;
+
+
+      if (price && discountPrice) {
+        discountPercentage = Math.round(((price - discountPrice) / price) * 100);
+      }
+
+      return { ...variation };
+    });
+    return { ...product, variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
+  } else {
+    const discountPercentage = product.product_discount_price && (product?.product_price ?? 0)
+      ? Math.round((((product?.product_price ?? 0) - product.product_discount_price) / (product?.product_price ?? 1)) * 100)
+      : 0;
+    return { ...product, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
+  }
 }
 
 // get single product
@@ -486,6 +510,7 @@ const findSingleProductServices = async (id: string) => {
     additional_images: 1,
     is_variation: 1,
     attributes_details: 1,
+    description: 1,
   })
     .populate('category_id', 'category_name')
     // .populate('subcategory_id')
