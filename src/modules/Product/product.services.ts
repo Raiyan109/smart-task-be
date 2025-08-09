@@ -387,13 +387,13 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
           }
         ]
       },
-      // total_quantity: {
-      //   $cond: [
-      //     { $gt: [{ $size: '$variations' }, 0] },
-      //     { $sum: '$variations.variation_quantity' },
-      //     '$product_quantity'
-      //   ]
-      // },
+      total_quantity: {
+        $cond: [
+          { $gt: [{ $size: '$variations' }, 0] },
+          { $sum: '$variations.variation_quantity' },
+          '$product_quantity'
+        ]
+      },
     }
   });
 
