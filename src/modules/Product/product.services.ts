@@ -449,6 +449,158 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
   return sanitizedProducts;
 };
 
+// get products by subcategory
+export const findProductsBySubcategoryServices = async (queryParams: Record<string, any>) => {
+  const {
+    slug,
+    availability,
+    min_price,
+    max_price,
+    sort_by,
+    page = 1,
+    limit = 10,
+  } = queryParams;
+
+  const skip = (Number(page) - 1) * Number(limit);
+
+  const pipeline: PipelineStage[] = [];
+
+  // 1. Match subcategory by slug (only change needed)
+  pipeline.push({
+    $lookup: {
+      from: 'subcategories',
+      localField: 'subcategory_id',
+      foreignField: '_id',
+      as: 'subcategory',
+    },
+  });
+  pipeline.push({ $unwind: '$subcategory' });
+  pipeline.push({ $match: { 'subcategory.subcategory_slug': slug } });
+  pipeline.push({ $match: { product_status: 'active' } });
+
+  // Rest of the pipeline remains the same
+  pipeline.push({
+    $project: {
+      product_name: 1,
+      product_price: 1,
+      product_discount_price: 1,
+      thumbnail_image: 1,
+      additional_images: 1,
+      product_slug: 1,
+      discount_show: 1,
+      product_quantity: 1,
+      subcategory_id: { // Changed from category_id
+        _id: '$subcategory._id',
+        subcategory_slug: '$subcategory.subcategory_slug'
+      },
+      is_variation: 1,
+      createdAt: 1,
+    }
+  });
+
+  // 2. Lookup variations
+  pipeline.push({
+    $lookup: {
+      from: 'variations',
+      localField: '_id',
+      foreignField: 'product_id',
+      as: 'variations',
+    },
+  });
+
+  // 3. Calculate effective price and quantity
+  pipeline.push({
+    $addFields: {
+      product_price: {
+        $cond: [
+          { $gt: [{ $size: '$variations' }, 0] },
+          {
+            $min: {
+              $map: {
+                input: '$variations',
+                as: 'v',
+                in: { $ifNull: ['$$v.variation_price', '$product_price'] }
+              }
+            }
+          },
+          '$product_price'
+        ]
+      },
+      product_discount_price: {
+        $cond: [
+          { $gt: [{ $size: '$variations' }, 0] },
+          {
+            $min: {
+              $map: {
+                input: '$variations',
+                as: 'v',
+                in: { $ifNull: ['$$v.variation_discount_price', '$$v.variation_price'] }
+              }
+            }
+          },
+          {
+            $ifNull: ['$product_discount_price', '$product_price']
+          }
+        ]
+      },
+      // total_quantity: {
+      //   $cond: [
+      //     { $gt: [{ $size: '$variations' }, 0] },
+      //     { $sum: '$variations.variation_quantity' },
+      //     '$product_quantity'
+      //   ]
+      // },
+    }
+  });
+
+  // 4. Availability filter
+  if (availability) {
+    if (availability === 'in-stock') {
+      pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+    } else if (availability === 'out-of-stock') {
+      pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+    }
+  }
+
+  // 5. Price filter
+  if (min_price) {
+    pipeline.push({ $match: { product_discount_price: { $gte: Number(min_price) } } });
+  }
+  if (max_price) {
+    pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
+  }
+
+  // 6. Sorting
+  const sortOptions: Record<string, any> = {
+    featured: { popular_product_show: -1 },
+    best_selling: { product_order_count: -1 },
+    alphabetical_az: { product_name: 1 },
+    alphabetical_za: { product_name: -1 },
+    price_low_high: { product_discount_price: 1 },
+    price_high_low: { product_discount_price: -1 },
+    date_old_new: { createdAt: 1 },
+    date_new_old: { createdAt: -1 },
+  };
+
+  if (sort_by && sortOptions[sort_by]) {
+    pipeline.push({ $sort: sortOptions[sort_by] });
+  } else {
+    pipeline.push({ $sort: { createdAt: -1 } });
+  }
+
+  // 7. Pagination
+  pipeline.push({ $skip: skip });
+  pipeline.push({ $limit: Number(limit) });
+
+  const products = await ProductModel.aggregate(pipeline);
+  const sanitizedProducts = products.map(product => {
+    const { variations, createdAt, subcategory_id, ...rest } = product;
+    return rest;
+  });
+
+  return sanitizedProducts;
+};
+
 // get single dashboard product
 const findSingleDashboardProductServices = async (productId: string) => {
   const product = await ProductModel.findById(productId)
@@ -764,6 +916,7 @@ export const ProductServices = {
   findAllDashboardProductServices,
   findAllProductServices,
   findProductsByCategoryServices,
+  findProductsBySubcategoryServices,
   updateProductServices,
   deleteProductServices,
   findSingleDashboardProductServices,

@@ -278,7 +278,7 @@ export const findCategoryWisePageSingleCategoryServices = async (_id: string) =>
     .sort({ subcategory_serial: 1 })
     .lean();
 
-  const catSubs = subcategories.filter(sub => sub.category_id.equals(category?._id));
+  const catSubs = subcategories?.filter(sub => sub?.category_id?.equals(category?._id));
   return {
     ...category,
     subcategories: catSubs.map(sub => ({
