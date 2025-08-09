@@ -255,7 +255,7 @@ const findSearchProductServices = async (
   }
 
   const products: IProductInterface[] = await ProductModel.find(filter)
-    .select('product_name product_price product_discount_price thumbnail_image is_variation')
+    .select('product_name product_slug product_price product_discount_price thumbnail_image is_variation')
     .limit(20)
     .lean();
 
@@ -279,6 +279,7 @@ const findSearchProductServices = async (
 
       return {
         product_name: product.product_name,
+        product_slug: product.product_slug,
         product_price,
         product_discount_price,
         thumbnail_image: product.thumbnail_image,
@@ -452,9 +453,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 const findSingleDashboardProductServices = async (productId: string) => {
   const product = await ProductModel.findById(productId)
     .populate('category_id')
-    .populate('childcategory_id')
     .populate('subcategory_id')
-    .populate('brand_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
 
@@ -477,7 +476,7 @@ const findSingleDashboardProductServices = async (productId: string) => {
 const findSingleProductServices = async (id: string) => {
   const product = await ProductModel.findOne({
     product_slug: id,
-    product_status: { $in: ['active', 'temporary-in-active'] } // Ensure the product is active or temporarily inactive
+    product_status: { $in: 'active' } // Ensure the product is active or temporarily inactive
   }, {
     product_name: 1,
     product_quantity: 1,
@@ -488,7 +487,7 @@ const findSingleProductServices = async (id: string) => {
     is_variation: 1,
     attributes_details: 1,
   })
-    // .populate('category_id')
+    .populate('category_id', 'category_name')
     // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
@@ -524,12 +523,6 @@ const findSingleProductServices = async (id: string) => {
 
       return { ...variation };
     });
-
-    // const attributesMap = {};
-    // product.attributes_details?.forEach((attr: attributesArray) => {
-    //   attributesMap[attr?.attribute_name] = attr?.attribute_values.map(val => val.attribute_value_name);
-    // });
-
     return { ...product, variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
   } else {
     const discountPercentage = product.product_discount_price && (product?.product_price ?? 0)
