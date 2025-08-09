@@ -32,70 +32,105 @@ const findOrdersByUserIdServices = async (user_id: string, limit: number, skip: 
 };
 
 
+// const findDashboardOrdersServices = async (
+//     limit: number,
+//     skip: number,
+//     searchTerm: string,
+//     filters: {
+//         order_status?: string;
+//         order_payment_status?: string;
+//         order_payment_method?: string;
+//     }
+// ) => {
+//     // Build the base query
+//     let query = OrderModel.find({})
+//         .populate([
+//             {
+//                 path: 'order_user_id',
+//                 select: 'user_phone user_name'
+//             }
+//         ]);
+
+//     // Add search functionality
+//     // if (searchTerm) {
+//     //     const searchRegex = new RegExp(searchTerm, 'i');
+//     //     query = query.or([
+//     //         { order_id: searchRegex },
+//     //         { 'order_user_id.user_phone': searchRegex }
+//     //     ]);
+//     // }
+//     if (searchTerm && searchTerm.trim() !== '') {
+//         const searchRegex = new RegExp(searchTerm, 'i');
+//         query = query.where({ order_id: searchRegex });
+//     }
+
+//     // Add filter functionality
+//     const filterConditions: any = {};
+//     if (filters.order_status) {
+//         filterConditions.order_status = filters.order_status;
+//     }
+//     if (filters.order_payment_status) {
+//         filterConditions.order_payment_status = filters.order_payment_status;
+//     }
+//     if (filters.order_payment_method) {
+//         filterConditions.order_payment_method = filters.order_payment_method;
+//     }
+
+//     if (Object.keys(filterConditions).length > 0) {
+//         query = query.where(filterConditions);
+//     }
+
+//     // Execute the query with pagination
+//     const orders = await query
+//         .sort({ createdAt: -1 }) // Sort by newest first
+//         .skip(skip)
+//         .limit(limit)
+//         .lean();
+
+//     // Get total count (with the same filters applied)
+//     const totalQuery = OrderModel.find();
+//     // if (searchTerm) {
+//     //     const searchRegex = new RegExp(searchTerm, 'i');
+//     //     totalQuery.or([
+//     //         { order_id: searchRegex },
+//     //         { 'order_user_id.user_phone': searchRegex }
+//     //     ]);
+//     // }
+//     if (searchTerm && searchTerm.trim() !== '') {
+//         const searchRegex = new RegExp(searchTerm, 'i');
+//         totalQuery.where({ order_id: searchRegex });
+//     }
+
+//     if (Object.keys(filterConditions).length > 0) {
+//         totalQuery.where(filterConditions);
+//     }
+//     const total = await totalQuery.countDocuments();
+
+//     return {
+//         data: orders,
+//         total,
+//         page: Math.floor(skip / limit) + 1,
+//         limit
+//     };
+// };
+
+// find single order
 const findDashboardOrdersServices = async (
     limit: number,
     skip: number,
-    searchTerm: string,
-    filters: {
-        order_status?: string;
-        order_payment_status?: string;
-        order_payment_method?: string;
-    }
+    searchTerm: string
 ) => {
-    // Build the base query
-    let query = OrderModel.find({})
-        .populate([
-            {
-                path: 'order_user_id',
-                select: 'user_phone user_name'
-            }
-        ]);
+    // Search logic - adjust fields as needed (e.g., orderId, customerName)
+    const searchQuery = {
+        $or: [
+            { order_id: { $regex: searchTerm, $options: "i" } },
+        ],
+    };
 
-    // Add search functionality
-    if (searchTerm) {
-        const searchRegex = new RegExp(searchTerm, 'i');
-        query = query.or([
-            { order_id: searchRegex },
-            { 'order_user_id.user_phone': searchRegex }
-        ]);
-    }
-
-    // Add filter functionality
-    const filterConditions: any = {};
-    if (filters.order_status) {
-        filterConditions.order_status = filters.order_status;
-    }
-    if (filters.order_payment_status) {
-        filterConditions.order_payment_status = filters.order_payment_status;
-    }
-    if (filters.order_payment_method) {
-        filterConditions.order_payment_method = filters.order_payment_method;
-    }
-
-    if (Object.keys(filterConditions).length > 0) {
-        query = query.where(filterConditions);
-    }
-
-    // Execute the query with pagination
-    const orders = await query
-        .sort({ createdAt: -1 }) // Sort by newest first
-        .skip(skip)
-        .limit(limit)
-        .lean();
-
-    // Get total count (with the same filters applied)
-    const totalQuery = OrderModel.find();
-    if (searchTerm) {
-        const searchRegex = new RegExp(searchTerm, 'i');
-        totalQuery.or([
-            { order_id: searchRegex },
-            { 'order_user_id.user_phone': searchRegex }
-        ]);
-    }
-    if (Object.keys(filterConditions).length > 0) {
-        totalQuery.where(filterConditions);
-    }
-    const total = await totalQuery.countDocuments();
+    const [orders, total] = await Promise.all([
+        OrderModel.find(searchQuery).skip(skip).limit(limit).sort({ createdAt: -1 }),
+        OrderModel.countDocuments(searchQuery),
+    ]);
 
     return {
         data: orders,
@@ -105,7 +140,7 @@ const findDashboardOrdersServices = async (
     };
 };
 
-// find single order
+
 const findSingleOrderServices = async (id: string) => {
     const order = await OrderModel.findOne({ order_id: id })
         .populate('order_user_id', 'user_name user_phone')
@@ -243,16 +278,33 @@ const orderStatusUpdateService = async (
                 }
 
                 if (product) {
-                    await ProductModel.findByIdAndUpdate(
-                        productId,
-                        {
-                            $inc: {
-                                product_order_count: 1,
-                                product_quantity: -item.quantity
-                            }
-                        },
-                        { new: true, session }
-                    );
+                    // await ProductModel.findByIdAndUpdate(
+                    //     productId,
+                    //     {
+                    //         $inc: {
+                    //             product_order_count: 1,
+                    //             product_quantity: -item.quantity
+                    //         }
+                    //     },
+                    //     { new: true, session }
+                    // );
+                    const update: any = {
+                        $inc: { product_order_count: 1 },
+                    };
+
+                    if (typeof product.product_quantity === "number") {
+                        update.$inc.product_quantity = -item.quantity;
+                    } else {
+                        // If product_quantity is null or not a number, set it to the negative quantity
+                        update.$set = {
+                            product_quantity: -item.quantity,
+                        };
+                    }
+
+                    await ProductModel.findByIdAndUpdate(productId, update, {
+                        new: true,
+                        session,
+                    });
                 }
             }));
 
