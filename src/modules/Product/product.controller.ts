@@ -370,6 +370,20 @@ const findProductsByCategory = catchAsync(async (req, res, next) => {
   });
 });
 
+const findProductsBySubcategory = catchAsync(async (req, res, next) => {
+  // console.log('req.query >>>>>>>>>', req.query);
+  const result = await ProductServices.findProductsBySubcategoryServices({
+    ...req.query,
+    slug: req.params.slug
+  });
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Products by subcategory retrieved successfully',
+    data: result,
+  });
+});
 
 // get single dashboard product
 const findSingleDashboardProduct = catchAsync(async (req, res, next: NextFunction) => {
@@ -857,6 +871,7 @@ export const ProductControllers = {
   findAllDashboardProduct,
   findAllProduct,
   findProductsByCategory,
+  findProductsBySubcategory,
   updateProduct,
   deleteProduct,
   findSingleDashboardProduct,

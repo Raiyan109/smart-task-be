@@ -19,6 +19,9 @@ router.route('/dashboard').get(auth('admin'), ProductControllers.findAllDashboar
 // get products by category
 router.route('/categories/:slug').get(ProductControllers.findProductsByCategory)
 
+// get products by subcategory
+router.route('/subcategories/:slug').get(ProductControllers.findProductsBySubcategory)
+
 // get products by ids (cart)
 router.route('/ids').post(ProductControllers.findProductsByIds)
 
