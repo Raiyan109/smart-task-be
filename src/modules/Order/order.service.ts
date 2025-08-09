@@ -5,6 +5,7 @@ import { IOrder } from "./order.interface";
 import { OrderModel } from "./order.model";
 import httpStatus from 'http-status';
 import ProductModel from "../Product/product.model";
+import VariationModel from "../Variation/variation.model";
 
 
 const createOrderService = async (payload: IOrder): Promise<IOrder> => {
@@ -277,31 +278,63 @@ const orderStatusUpdateService = async (
                     throw new AppError(httpStatus.NOT_FOUND, `Product with ID ${productId} not found`);
                 }
 
-                if (product) {
-                    // await ProductModel.findByIdAndUpdate(
-                    //     productId,
-                    //     {
-                    //         $inc: {
-                    //             product_order_count: 1,
-                    //             product_quantity: -item.quantity
-                    //         }
-                    //     },
-                    //     { new: true, session }
-                    // );
-                    const update: any = {
-                        $inc: { product_order_count: 1 },
-                    };
+                // if (product) {
+                //     // await ProductModel.findByIdAndUpdate(
+                //     //     productId,
+                //     //     {
+                //     //         $inc: {
+                //     //             product_order_count: 1,
+                //     //             product_quantity: -item.quantity
+                //     //         }
+                //     //     },
+                //     //     { new: true, session }
+                //     // );
+                //     const update: any = {
+                //         $inc: { product_order_count: 1 },
+                //     };
 
-                    if (typeof product.product_quantity === "number") {
-                        update.$inc.product_quantity = -item.quantity;
-                    } else {
-                        // If product_quantity is null or not a number, set it to the negative quantity
-                        // update.$set = {
-                        //     product_quantity: -item.quantity,
-                        // };
+                //     if (typeof product.product_quantity === "number") {
+                //         update.$inc.product_quantity = -item.quantity;
+                //     } else {
+                //         // If product_quantity is null or not a number, set it to the negative quantity
+                //         // update.$set = {
+                //         //     product_quantity: -item.quantity,
+                //         // };
+                //     }
+
+                //     await ProductModel.findByIdAndUpdate(productId, update, {
+                //         new: true,
+                //         session,
+                //     });
+                // }
+                // Increase order count for the product
+                const baseUpdate: any = { $inc: { product_order_count: 1 } };
+
+                if (product.is_variation) {
+                    // Product has variations → decrease variation quantity
+                    const variation = await VariationModel.findOne({
+                        product_id: productId,
+                        // _id: item.variation_id // Assuming you store the variation ID in the order item
+                    }).session(session);
+
+                    if (!variation) {
+                        throw new AppError(httpStatus.NOT_FOUND, `Variation for product ${productId} not found`);
                     }
 
-                    await ProductModel.findByIdAndUpdate(productId, update, {
+                    await VariationModel.findByIdAndUpdate(
+                        variation._id,
+                        { $inc: { variation_quantity: -item.quantity } },
+                        { session }
+                    );
+                } else {
+                    // No variation → decrease product quantity
+                    if (typeof product.product_quantity === "number") {
+                        baseUpdate.$inc.product_quantity = -item.quantity;
+                    } else {
+                        baseUpdate.$set = { product_quantity: -item.quantity };
+                    }
+
+                    await ProductModel.findByIdAndUpdate(productId, baseUpdate, {
                         new: true,
                         session,
                     });
