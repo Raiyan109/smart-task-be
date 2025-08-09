@@ -15,7 +15,8 @@ const corsOptions = {
     "http://localhost:3000",
     "http://localhost:3001",
     "http://192.168.0.136:3000",
-    "http://192.168.0.170:3000"
+    "http://192.168.0.170:3000",
+    "http://192.168.0.137:3000"
 
   ], // Allow only this origin
   credentials: true, // Allow credentials
