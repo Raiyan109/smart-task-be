@@ -55,13 +55,34 @@ const createSettings = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         res.status(500).json({ message: "Internal server error", error });
     }
 }));
+// const getSettings = catchAsync(async (req, res) => {
+//     const result = await WebSettingsService.getSettingsServices();
+//     // Check if the database collection is empty or no matching data is found
+//     if (!result) {
+//         return sendResponse(res, {
+//             success: false,
+//             statusCode: httpStatus.NOT_FOUND,
+//             message: 'No data found.',
+//             data: [],
+//         });
+//     }
+//     sendResponse(res, {
+//         success: true,
+//         statusCode: httpStatus.OK,
+//         message: 'Settings retrieved successfully',
+//         data: result,
+//     });
+// });
+// Controller
 const getSettings = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield webSettings_services_1.WebSettingsService.getSettingsServices();
-    // Check if the database collection is empty or no matching data is found
+    const fields = req.query.fields
+        ? req.query.fields.split(',').map(field => field.trim())
+        : undefined;
+    const result = yield webSettings_services_1.WebSettingsService.getSettingsServices(fields);
     if (!result) {
         return (0, sendResponse_1.default)(res, {
-            success: false,
-            statusCode: http_status_1.default.NOT_FOUND,
+            success: true,
+            statusCode: http_status_1.default.NO_CONTENT,
             message: 'No data found.',
             data: [],
         });

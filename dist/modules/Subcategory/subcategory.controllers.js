@@ -56,7 +56,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteASubcategoryInfo = exports.updateSubcategory = exports.findAllDashboardSubcategory = exports.findAllGrocerySubcategory = exports.findAllSubcategory = exports.postSubcategory = void 0;
+exports.findSingleSubCategory = exports.deleteASubcategoryInfo = exports.updateSubcategory = exports.findAllDashboardSubcategory = exports.findAllGrocerySubcategory = exports.findAllSubcategory = exports.postSubcategory = void 0;
 const fs = __importStar(require("fs"));
 const http_status_1 = __importDefault(require("http-status"));
 const slugify_1 = __importDefault(require("slugify"));
@@ -435,6 +435,18 @@ const deleteASubcategoryInfo = (req, res, next) => __awaiter(void 0, void 0, voi
     }
 });
 exports.deleteASubcategoryInfo = deleteASubcategoryInfo;
+// Single subcategory
+const findSingleSubCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const { _id } = req.params;
+    const result = yield (0, subcategory_services_1.findSingleSubcategoryServices)(_id);
+    return (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Single subcategory found successfully !",
+        data: result,
+    });
+});
+exports.findSingleSubCategory = findSingleSubCategory;
 // //get single category item
 // export const getSingleCategory = catchAsync(async (req, res) => {
 //   const { _id } = req.body;

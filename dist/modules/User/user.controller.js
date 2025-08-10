@@ -31,19 +31,15 @@ const sendResponse_1 = __importDefault(require("../../utils/sendResponse"));
 const user_service_1 = require("./user.service");
 const http_status_1 = __importDefault(require("http-status"));
 const AppError_1 = __importDefault(require("../../errors/AppError"));
-const sendPhoneOtp = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { user_phone } = req.body;
-    const { user_phone: phone, user_phone_is_verified, otp_code, otp_expires_at } = yield user_service_1.UserServices.sendPhoneOtpService(user_phone);
-    const userData = {
-        user_phone: phone,
-        user_phone_is_verified,
-        otp_code,
-        otp_expires_at
-    };
+const user_model_1 = __importDefault(require("./user.model"));
+const hashHelper_1 = require("../../helpers/hashHelper");
+const signUp = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { user_phone, user_name, user_password } = req.body;
+    const user = yield user_service_1.UserServices.signUpServices(user_phone, user_name, user_password);
     res.status(http_status_1.default.OK).json({
         success: true,
-        message: "OTP sent successfully",
-        data: userData,
+        message: "User signed up successfully",
+        // data: user,
     });
 }));
 // Verify phone OTP
@@ -141,19 +137,9 @@ const changePassword = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         message: 'Password changed successfully',
     });
 }));
-const deleteUserOwnAccount = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const userId = req.user._id;
-    const { delete_confirmation } = req.body;
-    yield user_service_1.UserServices.deleteUserOwnAccountServices(userId, delete_confirmation);
-    (0, sendResponse_1.default)(res, {
-        success: true,
-        statusCode: http_status_1.default.OK,
-        message: 'Account scheduled for deletion in 30 days.',
-    });
-}));
 const getUserById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
-    // console.log(req.user);
+    // console.log(req.user)
     const result = yield user_service_1.UserServices.getUserByIdServices((user === null || user === void 0 ? void 0 : user.user_phone) ? user === null || user === void 0 ? void 0 : user.user_phone : user === null || user === void 0 ? void 0 : user.user_email);
     (0, sendResponse_1.default)(res, {
         statusCode: 200,
@@ -162,13 +148,34 @@ const getUserById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
         data: result,
     });
 }));
+// Guest user password set (who registered during order)
+const setPassword = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { user_phone, user_password } = req.body;
+    if (!user_phone || !user_password) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Phone and password required");
+    }
+    const user = yield user_model_1.default.findOne({ user_phone });
+    if (!user) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "User not found");
+    }
+    if (user.user_password) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Password already set");
+    }
+    user.user_password = yield (0, hashHelper_1.hashPassword)(user_password);
+    yield user.save();
+    (0, sendResponse_1.default)(res, {
+        statusCode: 200,
+        success: true,
+        message: "Password set successfully. You can now login.",
+    });
+}));
 exports.UserControllers = {
-    sendPhoneOtp,
+    signUp,
     login,
     updateUser,
     forgotPassword,
     resetPassword,
     changePassword,
-    deleteUserOwnAccount,
-    getUserById
+    getUserById,
+    setPassword
 };

@@ -23,15 +23,6 @@ const categorySchema = new mongoose_1.Schema({
     category_banner: {
         type: [String],
     },
-    // category_banner_key: {
-    //   type: [String],
-    // },
-    category_other_banner: {
-        type: [String],
-    },
-    // category_other_banner_key: {
-    //   type: [String],
-    // },
     category_status: {
         required: true,
         type: String,
@@ -50,6 +41,10 @@ const categorySchema = new mongoose_1.Schema({
     category_updated_by: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: "admins",
+    },
+    category_is_featured_show: {
+        type: Boolean,
+        default: false
     },
 }, {
     timestamps: true,

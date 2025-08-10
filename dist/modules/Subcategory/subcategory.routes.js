@@ -16,7 +16,9 @@ router
     .post(FileUploadHelper_1.FileUploadHelper.ImageUpload.fields([
     { name: "subcategory_logo", maxCount: 1 },
     { name: "subcategory_banner", maxCount: 10 },
-]), (0, auth_1.auth)('admin'), subcategory_controllers_1.postSubcategory)
+]), 
+// auth('admin'), 
+subcategory_controllers_1.postSubcategory)
     .patch(FileUploadHelper_1.FileUploadHelper.ImageUpload.fields([
     { name: "subcategory_logo", maxCount: 1 },
     { name: "subcategory_banner", maxCount: 10 },
@@ -28,4 +30,6 @@ router
 router.route("/dashboard").get((0, auth_1.auth)('admin'), subcategory_controllers_1.findAllDashboardSubcategory);
 // get all grocery sub category
 router.route("/grocery").get(subcategory_controllers_1.findAllGrocerySubcategory);
+//get single subcategory
+router.route("/:_id").get(subcategory_controllers_1.findSingleSubCategory);
 exports.SubcategoryRoutes = router;

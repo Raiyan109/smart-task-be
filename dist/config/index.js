@@ -8,7 +8,7 @@ dotenv_1.default.config();
 exports.default = {
     node_env: 'development',
     port: 5000,
-    db_url: 'mongodb+srv://kraiyan109:qfqBDFMqFWqPucpj@classicitdatabases.kazph.mongodb.net/ChairSource?retryWrites=true&w=majority&appName=classicITDatabases',
+    db_url: 'mongodb://classicit_chairsourceuser:yOjI3BASA6@103.240.4.56:27017/classicit_chairsourcedb?replicaSet=rs0&authSource=admin',
     bcrypt_salt_rounds: '10',
     jwt_access_secret: 'mysecretkey',
     //jwt_access_expires_in: '1d',
@@ -21,6 +21,7 @@ exports.default = {
     },
     baseApiWebLocal: 'http://localhost:3000',
     // baseApiWebLive: '',
+    NEXTAUTH_SECRET: 'QQGl+EDJZB+fl075i6NkSLexv2hw8rT0OmPoLMVoTNE='
 };
 // export default {
 //     node_env: process.env.NODE_ENV,

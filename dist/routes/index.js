@@ -10,6 +10,7 @@ const subcategory_routes_1 = require("../modules/Subcategory/subcategory.routes"
 const product_routes_1 = require("../modules/Product/product.routes");
 const address_route_1 = require("../modules/Address/address.route");
 const order_route_1 = require("../modules/Order/order.route");
+const attribute_route_1 = require("../modules/Attribute/attribute.route");
 const router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -35,6 +36,10 @@ const moduleRoutes = [
     {
         path: '/subcategory',
         route: subcategory_routes_1.SubcategoryRoutes,
+    },
+    {
+        path: '/attribute',
+        route: attribute_route_1.AttributeRoutes,
     },
     {
         path: '/product',

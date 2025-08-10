@@ -29,10 +29,6 @@ const adminSchema = new mongoose_1.Schema({
     admin_address: {
         type: String,
     },
-    admin_role_id: {
-        type: mongoose_1.Schema.Types.ObjectId,
-        ref: "roles",
-    },
     admin_profile: {
         type: String,
     },

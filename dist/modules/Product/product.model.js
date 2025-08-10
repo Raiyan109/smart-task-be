@@ -18,14 +18,8 @@ const productSchema = new mongoose_1.Schema({
     product_status: {
         required: true,
         type: String,
-        enum: ["active", "in-active", "temporary-in-active"],
+        enum: ["active", "in-active"],
         default: "active",
-    },
-    product_inactivity_start: {
-        type: String,
-    },
-    product_inactivity_end: {
-        type: String,
     },
     category_id: {
         type: mongoose_1.Schema.Types.ObjectId,
@@ -36,20 +30,20 @@ const productSchema = new mongoose_1.Schema({
         type: mongoose_1.Schema.Types.ObjectId,
         ref: "subcategories",
     },
-    // attributes_details: [
-    //   {
-    //     attribute_name: {
-    //       type: String,
-    //     },
-    //     attribute_values: [
-    //       {
-    //         attribute_value_name: {
-    //           type: String,
-    //         },
-    //       },
-    //     ],
-    //   },
-    // ],
+    attributes_details: [
+        {
+            attribute_name: {
+                type: String,
+            },
+            attribute_values: [
+                {
+                    attribute_value_name: {
+                        type: String,
+                    },
+                },
+            ],
+        },
+    ],
     barcode: {
         type: String,
     },
@@ -79,17 +73,17 @@ const productSchema = new mongoose_1.Schema({
     product_price: {
         type: Number,
     },
-    product_buying_price: {
+    product_production_cost: {
         type: Number,
     },
+    // product_buying_price: {
+    //   type: Number,
+    // },
     product_discount_price: {
         type: Number,
         default: null, // unlimited if not specified
         min: 0
     },
-    // product_quantity: {
-    //   type: String,
-    // },
     product_quantity: {
         type: Number,
         default: null, // unlimited if not specified
@@ -98,10 +92,10 @@ const productSchema = new mongoose_1.Schema({
     product_alert_quantity: {
         type: Number,
     },
-    // is_variation: {
-    //   type: Boolean,
-    //   default: false, // Default value can be added
-    // },
+    is_variation: {
+        type: Boolean,
+        default: false, // Default value can be added
+    },
     product_warrenty: {
         type: String,
     },
@@ -145,7 +139,6 @@ const productSchema = new mongoose_1.Schema({
     },
     offered_product_show: {
         type: Boolean,
-        default: false
     },
     product_publisher_id: {
         type: mongoose_1.Schema.Types.ObjectId,

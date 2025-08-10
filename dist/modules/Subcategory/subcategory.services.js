@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteSubcategoryServices = exports.updateSubcategoryServices = exports.findAllGrocerySubcategoryServices = exports.findAllDashboardSubcategoryServices = exports.findAllSubcategoryServices = exports.postSubcategoryServices = void 0;
+exports.findSingleSubcategoryServices = exports.deleteSubcategoryServices = exports.updateSubcategoryServices = exports.findAllGrocerySubcategoryServices = exports.findAllDashboardSubcategoryServices = exports.findAllSubcategoryServices = exports.postSubcategoryServices = void 0;
 const AppError_1 = __importDefault(require("../../errors/AppError"));
 const subcategory_interface_1 = require("./subcategory.interface");
 const subcategory_model_1 = __importDefault(require("./subcategory.model"));
@@ -144,3 +144,10 @@ const deleteSubcategoryServices = (_id) => __awaiter(void 0, void 0, void 0, fun
     return Subcategory;
 });
 exports.deleteSubcategoryServices = deleteSubcategoryServices;
+// Find a single category
+const findSingleSubcategoryServices = (_id) => __awaiter(void 0, void 0, void 0, function* () {
+    const subcategory = yield subcategory_model_1.default.findOne({ subcategory_slug: _id, subcategory_status: 'active' })
+        .select('-subcategory_status -subcategory_logo_key -subcategory_banner -subcategory_slug -category_id -subcategory_banner_key');
+    return subcategory;
+});
+exports.findSingleSubcategoryServices = findSingleSubcategoryServices;

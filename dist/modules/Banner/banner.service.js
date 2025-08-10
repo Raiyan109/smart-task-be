@@ -28,19 +28,20 @@ const createBannerServices = (banner) => __awaiter(void 0, void 0, void 0, funct
 });
 // Find Banners
 const findBannersServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
-    const banner_position = queryParams.banner_position;
     // Build initial query with category filter if provided
     const initialQuery = {
         banner_status: {
             $in: ['active']
         }
     };
-    if (banner_position) {
-        initialQuery.banner_position = banner_position;
-    }
-    const modelQuery = banner_model_1.BannerModel.find(initialQuery).sort({ banner_serial: 1 }); // Initial Mongoose query
+    const modelQuery = banner_model_1.BannerModel.find(initialQuery, {
+        banner_title: 1,
+        banner_description: 1,
+        banner_image: 1,
+        banner_path: 1,
+    }).sort({ banner_serial: 1 }); // Initial Mongoose query
     const query = new QueryBuilder_1.default(modelQuery, queryParams)
-        .search(['banner_title_english']) // Provide searchable fields
+        .search(['banner_title']) // Provide searchable fields
         // .filter()
         .sort()
         .paginate();
@@ -53,7 +54,7 @@ const findBannersServices = (queryParams) => __awaiter(void 0, void 0, void 0, f
 const findAllDashboardBannerServices = (queryParams) => __awaiter(void 0, void 0, void 0, function* () {
     const modelQuery = banner_model_1.BannerModel.find().sort({ banner_serial: 1 });
     const query = new QueryBuilder_1.default(modelQuery, queryParams)
-        .search(['banner_title_english']) // Provide searchable fields
+        .search(['banner_title']) // Provide searchable fields
         // .filter()
         .sort()
         .paginate();
