@@ -106,7 +106,7 @@ export const findAllDashboardSubcategoryServices = async (
     .sort({ subcategory_serial: 1 })
     .skip(skip)
     .limit(limit)
-    .populate('category_id')
+    .populate('category_id', 'category_name category_slug')
     .select("-__v");
   return findSubcategory;
 };
