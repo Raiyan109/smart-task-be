@@ -138,7 +138,7 @@ const updateAdmin = catchAsync(async (req, res) => {
 
 //delete admin
 const deleteAdmin = catchAsync(async (req, res) => {
-  const { _id } = req.params;
+  const _id = req.body._id;
 
   const result = await AdminServices.deleteAdminServices(_id);
   sendResponse(res, {

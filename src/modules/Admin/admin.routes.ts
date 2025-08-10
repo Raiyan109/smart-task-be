@@ -10,7 +10,7 @@ const router = express.Router();
 router
     .route("/")
     .get(AdminControllers.getAllAdmins)
-    .post( AdminControllers.registerAdmin)
+    .post(AdminControllers.registerAdmin)
     .patch(FileUploadHelper.ImageUpload.fields([
         { name: "admin_profile", maxCount: 1 },
     ]), AdminControllers.updateAdmin)
@@ -22,7 +22,7 @@ router.route("/logout").post(AdminControllers.logoutAdmin)
 //get logged in admin info
 router.route("/loggedAdmin").get(auth('admin'), AdminControllers.getAdminById)
 
-router.route('/:_id').delete(AdminControllers.deleteAdmin);
+router.route('/').delete(AdminControllers.deleteAdmin);
 
 //change password
 router.route("/changePassword").patch(auth('admin'), AdminControllers.changeAdminPassword)
