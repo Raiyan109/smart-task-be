@@ -44,18 +44,30 @@ const signUpServices = async (user_phone: string, user_name: string, user_passwo
 // Login user with phone number and password
 const loginServices = async (payload: IUserInterface) => {
   const { user_phone, user_password } = payload;
+
   if (!user_phone || !user_password) {
     throw new AppError(httpStatus.BAD_REQUEST, "Please provide phone number and password");
   }
+
   const existingUser = await userModel.findOne({ user_phone }).select('+user_password');
+
   if (!existingUser) {
     throw new AppError(httpStatus.BAD_REQUEST, "User doesn't exist!");
   }
+
+  // 🚫 Check if password is set
+  if (!existingUser.user_password) {
+    throw new AppError(httpStatus.FORBIDDEN, "Please set your password before logging in");
+  }
+
+
   // Check password
   const isPasswordMatch = await comparePassword(user_password, existingUser.user_password as string);
+
   if (!isPasswordMatch) {
     throw new AppError(httpStatus.BAD_REQUEST, "Password is incorrect!");
   }
+
   // Generate JWT token
   const accessToken = createToken(
     {
