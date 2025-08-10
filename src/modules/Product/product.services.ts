@@ -387,22 +387,42 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
           }
         ]
       },
-      total_quantity: {
+      // total_quantity: {
+      //   $cond: [
+      //     { $gt: [{ $size: '$variations' }, 0] },
+      //     { $sum: '$variations.variation_quantity' },
+      //     '$product_quantity'
+      //   ]
+      // },
+      product_quantity: {
         $cond: [
           { $gt: [{ $size: '$variations' }, 0] },
-          { $sum: '$variations.variation_quantity' },
-          '$product_quantity'
+          {
+            $cond: [
+              { $anyElementTrue: { $map: { input: '$variations', as: 'v', in: { $eq: ['$$v.variation_quantity', 0] } } } },
+              0, // if any variation has 0 quantity
+              { $sum: '$variations.variation_quantity' } // sum of all variation quantities
+            ]
+          },
+          '$product_quantity' // use product_quantity when no variations
         ]
-      },
+      }
     }
   });
 
   // 4. Availability filter
+  // if (availability) {
+  //   if (availability === 'in-stock') {
+  //     pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+  //   } else if (availability === 'out-of-stock') {
+  //     pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+  //   }
+  // }
   if (availability) {
     if (availability === 'in-stock') {
-      pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+      pipeline.push({ $match: { product_quantity: { $gt: 0 } } });
     } else if (availability === 'out-of-stock') {
-      pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+      pipeline.push({ $match: { $or: [{ product_quantity: { $lte: 0 } }, { product_quantity: null }] } });
     }
   }
 
