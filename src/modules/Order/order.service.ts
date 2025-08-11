@@ -18,6 +18,7 @@ const createOrderService = async (payload: IOrder): Promise<IOrder> => {
 const findOrdersByUserIdServices = async (user_id: string, limit: number, skip: number) => {
     const orders = await OrderModel.find({ order_user_id: user_id })
         .populate('order_user_id')
+        .populate("order_items._id", "product_name thumbnail_image")
         .skip(skip)
         .limit(limit)
         .lean()
@@ -159,56 +160,56 @@ const findSingleOrderServices = async (id: string) => {
 
 // Add this to your existing order services
 const getDashboardMetricsService = async () => {
-  // Total orders count
-  const totalOrders = await OrderModel.countDocuments();
-  
-  // Orders from previous period (last 30 days)
-  const previousPeriodStart = new Date();
-  previousPeriodStart.setDate(previousPeriodStart.getDate() - 30);
-  
-  const previousPeriodOrders = await OrderModel.countDocuments({
-    createdAt: { $gte: previousPeriodStart }
-  });
-  
-  // Calculate growth percentage
-  const orderGrowthPercentage = previousPeriodOrders > 0 
-    ? ((totalOrders - previousPeriodOrders) / previousPeriodOrders) * 100
-    : 100;
+    // Total orders count
+    const totalOrders = await OrderModel.countDocuments();
 
-  // Total customers count
-  const totalCustomers = await userModel.countDocuments({ role: 'user' });
-  
-  // Customers from previous period
-  const previousPeriodCustomers = await userModel.countDocuments({
-    role: 'user',
-    createdAt: { $gte: previousPeriodStart }
-  });
-  
-  // Calculate customer growth
-  const customerGrowthPercentage = previousPeriodCustomers > 0
-    ? ((totalCustomers - previousPeriodCustomers) / previousPeriodCustomers) * 100
-    : 100;
+    // Orders from previous period (last 30 days)
+    const previousPeriodStart = new Date();
+    previousPeriodStart.setDate(previousPeriodStart.getDate() - 30);
 
-  return {
-    totalOrders,
-    orderGrowthPercentage,
-    totalCustomers,
-    customerGrowthPercentage
-  };
+    const previousPeriodOrders = await OrderModel.countDocuments({
+        createdAt: { $gte: previousPeriodStart }
+    });
+
+    // Calculate growth percentage
+    const orderGrowthPercentage = previousPeriodOrders > 0
+        ? ((totalOrders - previousPeriodOrders) / previousPeriodOrders) * 100
+        : 100;
+
+    // Total customers count
+    const totalCustomers = await userModel.countDocuments({ role: 'user' });
+
+    // Customers from previous period
+    const previousPeriodCustomers = await userModel.countDocuments({
+        role: 'user',
+        createdAt: { $gte: previousPeriodStart }
+    });
+
+    // Calculate customer growth
+    const customerGrowthPercentage = previousPeriodCustomers > 0
+        ? ((totalCustomers - previousPeriodCustomers) / previousPeriodCustomers) * 100
+        : 100;
+
+    return {
+        totalOrders,
+        orderGrowthPercentage,
+        totalCustomers,
+        customerGrowthPercentage
+    };
 };
 
 // src/app/modules/order/order.service.ts
 const findRecentOrdersServices = async (limit: number = 5) => {
-  const orders = await OrderModel.find()
-  .select('')
-    .sort({ createdAt: -1 }) // Newest first
-    .limit(limit)
-    .lean();
+    const orders = await OrderModel.find()
+        .select('')
+        .sort({ createdAt: -1 }) // Newest first
+        .limit(limit)
+        .lean();
 
-  return {
-    data: orders,
-    total: orders.length,
-  };
+    return {
+        data: orders,
+        total: orders.length,
+    };
 };
 
 // User cancel order
