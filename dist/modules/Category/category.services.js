@@ -80,6 +80,7 @@ const findAllCategoryServices = (searchTerm) => __awaiter(void 0, void 0, void 0
 exports.findAllCategoryServices = findAllCategoryServices;
 // Find all dashboard Category
 const findAllDashboardCategoryServices = (limit, skip, searchTerm) => __awaiter(void 0, void 0, void 0, function* () {
+    // ): Promise<ICategoryInterface[] | []> => {
     const andCondition = [];
     if (searchTerm) {
         andCondition.push({
@@ -90,17 +91,26 @@ const findAllDashboardCategoryServices = (limit, skip, searchTerm) => __awaiter(
                 },
             })),
         });
-        const page = 1;
-        limit = 10;
-        skip = (page - 1) * limit;
     }
     const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
-    const findCategory = yield category_model_1.default.find(whereCondition)
-        .sort({ category_serial: 1 })
-        .skip(skip)
-        .limit(limit)
-        .select("-__v");
-    return findCategory;
+    // const findCategory: ICategoryInterface[] | [] = await CategoryModel.find(
+    //   whereCondition
+    // )
+    //   .sort({ category_serial: 1 })
+    //   .skip(skip)
+    //   .limit(limit)
+    //   .select("-__v");
+    // return findCategory;
+    const [data, total] = yield Promise.all([
+        category_model_1.default.find(whereCondition)
+            .sort({ category_serial: 1 })
+            .skip(skip)
+            .limit(limit)
+            .select("-__v")
+            .lean(),
+        category_model_1.default.countDocuments(whereCondition)
+    ]);
+    return { data, total };
 });
 exports.findAllDashboardCategoryServices = findAllDashboardCategoryServices;
 // Find navbar categories

@@ -57,7 +57,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteACategoryInfo = exports.updateCategory = exports.findCategoryWisePageSingleCategory = exports.findSingleCategory = exports.findFeaturedCategory = exports.findNavbarCategory = exports.findAllDashboardCategory = exports.findAllCategory = exports.postCategory = void 0;
-const category_interface_1 = require("./category.interface");
 const category_services_1 = require("./category.services");
 const fs = __importStar(require("fs"));
 const category_model_1 = __importDefault(require("./category.model"));
@@ -155,30 +154,46 @@ exports.findAllCategory = findAllCategory;
 // Find All dashboard Category
 const findAllDashboardCategory = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { page, limit, searchTerm } = req.query;
+        const { page = '1', limit = '10', searchTerm } = req.query;
         const pageNumber = Number(page);
         const limitNumber = Number(limit);
         const skip = (pageNumber - 1) * limitNumber;
-        const result = yield (0, category_services_1.findAllDashboardCategoryServices)(limitNumber, skip, searchTerm);
-        const andCondition = [];
-        if (searchTerm) {
-            andCondition.push({
-                $or: category_interface_1.categorySearchableField.map((field) => ({
-                    [field]: {
-                        $regex: searchTerm,
-                        $options: "i",
-                    },
-                })),
-            });
-        }
-        const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
-        const total = yield category_model_1.default.countDocuments(whereCondition);
+        // const result: ICategoryInterface[] | any =
+        //   await findAllDashboardCategoryServices(limitNumber, skip, searchTerm?.toString());
+        // const andCondition = [];
+        // if (searchTerm) {
+        //   andCondition.push({
+        //     $or: categorySearchableField.map((field) => ({
+        //       [field]: {
+        //         $regex: searchTerm,
+        //         $options: "i",
+        //       },
+        //     })),
+        //   });
+        // }
+        // const whereCondition =
+        //   andCondition.length > 0 ? { $and: andCondition } : {};
+        // const total = await CategoryModel.countDocuments(whereCondition);
+        // return sendResponse<ICategoryInterface>(res, {
+        //   statusCode: httpStatus.OK,
+        //   success: true,
+        //   message: "Category Found Successfully !",
+        //   data: result,
+        //   totalData: total,
+        // });
+        const { data, total } = yield (0, category_services_1.findAllDashboardCategoryServices)(limitNumber, skip, searchTerm === null || searchTerm === void 0 ? void 0 : searchTerm.toString());
+        const totalPage = Math.ceil(total / limitNumber);
         return (0, sendResponse_1.default)(res, {
             statusCode: http_status_1.default.OK,
             success: true,
-            message: "Category Found Successfully !",
-            data: result,
+            message: "Category Found Successfully!",
+            data: data,
             totalData: total,
+            pagination: {
+                currentPage: pageNumber,
+                limit: limitNumber,
+                totalPage: totalPage,
+            },
         });
     }
     catch (error) {
