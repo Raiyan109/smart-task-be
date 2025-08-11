@@ -137,32 +137,53 @@ export const findAllDashboardCategory: RequestHandler = async (
   next: NextFunction
 ): Promise<ICategoryInterface | any> => {
   try {
-    const { page, limit, searchTerm } = req.query;
+    const { page = '1', limit = '10', searchTerm } = req.query;
     const pageNumber = Number(page);
     const limitNumber = Number(limit);
     const skip = (pageNumber - 1) * limitNumber;
-    const result: ICategoryInterface[] | any =
-      await findAllDashboardCategoryServices(limitNumber, skip, searchTerm);
-    const andCondition = [];
-    if (searchTerm) {
-      andCondition.push({
-        $or: categorySearchableField.map((field) => ({
-          [field]: {
-            $regex: searchTerm,
-            $options: "i",
-          },
-        })),
-      });
-    }
-    const whereCondition =
-      andCondition.length > 0 ? { $and: andCondition } : {};
-    const total = await CategoryModel.countDocuments(whereCondition);
-    return sendResponse<ICategoryInterface>(res, {
+
+    // const result: ICategoryInterface[] | any =
+    //   await findAllDashboardCategoryServices(limitNumber, skip, searchTerm?.toString());
+    // const andCondition = [];
+    // if (searchTerm) {
+    //   andCondition.push({
+    //     $or: categorySearchableField.map((field) => ({
+    //       [field]: {
+    //         $regex: searchTerm,
+    //         $options: "i",
+    //       },
+    //     })),
+    //   });
+    // }
+    // const whereCondition =
+    //   andCondition.length > 0 ? { $and: andCondition } : {};
+    // const total = await CategoryModel.countDocuments(whereCondition);
+    // return sendResponse<ICategoryInterface>(res, {
+    //   statusCode: httpStatus.OK,
+    //   success: true,
+    //   message: "Category Found Successfully !",
+    //   data: result,
+    //   totalData: total,
+    // });
+    const { data, total } = await findAllDashboardCategoryServices(
+      limitNumber,
+      skip,
+      searchTerm?.toString()
+    );
+
+    const totalPage = Math.ceil(total / limitNumber);
+
+    return sendResponse<ICategoryInterface[]>(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: "Category Found Successfully !",
-      data: result,
+      message: "Category Found Successfully!",
+      data: data,
       totalData: total,
+      pagination: {
+        currentPage: pageNumber,
+        limit: limitNumber,
+        totalPage: totalPage,
+      },
     });
   } catch (error: any) {
     next(error);

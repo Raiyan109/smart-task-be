@@ -79,8 +79,9 @@ export const findAllCategoryServices = async (searchTerm: any): Promise<ICategor
 export const findAllDashboardCategoryServices = async (
   limit: number,
   skip: number,
-  searchTerm: any
-): Promise<ICategoryInterface[] | []> => {
+  searchTerm?: string
+) => {
+  // ): Promise<ICategoryInterface[] | []> => {
   const andCondition = [];
   if (searchTerm) {
     andCondition.push({
@@ -91,19 +92,27 @@ export const findAllDashboardCategoryServices = async (
         },
       })),
     });
-    const page = 1
-    limit = 10
-    skip = (page - 1) * limit;
   }
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
-  const findCategory: ICategoryInterface[] | [] = await CategoryModel.find(
-    whereCondition
-  )
-    .sort({ category_serial: 1 })
-    .skip(skip)
-    .limit(limit)
-    .select("-__v");
-  return findCategory;
+  // const findCategory: ICategoryInterface[] | [] = await CategoryModel.find(
+  //   whereCondition
+  // )
+  //   .sort({ category_serial: 1 })
+  //   .skip(skip)
+  //   .limit(limit)
+  //   .select("-__v");
+  // return findCategory;
+  const [data, total] = await Promise.all([
+    CategoryModel.find(whereCondition)
+      .sort({ category_serial: 1 })
+      .skip(skip)
+      .limit(limit)
+      .select("-__v")
+      .lean(),
+    CategoryModel.countDocuments(whereCondition)
+  ]);
+
+  return { data, total };
 };
 
 // Find navbar categories
