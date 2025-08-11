@@ -48,6 +48,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderServices = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const AppError_1 = __importDefault(require("../../errors/AppError"));
+const user_model_1 = __importDefault(require("../User/user.model"));
 const order_model_1 = require("./order.model");
 const http_status_1 = __importDefault(require("http-status"));
 const product_model_1 = __importDefault(require("../Product/product.model"));
@@ -59,7 +60,8 @@ const createOrderService = (payload) => __awaiter(void 0, void 0, void 0, functi
 // find orders by user id
 const findOrdersByUserIdServices = (user_id, limit, skip) => __awaiter(void 0, void 0, void 0, function* () {
     const orders = yield order_model_1.OrderModel.find({ order_user_id: user_id })
-        .populate('order_user_id order_delivery_location')
+        .populate('order_user_id')
+        .populate("order_items._id", "product_name thumbnail_image")
         .skip(skip)
         .limit(limit)
         .lean();
@@ -175,6 +177,50 @@ const findSingleOrderServices = (id) => __awaiter(void 0, void 0, void 0, functi
         throw new AppError_1.default(404, "Order Not Found !");
     }
     return order;
+});
+// Add this to your existing order services
+const getDashboardMetricsService = () => __awaiter(void 0, void 0, void 0, function* () {
+    // Total orders count
+    const totalOrders = yield order_model_1.OrderModel.countDocuments();
+    // Orders from previous period (last 30 days)
+    const previousPeriodStart = new Date();
+    previousPeriodStart.setDate(previousPeriodStart.getDate() - 30);
+    const previousPeriodOrders = yield order_model_1.OrderModel.countDocuments({
+        createdAt: { $gte: previousPeriodStart }
+    });
+    // Calculate growth percentage
+    const orderGrowthPercentage = previousPeriodOrders > 0
+        ? ((totalOrders - previousPeriodOrders) / previousPeriodOrders) * 100
+        : 100;
+    // Total customers count
+    const totalCustomers = yield user_model_1.default.countDocuments({ role: 'user' });
+    // Customers from previous period
+    const previousPeriodCustomers = yield user_model_1.default.countDocuments({
+        role: 'user',
+        createdAt: { $gte: previousPeriodStart }
+    });
+    // Calculate customer growth
+    const customerGrowthPercentage = previousPeriodCustomers > 0
+        ? ((totalCustomers - previousPeriodCustomers) / previousPeriodCustomers) * 100
+        : 100;
+    return {
+        totalOrders,
+        orderGrowthPercentage,
+        totalCustomers,
+        customerGrowthPercentage
+    };
+});
+// src/app/modules/order/order.service.ts
+const findRecentOrdersServices = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (limit = 5) {
+    const orders = yield order_model_1.OrderModel.find()
+        .select('')
+        .sort({ createdAt: -1 }) // Newest first
+        .limit(limit)
+        .lean();
+    return {
+        data: orders,
+        total: orders.length,
+    };
 });
 // User cancel order
 const cancelOrderService = (orderId) => __awaiter(void 0, void 0, void 0, function* () {
@@ -350,4 +396,5 @@ exports.OrderServices = {
     updateOrderPaymentStatus,
     findDashboardOrdersServices,
     findSingleOrderServices,
+    getDashboardMetricsService,
 };
