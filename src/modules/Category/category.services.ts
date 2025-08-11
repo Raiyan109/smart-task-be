@@ -191,8 +191,8 @@ export const findFeaturedCategoryServices = async () => {
     .select("-__v -variation_barcode -variation_barcode_image -variation_sku -variation_alert_quantity")
     .lean();
 
-  const featuredCategories = categories.map((cat) => {
-    const catProducts = products.filter((product) => product.category_id._id.equals(cat?._id));
+  const featuredCategories = categories?.map((cat) => {
+    const catProducts = products?.filter((product) => product?.category_id?._id?.equals(cat?._id));
 
     return {
       ...cat,

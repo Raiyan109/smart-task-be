@@ -684,7 +684,7 @@ const findSingleProductServices = async (id: string) => {
     attributes_details: 1,
     description: 1,
   })
-    .populate('category_id', 'category_name')
+    .populate('category_id', 'category_name category_slug')
     // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
@@ -692,6 +692,22 @@ const findSingleProductServices = async (id: string) => {
   if (!product) {
     throw new AppError(404, "Product Not Found !");
   }
+
+  // Find related products from the same category (excluding the current product)
+  const relatedProducts = await ProductModel.find({
+    category_id: product.category_id._id,
+    _id: { $ne: product._id }, // Exclude the current product
+    product_status: { $in: ['active'] }
+  }, {
+    product_name: 1,
+    product_price: 1,
+    product_discount_price: 1,
+    thumbnail_image: 1,
+    is_variation: 1
+  })
+    .limit(4) // Limit to 4 related products (adjust as needed)
+    .select("-__v")
+    .lean();
 
   let discountPercentage = 0;
 
