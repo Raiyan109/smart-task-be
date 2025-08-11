@@ -206,6 +206,26 @@ const findSingleOrder = catchAsync(async (req, res, next: NextFunction) => {
     });
 });
 
+// Add to your order.controller.ts
+const getDashboardMetrics = async (req: Request, res: Response) => {
+    try {
+        const metrics = await OrderServices.getDashboardMetricsService();
+
+        sendResponse(res, {
+            success: true,
+            statusCode: httpStatus.OK,
+            message: 'Dashboard metrics fetched successfully',
+            data: metrics
+        });
+    } catch (error) {
+        sendResponse(res, {
+            success: false,
+            statusCode: httpStatus.NOT_FOUND,
+            message: 'Error fetching dashboard metrics'
+        });
+    }
+};
+
 
 // Cancel order
 const cancelOrder = catchAsync(async (req, res) => {
@@ -251,4 +271,5 @@ export const OrderControllers = {
     orderStatusUpdate,
     findDashboardOrders,
     findSingleOrder,
+    getDashboardMetrics,
 }
