@@ -48,7 +48,6 @@ const updateSettingsServices = (payload) => __awaiter(void 0, void 0, void 0, fu
         new: true,
         runValidators: true,
     });
-    console.log(updatedSettings, 'updatedSettings from service');
     if (!updatedSettings) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, 'Failed to update settings');
     }

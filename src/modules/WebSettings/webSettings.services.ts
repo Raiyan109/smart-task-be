@@ -43,7 +43,7 @@ const updateSettingsServices = async (payload: Partial<IWebSettings>) => {
         new: true,
         runValidators: true,
     });
-    console.log(updatedSettings, 'updatedSettings from service');
+
     if (!updatedSettings) {
         throw new AppError(httpStatus.BAD_REQUEST, 'Failed to update settings');
     }

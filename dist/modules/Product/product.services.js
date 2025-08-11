@@ -350,22 +350,42 @@ const findProductsByCategoryServices = (queryParams) => __awaiter(void 0, void 0
                     }
                 ]
             },
-            total_quantity: {
+            // total_quantity: {
+            //   $cond: [
+            //     { $gt: [{ $size: '$variations' }, 0] },
+            //     { $sum: '$variations.variation_quantity' },
+            //     '$product_quantity'
+            //   ]
+            // },
+            product_quantity: {
                 $cond: [
                     { $gt: [{ $size: '$variations' }, 0] },
-                    { $sum: '$variations.variation_quantity' },
-                    '$product_quantity'
+                    {
+                        $cond: [
+                            { $anyElementTrue: { $map: { input: '$variations', as: 'v', in: { $eq: ['$$v.variation_quantity', 0] } } } },
+                            0, // if any variation has 0 quantity
+                            { $sum: '$variations.variation_quantity' } // sum of all variation quantities
+                        ]
+                    },
+                    '$product_quantity' // use product_quantity when no variations
                 ]
-            },
+            }
         }
     });
     // 4. Availability filter
+    // if (availability) {
+    //   if (availability === 'in-stock') {
+    //     pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+    //   } else if (availability === 'out-of-stock') {
+    //     pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+    //   }
+    // }
     if (availability) {
         if (availability === 'in-stock') {
-            pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+            pipeline.push({ $match: { product_quantity: { $gt: 0 } } });
         }
         else if (availability === 'out-of-stock') {
-            pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+            pipeline.push({ $match: { $or: [{ product_quantity: { $lte: 0 } }, { product_quantity: null }] } });
         }
     }
     // 5. Price filter
@@ -595,13 +615,28 @@ const findSingleProductServices = (id) => __awaiter(void 0, void 0, void 0, func
         attributes_details: 1,
         description: 1,
     })
-        .populate('category_id', 'category_name')
+        .populate('category_id', 'category_name category_slug')
         // .populate('subcategory_id')
         .select("-__v")
         .lean(); // Use .lean() to return a plain JavaScript object
     if (!product) {
         throw new AppError_1.default(404, "Product Not Found !");
     }
+    // Find related products from the same category (excluding the current product)
+    const relatedProducts = yield product_model_1.default.find({
+        category_id: product.category_id._id,
+        _id: { $ne: product._id }, // Exclude the current product
+        product_status: { $in: ['active'] }
+    }, {
+        product_name: 1,
+        product_price: 1,
+        product_discount_price: 1,
+        thumbnail_image: 1,
+        is_variation: 1
+    })
+        .limit(4) // Limit to 4 related products (adjust as needed)
+        .select("-__v")
+        .lean();
     let discountPercentage = 0;
     if (product === null || product === void 0 ? void 0 : product.is_variation) {
         const variations = yield variation_model_1.default.find({

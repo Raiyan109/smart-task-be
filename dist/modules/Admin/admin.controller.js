@@ -119,7 +119,7 @@ const updateAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
 }));
 //delete admin
 const deleteAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { _id } = req.params;
+    const _id = req.body._id;
     const result = yield admin_services_1.AdminServices.deleteAdminServices(_id);
     (0, sendResponse_1.default)(res, {
         success: true,

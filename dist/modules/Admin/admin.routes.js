@@ -22,7 +22,7 @@ router.route("/login").post(admin_controller_1.AdminControllers.loginAdmin); //.
 router.route("/logout").post(admin_controller_1.AdminControllers.logoutAdmin);
 //get logged in admin info
 router.route("/loggedAdmin").get((0, auth_1.auth)('admin'), admin_controller_1.AdminControllers.getAdminById);
-router.route('/:_id').delete(admin_controller_1.AdminControllers.deleteAdmin);
+router.route('/').delete(admin_controller_1.AdminControllers.deleteAdmin);
 //change password
 router.route("/changePassword").patch((0, auth_1.auth)('admin'), admin_controller_1.AdminControllers.changeAdminPassword);
 // get all dashboard admin
