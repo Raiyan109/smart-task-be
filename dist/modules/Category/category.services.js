@@ -168,8 +168,8 @@ const findFeaturedCategoryServices = () => __awaiter(void 0, void 0, void 0, fun
     })
         .select("-__v -variation_barcode -variation_barcode_image -variation_sku -variation_alert_quantity")
         .lean();
-    const featuredCategories = categories.map((cat) => {
-        const catProducts = products.filter((product) => product.category_id._id.equals(cat === null || cat === void 0 ? void 0 : cat._id));
+    const featuredCategories = categories === null || categories === void 0 ? void 0 : categories.map((cat) => {
+        const catProducts = products === null || products === void 0 ? void 0 : products.filter((product) => { var _a, _b; return (_b = (_a = product === null || product === void 0 ? void 0 : product.category_id) === null || _a === void 0 ? void 0 : _a._id) === null || _b === void 0 ? void 0 : _b.equals(cat === null || cat === void 0 ? void 0 : cat._id); });
         return Object.assign(Object.assign({}, cat), { products: catProducts.map((product) => {
                 let product_price = product.product_price;
                 let product_discount_price = product.product_discount_price;

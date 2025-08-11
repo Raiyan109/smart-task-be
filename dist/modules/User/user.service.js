@@ -53,6 +53,10 @@ const loginServices = (payload) => __awaiter(void 0, void 0, void 0, function* (
     if (!existingUser) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "User doesn't exist!");
     }
+    // 🚫 Check if password is set
+    if (!existingUser.user_password) {
+        throw new AppError_1.default(http_status_1.default.FORBIDDEN, "Please set your password before logging in");
+    }
     // Check password
     const isPasswordMatch = yield (0, hashHelper_1.comparePassword)(user_password, existingUser.user_password);
     if (!isPasswordMatch) {
