@@ -115,6 +115,18 @@ const forgotPassword = catchAsync(async (req, res) => {
     });
 });
 
+const verifyOtp = catchAsync(async (req, res) => {
+  const { user_phone, otp_code } = req.body;
+  const result = await UserServices.verifyOtpServices(user_phone, otp_code);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'OTP verified successfully',
+    data: result,
+  });
+});
+
 const resetPassword = catchAsync(async (req, res) => {
     const { user_phone, new_password, confirm_password } = req.body
     const result = await UserServices.resetPasswordServices(user_phone, new_password, confirm_password);
@@ -193,5 +205,6 @@ export const UserControllers = {
     resetPassword,
     changePassword,
     getUserById,
-    setPassword
+    setPassword,
+    verifyOtp,
 };  
