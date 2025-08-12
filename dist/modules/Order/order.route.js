@@ -24,4 +24,5 @@ router.route("/user/:user_id")
 router.route("/cancel/:order_id").patch((0, auth_1.auth)('user'), order_controller_1.OrderControllers.cancelOrder);
 // Order status update
 router.route("/status/:order_id").patch((0, auth_1.auth)('admin'), order_controller_1.OrderControllers.orderStatusUpdate);
+router.get('/dashboard/metrics', (0, auth_1.auth)('admin'), order_controller_1.OrderControllers.getDashboardMetrics);
 exports.OrderRoutes = router;
