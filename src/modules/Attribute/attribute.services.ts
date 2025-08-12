@@ -28,7 +28,7 @@ const getAllAttributeServices = async (queryParams: Record<string, unknown>) => 
     const query = new QueryBuilder(modelQuery, queryParams)
         .search(['attribute_name']) // Provide searchable fields
         // .filter()
-        //.sort()
+        .sort()
         .paginate()
     // .fields();
 

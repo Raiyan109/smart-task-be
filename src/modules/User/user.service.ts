@@ -144,6 +144,34 @@ const forgotPasswordServices = async (user_phone: string) => {
   return result;
 }
 
+const verifyOtpServices = async (user_phone: string, otp_code: number) => {
+  const existingUser = await userModel.findOne({ user_phone });
+
+  if (!existingUser) {
+    throw new AppError(httpStatus.BAD_REQUEST, "User doesn't exist!");
+  }
+
+  // Check if OTP matches and is not expired
+  if (existingUser.otp_code !== otp_code) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid OTP!");
+  }
+
+  if (existingUser.otp_expires_at && existingUser.otp_expires_at < new Date()) {
+    throw new AppError(httpStatus.BAD_REQUEST, "OTP has expired!");
+  }
+
+  // Clear the OTP after successful verification
+  existingUser.otp_code = undefined;
+  existingUser.otp_expires_at = undefined;
+  await existingUser.save();
+
+  return {
+    success: true,
+    user_phone: existingUser.user_phone,
+    message: "OTP verified successfully"
+  };
+}
+
 // Reset password
 const resetPasswordServices = async (user_phone: string, new_password: string, confirm_password: string) => {
   const existingUser = await userModel.findOne({ user_phone });
@@ -234,5 +262,6 @@ export const UserServices = {
   forgotPasswordServices,
   resetPasswordServices,
   changePasswordServices,
-  getUserByIdServices
+  getUserByIdServices,
+  verifyOtpServices,
 };  

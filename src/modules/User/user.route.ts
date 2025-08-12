@@ -22,6 +22,7 @@ router.patch('/profile', FileUploadHelper.ImageUpload.fields([
 // router.post('/social-login', UserControllers.socialLogin)
 
 router.post('/forgot-password', UserControllers.forgotPassword);
+router.post('/verify-otp', UserControllers.verifyOtp);
 router.post('/reset-password', UserControllers.resetPassword);
 
 router.post('/change-password',
