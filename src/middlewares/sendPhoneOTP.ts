@@ -6,16 +6,16 @@ export const SendPhoneOTP = async (
 ) => {
   try {
     const response = await axios.get(
-      `https://sms.rapidsms.xyz/request.php?user_id=tushar&password=tushar10840&number=${number}&message=Your Otp Is %20<b><u>${otp}</u></b>`
+      `https://sms.rapidsms.xyz/request.php?user_id=1084013&password=Dre@mpharma1234&number=${number}&message=Your Otp Is %20<b><u>${otp}</u></b>`
     );
     if (response?.data?.status == "success") {
       console.log("OTP sent successfully", response?.data);
-      
+
       return true;
     } else {
       return false;
     }
   } catch (error) {
-    return false;
-  }
+    return false;
+  }
 };
