@@ -640,13 +640,32 @@ export const findProductsBySubcategoryServices = async (queryParams: Record<stri
   pipeline.push({ $skip: skip });
   pipeline.push({ $limit: Number(limit) });
 
-  const products = await ProductModel.aggregate(pipeline);
+  // Create a separate pipeline for counting total documents
+  const countPipeline = [...pipeline];
+  // Remove sorting, skipping, and limiting for the count
+  countPipeline.splice(countPipeline.length - 3, 3); // Remove $sort, $skip, $limit if they exist
+
+  // Add count stage
+  countPipeline.push({ $count: 'total' });
+
+  const [products, totalResult] = await Promise.all([
+    ProductModel.aggregate(pipeline),
+    ProductModel.aggregate(countPipeline),
+  ]);
+
+  const total = totalResult[0]?.total || 0;
   const sanitizedProducts = products.map(product => {
     const { variations, createdAt, subcategory_id, ...rest } = product;
     return rest;
   });
 
-  return sanitizedProducts;
+  return {
+    products: sanitizedProducts,
+    total,
+    page: Number(page),
+    limit: Number(limit),
+    totalPages: Math.ceil(total / Number(limit)),
+  };
 };
 
 // get single dashboard product
