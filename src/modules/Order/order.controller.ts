@@ -34,6 +34,7 @@ export const createOrder = async (
             note,
             order_payment_method,
             order_shipping_method,
+            order_shipping_days,
         } = req.body;
 
         let order_user_id;
@@ -68,6 +69,7 @@ export const createOrder = async (
             order_payment_method: order_payment_method || 'cash-on-delivery',
             order_payment_status: 'unpaid',
             order_shipping_method: order_shipping_method || 'inside-dhaka',
+            order_shipping_days: order_shipping_days || '2',
             order_items,
 
             // Order details

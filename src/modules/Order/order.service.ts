@@ -130,7 +130,12 @@ const findDashboardOrdersServices = async (
     };
 
     const [orders, total] = await Promise.all([
-        OrderModel.find(searchQuery).skip(skip).limit(limit).sort({ createdAt: -1 }),
+        OrderModel.find(searchQuery)
+            .populate('order_user_id', 'user_name user_phone')
+            .populate("order_items._id", "product_name thumbnail_image")
+            .skip(skip)
+            .limit(limit)
+            .sort({ createdAt: -1 }),
         OrderModel.countDocuments(searchQuery),
     ]);
 
