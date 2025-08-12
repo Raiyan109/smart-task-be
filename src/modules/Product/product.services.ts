@@ -453,11 +453,53 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
     date_new_old: { createdAt: -1 },
   };
 
-  if (sort_by && sortOptions[sort_by]) {
-    pipeline.push({ $sort: sortOptions[sort_by] });
+  // if (sort_by && sortOptions[sort_by]) {
+  //   pipeline.push({ $sort: sortOptions[sort_by] });
+  // } else {
+  //   pipeline.push({ $sort: { createdAt: -1 } });
+  // }
+
+  // 6. Sorting - Correct implementation of second approach
+  console.log('sort_by >>>>>>>>>', sort_by);
+  if (sort_by) {
+    if (sort_by === 'price_low_high' || sort_by === 'price_high_low') {
+      // First add a temporary field for sorting
+      pipeline.push({
+        $addFields: {
+          sortPrice: {
+            $cond: [
+              {
+                $and: [
+                  { $gt: ['$product_discount_price', 0] },
+                  { $lte: ['$product_discount_price', '$product_price'] }
+                ]
+              },
+              '$product_discount_price',
+              '$product_price'
+            ]
+          }
+        }
+      });
+
+      // Then sort by this temporary field
+      pipeline.push({
+        $sort: {
+          sortPrice: sort_by === 'price_low_high' ? 1 : -1
+        }
+      });
+
+      // Optionally remove the temporary field if needed
+      pipeline.push({ $project: { sortPrice: 0 } });
+    }
+    else if (sortOptions[sort_by]) {
+      // Handle other sort options normally
+      pipeline.push({ $sort: sortOptions[sort_by] });
+    }
   } else {
+    // Default sort
     pipeline.push({ $sort: { createdAt: -1 } });
   }
+
 
   // 7. Pagination
   pipeline.push({ $skip: skip });
@@ -665,6 +707,7 @@ export const findProductsBySubcategoryServices = async (queryParams: Record<stri
   // }
 
   // 6. Sorting - Correct implementation of second approach
+  console.log('sort_by >>>>>>>>>', sort_by);
   if (sort_by) {
     if (sort_by === 'price_low_high' || sort_by === 'price_high_low') {
       // First add a temporary field for sorting
