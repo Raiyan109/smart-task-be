@@ -456,17 +456,45 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
   pipeline.push({ $skip: skip });
   pipeline.push({ $limit: Number(limit) });
 
+  // Create a separate pipeline for counting total documents
+  const countPipeline = [...pipeline];
+  // Remove sorting, skipping, and limiting for the count
+  countPipeline.splice(countPipeline.length - 3, 3); // Remove $sort, $skip, $limit if they exist
+
+  // Add count stage
+  countPipeline.push({ $count: 'total' });
+
+
   // Execute aggregation
-  const products = await ProductModel.aggregate(pipeline);
+  // const products = await ProductModel.aggregate(pipeline);
+  // const sanitizedProducts = products.map(product => {
+  //   const { variations, createdAt, category_id, ...rest } = product;
+  //   return {
+  //     ...rest,
+  //     // category_slug: category_id?.category_slug // Keep only slug
+  //   };
+  // });
+
+  // return sanitizedProducts;
+  // Execute both pipelines in parallel
+  const [products, totalResult] = await Promise.all([
+    ProductModel.aggregate(pipeline),
+    ProductModel.aggregate(countPipeline),
+  ]);
+
+  const total = totalResult[0]?.total || 0;
   const sanitizedProducts = products.map(product => {
     const { variations, createdAt, category_id, ...rest } = product;
-    return {
-      ...rest,
-      // category_slug: category_id?.category_slug // Keep only slug
-    };
+    return rest;
   });
 
-  return sanitizedProducts;
+  return {
+    products: sanitizedProducts,
+    total,
+    page: Number(page),
+    limit: Number(limit),
+    totalPages: Math.ceil(total / Number(limit)),
+  };
 };
 
 // get products by subcategory
