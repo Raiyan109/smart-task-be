@@ -20,6 +20,7 @@ export interface IOrder {
     order_payment_method?: string; //"cash-on-delivery" | "ssl";
     order_payment_status?: string; // paid | unpaid
     order_shipping_method: string; // inside-dhaka | outside-dhaka
+    order_shipping_days: string; // 2 | 4
     order_items: [IOrderItems];
 
     // Order details

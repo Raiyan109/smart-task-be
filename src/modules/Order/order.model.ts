@@ -52,6 +52,10 @@ const OrderSchema = new Schema<IOrder>(
       type: String,
       required: true,
     },
+    order_shipping_days: {
+      type: String,
+      required: true,
+    },
     order_items: {
       type: [OrderItemSchema],
       required: true,
