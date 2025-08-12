@@ -104,7 +104,7 @@ export const findAllDashboardCategoryServices = async (
   // return findCategory;
   const [data, total] = await Promise.all([
     CategoryModel.find(whereCondition)
-      .sort({ category_serial: 1 })
+      .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
       .select("-__v")

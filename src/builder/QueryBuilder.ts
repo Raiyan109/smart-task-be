@@ -38,7 +38,7 @@ class QueryBuilder<T> {
         const sortFields = (this?.query?.sort as string)?.split(',')?.join(' ') || '-createdAt';
 
         // Apply both dynamic sorting and static sorting
-        this.modelQuery = this.modelQuery.sort({ brand_serial: 1, ...(sortFields ? { [sortFields]: 1 } : {}) });
+        this.modelQuery = this.modelQuery.sort({ category_serial: 1, ...(sortFields ? { [sortFields]: 1 } : {}) });
 
         return this;
     }
