@@ -91,7 +91,8 @@ export const findAllDashboardProductServices = async (queryParams: Record<string
         category_id: 1,
         subcategory_id: 1,
         is_variation: 1,
-        variations: 1
+        variations: 1,
+        createdAt: 1,
       }
     }
   ];
