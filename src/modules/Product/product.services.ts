@@ -411,18 +411,25 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
   });
 
   // 4. Availability filter
-  // if (availability) {
-  //   if (availability === 'in-stock') {
-  //     pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
-  //   } else if (availability === 'out-of-stock') {
-  //     pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
-  //   }
-  // }
   if (availability) {
     if (availability === 'in-stock') {
-      pipeline.push({ $match: { product_quantity: { $gt: 0 } } });
+      pipeline.push({
+        $match: {
+          $or: [
+            { product_quantity: { $gt: 0 } },
+            { product_quantity: null }
+          ]
+        }
+      });
     } else if (availability === 'out-of-stock') {
-      pipeline.push({ $match: { $or: [{ product_quantity: { $lte: 0 } }, { product_quantity: null }] } });
+      pipeline.push({
+        $match: {
+          $and: [
+            { product_quantity: { $ne: null } },
+            { product_quantity: { $lte: 0 } }
+          ]
+        }
+      });
     }
   }
 
@@ -602,11 +609,32 @@ export const findProductsBySubcategoryServices = async (queryParams: Record<stri
   });
 
   // 4. Availability filter
+  // if (availability) {
+  //   if (availability === 'in-stock') {
+  //     pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+  //   } else if (availability === 'out-of-stock') {
+  //     pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+  //   }
+  // }
   if (availability) {
     if (availability === 'in-stock') {
-      pipeline.push({ $match: { total_quantity: { $gt: 0 } } });
+      pipeline.push({
+        $match: {
+          $or: [
+            { product_quantity: { $gt: 0 } },
+            { product_quantity: null }
+          ]
+        }
+      });
     } else if (availability === 'out-of-stock') {
-      pipeline.push({ $match: { $or: [{ total_quantity: { $lte: 0 } }, { total_quantity: null }] } });
+      pipeline.push({
+        $match: {
+          $and: [
+            { product_quantity: { $ne: null } },
+            { product_quantity: { $lte: 0 } }
+          ]
+        }
+      });
     }
   }
 
