@@ -920,7 +920,7 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
       let variation_name: string | null = null;
       let product_price = 0;
       let product_discount_price = 0;
-      let product_quantity = 0;
+      let product_quantity = null;
 
       if (product.is_variation && cartItem?.variation_id) {
         // Fetch the specific variation by ID
@@ -957,7 +957,7 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
 
         product_price = dbProduct?.product_price || 0;
         product_discount_price = dbProduct?.product_discount_price || 0;
-        product_quantity = dbProduct?.product_quantity || 0;
+        product_quantity = dbProduct?.product_quantity;
 
         return {
           _id: product._id,
