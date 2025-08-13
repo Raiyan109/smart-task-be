@@ -17,7 +17,7 @@ const axios_1 = __importDefault(require("axios"));
 const SendPhoneOTP = (otp, number) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
-        const response = yield axios_1.default.get(`https://sms.rapidsms.xyz/request.php?user_id=tushar&password=tushar10840&number=${number}&message=Your Otp Is %20<b><u>${otp}</u></b>`);
+        const response = yield axios_1.default.get(`https://sms.rapidsms.xyz/request.php?user_id=1084013&password=Dre@mpharma1234&number=${number}&message=Your Otp Is %20<b><u>${otp}</u></b>`);
         if (((_a = response === null || response === void 0 ? void 0 : response.data) === null || _a === void 0 ? void 0 : _a.status) == "success") {
             console.log("OTP sent successfully", response === null || response === void 0 ? void 0 : response.data);
             return true;

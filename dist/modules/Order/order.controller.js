@@ -26,7 +26,7 @@ const createOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
     var _a;
     try {
         const order_id = generateOrderId();
-        const { order_items, product_price, delivery_charge = 0, house_road_block, police_station, disctrict, user_name, user_phone, note, order_payment_method, order_shipping_method, } = req.body;
+        const { order_items, product_price, delivery_charge = 0, house_road_block, police_station, disctrict, user_name, user_phone, note, order_payment_method, order_shipping_method, order_shipping_days, } = req.body;
         let order_user_id;
         // 🔐 If user is logged in, get from token
         if ((_a = req.user) === null || _a === void 0 ? void 0 : _a._id) {
@@ -58,6 +58,7 @@ const createOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
             order_payment_method: order_payment_method || 'cash-on-delivery',
             order_payment_status: 'unpaid',
             order_shipping_method: order_shipping_method || 'inside-dhaka',
+            order_shipping_days: order_shipping_days || '2',
             order_items,
             // Order details
             product_price,

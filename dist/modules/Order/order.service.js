@@ -156,7 +156,12 @@ const findDashboardOrdersServices = (limit, skip, searchTerm) => __awaiter(void 
         ],
     };
     const [orders, total] = yield Promise.all([
-        order_model_1.OrderModel.find(searchQuery).skip(skip).limit(limit).sort({ createdAt: -1 }),
+        order_model_1.OrderModel.find(searchQuery)
+            .populate('order_user_id', 'user_name user_phone')
+            .populate("order_items._id", "product_name thumbnail_image")
+            .skip(skip)
+            .limit(limit)
+            .sort({ createdAt: -1 }),
         order_model_1.OrderModel.countDocuments(searchQuery),
     ]);
     return {

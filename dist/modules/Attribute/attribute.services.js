@@ -34,7 +34,7 @@ const getAllAttributeServices = (queryParams) => __awaiter(void 0, void 0, void 
     const query = new QueryBuilder_1.default(modelQuery, queryParams)
         .search(['attribute_name']) // Provide searchable fields
         // .filter()
-        //.sort()
+        .sort()
         .paginate();
     // .fields();
     const totalCount = yield attribute_model_1.AttributeModel.countDocuments(query.modelQuery.getFilter());

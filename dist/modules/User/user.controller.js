@@ -116,6 +116,16 @@ const forgotPassword = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         data: userData,
     });
 }));
+const verifyOtp = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { user_phone, otp_code } = req.body;
+    const result = yield user_service_1.UserServices.verifyOtpServices(user_phone, otp_code);
+    (0, sendResponse_1.default)(res, {
+        success: true,
+        statusCode: http_status_1.default.OK,
+        message: 'OTP verified successfully',
+        data: result,
+    });
+}));
 const resetPassword = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { user_phone, new_password, confirm_password } = req.body;
     const result = yield user_service_1.UserServices.resetPasswordServices(user_phone, new_password, confirm_password);
@@ -177,5 +187,6 @@ exports.UserControllers = {
     resetPassword,
     changePassword,
     getUserById,
-    setPassword
+    setPassword,
+    verifyOtp,
 };

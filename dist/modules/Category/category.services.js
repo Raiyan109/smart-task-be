@@ -103,7 +103,7 @@ const findAllDashboardCategoryServices = (limit, skip, searchTerm) => __awaiter(
     // return findCategory;
     const [data, total] = yield Promise.all([
         category_model_1.default.find(whereCondition)
-            .sort({ category_serial: 1 })
+            .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
             .select("-__v")

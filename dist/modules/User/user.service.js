@@ -117,6 +117,28 @@ const forgotPasswordServices = (user_phone) => __awaiter(void 0, void 0, void 0,
     });
     return result;
 });
+const verifyOtpServices = (user_phone, otp_code) => __awaiter(void 0, void 0, void 0, function* () {
+    const existingUser = yield user_model_1.default.findOne({ user_phone });
+    if (!existingUser) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "User doesn't exist!");
+    }
+    // Check if OTP matches and is not expired
+    if (existingUser.otp_code !== otp_code) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Invalid OTP!");
+    }
+    if (existingUser.otp_expires_at && existingUser.otp_expires_at < new Date()) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "OTP has expired!");
+    }
+    // Clear the OTP after successful verification
+    existingUser.otp_code = undefined;
+    existingUser.otp_expires_at = undefined;
+    yield existingUser.save();
+    return {
+        success: true,
+        user_phone: existingUser.user_phone,
+        message: "OTP verified successfully"
+    };
+});
 // Reset password
 const resetPasswordServices = (user_phone, new_password, confirm_password) => __awaiter(void 0, void 0, void 0, function* () {
     const existingUser = yield user_model_1.default.findOne({ user_phone });
@@ -181,5 +203,6 @@ exports.UserServices = {
     forgotPasswordServices,
     resetPasswordServices,
     changePasswordServices,
-    getUserByIdServices
+    getUserByIdServices,
+    verifyOtpServices,
 };

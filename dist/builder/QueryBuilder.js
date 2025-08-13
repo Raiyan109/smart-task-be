@@ -27,7 +27,7 @@ class QueryBuilder {
         var _a, _b, _c;
         const sortFields = ((_c = (_b = (_a = this === null || this === void 0 ? void 0 : this.query) === null || _a === void 0 ? void 0 : _a.sort) === null || _b === void 0 ? void 0 : _b.split(',')) === null || _c === void 0 ? void 0 : _c.join(' ')) || '-createdAt';
         // Apply both dynamic sorting and static sorting
-        this.modelQuery = this.modelQuery.sort(Object.assign({ brand_serial: 1 }, (sortFields ? { [sortFields]: 1 } : {})));
+        this.modelQuery = this.modelQuery.sort(Object.assign({ category_serial: 1 }, (sortFields ? { [sortFields]: 1 } : {})));
         return this;
     }
     paginate() {

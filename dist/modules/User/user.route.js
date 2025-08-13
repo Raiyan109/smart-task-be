@@ -19,6 +19,7 @@ router.patch('/profile', FileUploadHelper_1.FileUploadHelper.ImageUpload.fields(
 ]), (0, auth_1.auth)('user'), user_controller_1.UserControllers.updateUser);
 // router.post('/social-login', UserControllers.socialLogin)
 router.post('/forgot-password', user_controller_1.UserControllers.forgotPassword);
+router.post('/verify-otp', user_controller_1.UserControllers.verifyOtp);
 router.post('/reset-password', user_controller_1.UserControllers.resetPassword);
 router.post('/change-password', (0, auth_1.auth)('user'), user_controller_1.UserControllers.changePassword);
 //get logged in user info

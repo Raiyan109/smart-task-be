@@ -104,7 +104,7 @@ const findAllDashboardSubcategoryServices = (limit, skip, searchTerm) => __await
     }
     const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
     const findSubcategory = yield subcategory_model_1.default.find(whereCondition)
-        .sort({ subcategory_serial: 1 })
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .populate('category_id', 'category_name category_slug')

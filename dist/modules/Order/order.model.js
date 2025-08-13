@@ -82,6 +82,10 @@ const OrderSchema = new mongoose_1.Schema({
         type: String,
         required: true,
     },
+    order_shipping_days: {
+        type: String,
+        required: true,
+    },
     order_items: {
         type: [OrderItemSchema],
         required: true,

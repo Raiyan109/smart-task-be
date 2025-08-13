@@ -525,35 +525,35 @@ const updateProduct: RequestHandler = async (
         }
       }
 
-      // if (requestData.is_variation == "true" && requestData.variation_details) {
-      //   // const variationDetails = JSON.parse(requestData.variation_details);
-      //   for (const variation of requestData.variation_details) {
-      //     const { variation_barcode } = variation;
+      if (requestData.is_variation == "true" && requestData.variation_details) {
+        // const variationDetails = JSON.parse(requestData.variation_details);
+        for (const variation of requestData.variation_details) {
+          const { variation_barcode } = variation;
 
-      //     if (
-      //       variation_barcode != null &&
-      //       variation_barcode != "" &&
-      //       variation_barcode != undefined &&
-      //       variation_barcode != "null" &&
-      //       variation_barcode != "undefined"
-      //     ) {
-      //       const varCodeCheck = await VariationModel.findOne({
-      //         variation_barcode: variation_barcode,
-      //       });
+          if (
+            variation_barcode != null &&
+            variation_barcode != "" &&
+            variation_barcode != undefined &&
+            variation_barcode != "null" &&
+            variation_barcode != "undefined"
+          ) {
+            const varCodeCheck = await VariationModel.findOne({
+              variation_barcode: variation_barcode,
+            });
 
-      //       if (
-      //         varCodeCheck &&
-      //         variation?._id !== varCodeCheck?._id.toString()
-      //       ) {
-      //         deleteAllFilesInDirectory(uploadDir);
-      //         throw new AppError(
-      //           httpStatus.BAD_REQUEST,
-      //           `Barcode "${variation_barcode}" already exists`
-      //         );
-      //       }
-      //     }
-      //   }
-      // }
+            if (
+              varCodeCheck &&
+              variation?._id !== varCodeCheck?._id.toString()
+            ) {
+              deleteAllFilesInDirectory(uploadDir);
+              throw new AppError(
+                httpStatus.BAD_REQUEST,
+                `Barcode "${variation_barcode}" already exists`
+              );
+            }
+          }
+        }
+      }
 
       const files = req.files as Express.Multer.File[];
 
@@ -708,68 +708,70 @@ const updateProduct: RequestHandler = async (
       );
 
       if (newProduct) {
-        // if (
-        //   requestData.is_variation == "true" &&
-        //   requestData?.againAddNewVariation == "false"
-        // ) {
-        //   const variation_details = req.body.variation_details;
-        //   const updatedVariation_details = [];
-        //   for (let index = 0; index < variation_details.length; index++) {
-        //     let product = variation_details[index];
-        //     product.product_id = requestData?._id;
-        //     const matchingFiles = files.filter(
-        //       (file) =>
-        //         file.fieldname ===
-        //         `variation_details[${index}][variation_image]`
-        //     );
+        console.log('newProduct from product controller >>>>>>>>>', newProduct);
+        if (
+          requestData.is_variation == "true"
+          // && requestData?.againAddNewVariation == "false"
+        ) {
+          const variation_details = req.body.variation_details;
+          console.log('variation_details from product controller >>>>>>>>>', variation_details);
+          const updatedVariation_details = [];
+          for (let index = 0; index < variation_details.length; index++) {
+            let product = variation_details[index];
+            product.product_id = requestData?._id;
+            const matchingFiles = files.filter(
+              (file) =>
+                file.fieldname ===
+                `variation_details[${index}][variation_image]`
+            );
 
-        //     //barcode generation if variations are true (no need during updating product)
+            //barcode generation if variations are true (no need during updating product)
 
-        //     // let v_barcode: any;
-        //     // v_barcode = await generateQRCode();
-        //     // product.variation_barcode =
-        //     //   product.variation_barcode != "undefined" &&
-        //     //     product.variation_barcode != "null" &&
-        //     //     product.variation_barcode != null &&
-        //     //     product.variation_barcode != undefined &&
-        //     //     product.variation_barcode != ""
-        //     //     ? product.variation_barcode
-        //     //     : v_barcode;
-        //     // product.variation_barcode_image = await QRCode.toDataURL(
-        //     //   product.variation_barcode
-        //     // );
+            // let v_barcode: any;
+            // v_barcode = await generateQRCode();
+            // product.variation_barcode =
+            //   product.variation_barcode != "undefined" &&
+            //     product.variation_barcode != "null" &&
+            //     product.variation_barcode != null &&
+            //     product.variation_barcode != undefined &&
+            //     product.variation_barcode != ""
+            //     ? product.variation_barcode
+            //     : v_barcode;
+            // product.variation_barcode_image = await QRCode.toDataURL(
+            //   product.variation_barcode
+            // );
 
-        //     for (const file of matchingFiles) {
-        //       const imageUpload = await FileUploadHelper.uploadToSpaces(file);
-        //       product.variation_image = imageUpload.Location;
-        //       product.variation_image_key = imageUpload.Key;
-        //     }
+            for (const file of matchingFiles) {
+              const imageUpload = await FileUploadHelper.uploadToSpaces(file);
+              product.variation_image = imageUpload.Location;
+              product.variation_image_key = imageUpload.Key;
+            }
 
-        //     updatedVariation_details.push(product);
-        //   }
+            updatedVariation_details.push(product);
+          }
 
-        //   const successVariationUpload: any = [];
-        //   // Loop through each state in the array
-        //   for (const variationDetails of updatedVariation_details) {
-        //     // Call the service to save the state with merged data
-        //     const result: IVariationInterface | {} | any =
-        //       await VariationModel.updateOne(
-        //         { _id: variationDetails._id },
-        //         variationDetails,
-        //         { runValidators: true }
-        //       );
-        //     if (result) {
-        //       successVariationUpload.push(result);
-        //     }
-        //   }
-        //   if (successVariationUpload.length > 0) {
-        //     return sendResponse(res, {
-        //       statusCode: 200,
-        //       success: true,
-        //       message: "Product updated successfully!",
-        //     });
-        //   }
-        // }
+          const successVariationUpload: any = [];
+          // Loop through each state in the array
+          for (const variationDetails of updatedVariation_details) {
+            // Call the service to save the state with merged data
+            const result: IVariationInterface | {} | any =
+              await VariationModel.updateOne(
+                { _id: variationDetails._id },
+                variationDetails,
+                { runValidators: true }
+              );
+            if (result) {
+              successVariationUpload.push(result);
+            }
+          }
+          if (successVariationUpload.length > 0) {
+            return sendResponse(res, {
+              statusCode: 200,
+              success: true,
+              message: "Product updated successfully!",
+            });
+          }
+        }
 
         return sendResponse(res, {
           statusCode: 200,
