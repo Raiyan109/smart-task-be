@@ -47,7 +47,7 @@ const getAttributeByCategoryServices = async (categoryId: string) => {
 
 //get all attributes info for adding product
 const getAttributeForAddProductServices = async () => {
-    const result = await AttributeModel.find(); // Change findById to find
+    const result = await AttributeModel.find({ attribute_status: 'active' }); // Change findById to find
     return result;
 }
 
