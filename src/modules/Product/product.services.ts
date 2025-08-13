@@ -906,53 +906,11 @@ const findSingleProductServices = async (id: string) => {
 }
 
 // get products by IDs (cart)
-// const findProductsByIdsServices = async (ids: Array<string>) => {
-//   const products = await ProductModel.find({ _id: { $in: ids } })
-//     .select('product_name product_price product_discount_price thumbnail_image is_variation')
-//     .lean()
-
-
-//   const processedProducts = await Promise.all(
-//     products.map(async (product) => {
-//       let product_price = product.product_price || 0;
-//       let product_discount_price = product.product_discount_price || 0;
-//       let variationData = null;
-
-//       // If it's a variation product, get the cheapest variation
-//       if (product.is_variation) {
-//         const cheapestVariation = await VariationModel.find({ product_id: product._id })
-//           .sort({ variation_price: 1 }) // lowest price first
-//           .select('variation_price variation_discount_price')
-//           .lean();
-
-//         if (cheapestVariation) {
-//           product_price = cheapestVariation[0].variation_price;
-//           product_discount_price = cheapestVariation[0].variation_discount_price || 0;
-//           variationData = cheapestVariation;
-//         }
-//       }
-
-//       return {
-//         product_name: product.product_name,
-//         product_price,
-//         product_discount_price,
-//         thumbnail_image: product.thumbnail_image,
-//         is_variation: product.is_variation,
-//         variation: variationData,
-//       };
-//     })
-//   );
-//   console.log('processedProducts product service >>>>>>>>>', processedProducts);
-//   const totalCount = await ProductModel.countDocuments();
-
-//   return { products: processedProducts, totalCount };
-// }
-
 const findProductsByIdsServices = async (items: Array<{ product_id: string; variation_id?: string }>) => {
   const productIds = items.map((item) => item.product_id);
 
   const products = await ProductModel.find({ _id: { $in: productIds } })
-    .select('product_name product_slug thumbnail_image is_variation')
+    .select('product_name product_slug thumbnail_image is_variation product_quantity')
     .lean();
 
   const processedProducts = await Promise.all(
@@ -962,6 +920,7 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
       let variation_name: string | null = null;
       let product_price = 0;
       let product_discount_price = 0;
+      let product_quantity = 0;
 
       if (product.is_variation && cartItem?.variation_id) {
         // Fetch the specific variation by ID
@@ -969,13 +928,14 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
           _id: cartItem.variation_id,
           product_id: product._id,
         })
-          .select('variation_name variation_price variation_discount_price variation_image')
+          .select('variation_name variation_price variation_discount_price variation_image variation_quantity')
           .lean();
 
         if (variation) {
           product_price = variation.variation_price;
           product_discount_price = variation.variation_discount_price || 0;
           variation_name = variation.variation_name;
+          product_quantity = variation.variation_quantity;
         }
 
         return {
@@ -987,15 +947,17 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
           thumbnail_image: product.thumbnail_image,
           is_variation: product.is_variation,
           variation_name,
+          product_quantity,
         };
       } else {
         // Regular product (non-variant)
         const dbProduct = await ProductModel.findById(product._id)
-          .select('product_price product_discount_price')
+          .select('product_price product_discount_price product_quantity')
           .lean();
 
         product_price = dbProduct?.product_price || 0;
         product_discount_price = dbProduct?.product_discount_price || 0;
+        product_quantity = dbProduct?.product_quantity || 0;
 
         return {
           _id: product._id,
@@ -1003,6 +965,7 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
           product_slug: product.product_slug,
           product_price,
           product_discount_price,
+          product_quantity,
           thumbnail_image: product.thumbnail_image,
           is_variation: product.is_variation,
           // variation_name,
