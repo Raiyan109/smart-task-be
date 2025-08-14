@@ -48,7 +48,7 @@ const getAttributeByCategoryServices = (categoryId) => __awaiter(void 0, void 0,
 });
 //get all attributes info for adding product
 const getAttributeForAddProductServices = () => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield attribute_model_1.AttributeModel.find(); // Change findById to find
+    const result = yield attribute_model_1.AttributeModel.find({ attribute_status: 'active' }); // Change findById to find
     return result;
 });
 //update an attribute
