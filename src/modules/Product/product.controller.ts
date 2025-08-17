@@ -181,6 +181,8 @@ const postProduct: RequestHandler = async (
           typeof requestData?.meta_keywords === "string"
             ? JSON.parse(requestData?.meta_keywords)
             : requestData?.meta_keywords || [],
+
+        video_url: requestData?.video_url,
         // product_publisher_id: requestData?.product_publisher_id,
         // product_supplier_id: requestData?.product_supplier_id || null,
       };
