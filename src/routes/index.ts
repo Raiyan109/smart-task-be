@@ -9,6 +9,7 @@ import { ProductRoutes } from '../modules/Product/product.routes';
 import { AddressRoutes } from '../modules/Address/address.route';
 import { OrderRoutes } from '../modules/Order/order.route';
 import { AttributeRoutes } from '../modules/Attribute/attribute.route';
+import { AboutRoutes } from '../modules/About/about.route';
 
 
 
@@ -54,7 +55,11 @@ const moduleRoutes = [
     {
         path: '/order',
         route: OrderRoutes,
-    }
+    },
+    {
+        path: '/about',
+        route: AboutRoutes,
+    },
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
