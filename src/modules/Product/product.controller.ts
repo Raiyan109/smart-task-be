@@ -7,7 +7,7 @@ import { deleteAllFilesInDirectory, generateQRCode, generateUniqueSlug } from ".
 import QRCode from "qrcode";
 
 import { ProductServices } from "./product.services";
-import { IProductInterface, productSearchableField } from "./product.interface";
+import { additionalImagesArray, IProductInterface, productSearchableField } from "./product.interface";
 import AppError from "../../errors/AppError";
 import { FileUploadHelper } from "../../helpers/FileUploadHelper";
 import sendResponse from "../../utils/sendResponse";
@@ -576,10 +576,9 @@ const updateProduct: RequestHandler = async (
         thumbnail_image_key = requestData?.thumbnail_image_key;
       }
 
-      // Array to store additional_images URLs and keys
       const additional_images = [];
 
-      // Handle additional_images
+      // Handle newly uploaded additional_images
       const additionalImageFiles = files?.filter((file) =>
         file.fieldname.startsWith("additional_images")
       );
@@ -591,22 +590,44 @@ const updateProduct: RequestHandler = async (
         });
       }
 
-      if (requestData?.additional_default_images) {
-        // Assuming requestData?.additional_default_images is defined as shown
-        const additionalImages = requestData?.additional_default_images;
+      // Handle existing additional_images from frontend
+      if (requestData?.additional_images_url) {
+        const additionalImages = requestData?.additional_images_url;
 
-        // Combine `additional_image` and `additional_image_key` into objects, filtering out `undefined` values
-        const formattedImages = additionalImages.additional_image
-          .map((image: any, index: any) => {
-            const key = additionalImages.additional_image_key[index];
-            // Skip if either `image` or `key` is `undefined`
-            if (image === "undefined" || key === "undefined") return null;
+        if (additionalImages.additional_image && additionalImages.additional_image_key) {
+          const formattedImages = additionalImages.additional_image
+            .map((image: string, index: number) => {
+              const key = additionalImages.additional_image_key[index];
+              if (!image || !key || image === "undefined" || key === "undefined") {
+                return null;
+              }
+              return {
+                additional_image: image,
+                additional_image_key: key
+              } as additionalImagesArray;
+            })
+            .filter(Boolean) as additionalImagesArray[];
 
-            return { additional_image: image, additional_image_key: key };
-          })
-          .filter(Boolean); // Remove any null values from the array
-        additional_images.push(...formattedImages);
+          additional_images.push(...formattedImages);
+        }
       }
+
+      // if (requestData?.additional_default_images) {
+      //   // Assuming requestData?.additional_default_images is defined as shown
+      //   const additionalImages = requestData?.additional_default_images;
+
+      //   // Combine `additional_image` and `additional_image_key` into objects, filtering out `undefined` values
+      //   const formattedImages = additionalImages.additional_image
+      //     .map((image: any, index: any) => {
+      //       const key = additionalImages.additional_image_key[index];
+      //       // Skip if either `image` or `key` is `undefined`
+      //       if (image === "undefined" || key === "undefined") return null;
+
+      //       return { additional_image: image, additional_image_key: key };
+      //     })
+      //     .filter(Boolean); // Remove any null values from the array
+      //   additional_images.push(...formattedImages);
+      // }
 
       // Generate a unique slug for the product
       // const product_slug = await generateUniqueSlug(requestData.product_name);
