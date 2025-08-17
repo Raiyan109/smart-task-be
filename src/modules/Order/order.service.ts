@@ -133,6 +133,7 @@ const findDashboardOrdersServices = async (
         OrderModel.find(searchQuery)
             .populate('order_user_id', 'user_name user_phone')
             .populate("order_items._id", "product_name thumbnail_image")
+            .populate("order_items.variation_id", "variation_name variation_image")
             .skip(skip)
             .limit(limit)
             .sort({ createdAt: -1 }),
