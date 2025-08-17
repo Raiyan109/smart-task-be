@@ -11,6 +11,7 @@ const product_routes_1 = require("../modules/Product/product.routes");
 const address_route_1 = require("../modules/Address/address.route");
 const order_route_1 = require("../modules/Order/order.route");
 const attribute_route_1 = require("../modules/Attribute/attribute.route");
+const about_route_1 = require("../modules/About/about.route");
 const router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -52,7 +53,11 @@ const moduleRoutes = [
     {
         path: '/order',
         route: order_route_1.OrderRoutes,
-    }
+    },
+    {
+        path: '/about',
+        route: about_route_1.AboutRoutes,
+    },
 ];
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
 exports.default = router;

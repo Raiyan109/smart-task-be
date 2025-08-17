@@ -62,6 +62,7 @@ const findOrdersByUserIdServices = (user_id, limit, skip) => __awaiter(void 0, v
     const orders = yield order_model_1.OrderModel.find({ order_user_id: user_id })
         .populate('order_user_id')
         .populate("order_items._id", "product_name thumbnail_image")
+        .populate("order_items.variation_id", "variation_name variation_image")
         .skip(skip)
         .limit(limit)
         .lean();
@@ -159,6 +160,7 @@ const findDashboardOrdersServices = (limit, skip, searchTerm) => __awaiter(void 
         order_model_1.OrderModel.find(searchQuery)
             .populate('order_user_id', 'user_name user_phone')
             .populate("order_items._id", "product_name thumbnail_image")
+            .populate("order_items.variation_id", "variation_name variation_image")
             .skip(skip)
             .limit(limit)
             .sort({ createdAt: -1 }),

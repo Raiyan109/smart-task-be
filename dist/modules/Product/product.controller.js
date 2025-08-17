@@ -151,6 +151,7 @@ const postProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
                 meta_keywords: typeof (requestData === null || requestData === void 0 ? void 0 : requestData.meta_keywords) === "string"
                     ? JSON.parse(requestData === null || requestData === void 0 ? void 0 : requestData.meta_keywords)
                     : (requestData === null || requestData === void 0 ? void 0 : requestData.meta_keywords) || [],
+                video_url: requestData === null || requestData === void 0 ? void 0 : requestData.video_url,
                 // product_publisher_id: requestData?.product_publisher_id,
                 // product_supplier_id: requestData?.product_supplier_id || null,
             };
@@ -452,9 +453,8 @@ const updateProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, func
                 thumbnail_image = requestData === null || requestData === void 0 ? void 0 : requestData.thumbnail_image;
                 thumbnail_image_key = requestData === null || requestData === void 0 ? void 0 : requestData.thumbnail_image_key;
             }
-            // Array to store additional_images URLs and keys
             const additional_images = [];
-            // Handle additional_images
+            // Handle newly uploaded additional_images
             const additionalImageFiles = files === null || files === void 0 ? void 0 : files.filter((file) => file.fieldname.startsWith("additional_images"));
             for (const file of additionalImageFiles) {
                 const imageUpload = yield FileUploadHelper_1.FileUploadHelper.uploadToSpaces(file);
@@ -463,21 +463,39 @@ const updateProduct = (req, res, next) => __awaiter(void 0, void 0, void 0, func
                     additional_image_key: imageUpload.Key,
                 });
             }
-            if (requestData === null || requestData === void 0 ? void 0 : requestData.additional_default_images) {
-                // Assuming requestData?.additional_default_images is defined as shown
-                const additionalImages = requestData === null || requestData === void 0 ? void 0 : requestData.additional_default_images;
-                // Combine `additional_image` and `additional_image_key` into objects, filtering out `undefined` values
-                const formattedImages = additionalImages.additional_image
-                    .map((image, index) => {
-                    const key = additionalImages.additional_image_key[index];
-                    // Skip if either `image` or `key` is `undefined`
-                    if (image === "undefined" || key === "undefined")
-                        return null;
-                    return { additional_image: image, additional_image_key: key };
-                })
-                    .filter(Boolean); // Remove any null values from the array
-                additional_images.push(...formattedImages);
+            // Handle existing additional_images from frontend
+            if (requestData === null || requestData === void 0 ? void 0 : requestData.additional_images_url) {
+                const additionalImages = requestData === null || requestData === void 0 ? void 0 : requestData.additional_images_url;
+                if (additionalImages.additional_image && additionalImages.additional_image_key) {
+                    const formattedImages = additionalImages.additional_image
+                        .map((image, index) => {
+                        const key = additionalImages.additional_image_key[index];
+                        if (!image || !key || image === "undefined" || key === "undefined") {
+                            return null;
+                        }
+                        return {
+                            additional_image: image,
+                            additional_image_key: key
+                        };
+                    })
+                        .filter(Boolean);
+                    additional_images.push(...formattedImages);
+                }
             }
+            // if (requestData?.additional_default_images) {
+            //   // Assuming requestData?.additional_default_images is defined as shown
+            //   const additionalImages = requestData?.additional_default_images;
+            //   // Combine `additional_image` and `additional_image_key` into objects, filtering out `undefined` values
+            //   const formattedImages = additionalImages.additional_image
+            //     .map((image: any, index: any) => {
+            //       const key = additionalImages.additional_image_key[index];
+            //       // Skip if either `image` or `key` is `undefined`
+            //       if (image === "undefined" || key === "undefined") return null;
+            //       return { additional_image: image, additional_image_key: key };
+            //     })
+            //     .filter(Boolean); // Remove any null values from the array
+            //   additional_images.push(...formattedImages);
+            // }
             // Generate a unique slug for the product
             // const product_slug = await generateUniqueSlug(requestData.product_name);
             // requestData.product_slug = product_slug;

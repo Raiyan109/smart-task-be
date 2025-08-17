@@ -763,6 +763,7 @@ const findSingleProductServices = (id) => __awaiter(void 0, void 0, void 0, func
         is_variation: 1,
         attributes_details: 1,
         description: 1,
+        video_url: 1,
     })
         .populate('category_id', 'category_name category_slug')
         // .populate('subcategory_id')
