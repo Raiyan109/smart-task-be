@@ -34,7 +34,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/v1', router);
 
 app.get('/', (req: Request, res: Response) => {
-  res.send('Chair Source Backend')
+  res.send('Decent Backend')
 })
 
 app.use(globalErrorhandler)

@@ -12,7 +12,7 @@ async function main() {
 
 
         app.listen(config.port, () => {
-            console.log(`Chair Source backend listening on port ${config.port}`)
+            console.log(`Decent backend listening on port ${config.port}`)
         })
     } catch (err) {
         console.log(err);

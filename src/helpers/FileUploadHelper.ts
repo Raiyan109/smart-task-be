@@ -91,7 +91,7 @@ const uploadToSpaces = async (file: any) => {
 
   const uploadParams = {
     Bucket: SpaceName,
-    Key: `chair_source_image/${file.filename}`,
+    Key: `decent_image/${file.filename}`,
     Body: fileStream,
     ACL: "public-read" as ObjectCannedACL,
     ContentType: contentType,
@@ -157,7 +157,7 @@ const VideoUploader = async (file: any) => {
 
   const uploadParams = {
     Bucket: SpaceName,
-    Key: `chair_source_video/${file.filename}`,
+    Key: `decent_video/${file.filename}`,
     Body: fileStream,
     ACL: "public-read" as ObjectCannedACL,
   };

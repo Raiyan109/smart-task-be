@@ -1,7 +1,7 @@
 {
-  "name": "chairsource-backend",
+  "name": "decent-backend",
   "version": "1.0.0",
-  "description": "chairsource-backend-server-side",
+  "description": "decent-backend-server-side",
   "main": "./dist/server.js",
   "scripts": {
     "prod": "node ./dist/server.js",
