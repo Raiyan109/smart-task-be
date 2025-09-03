@@ -10,6 +10,7 @@ import { AddressRoutes } from '../modules/Address/address.route';
 import { OrderRoutes } from '../modules/Order/order.route';
 import { AttributeRoutes } from '../modules/Attribute/attribute.route';
 import { AboutRoutes } from '../modules/About/about.route';
+import { PreOrderRoutes } from '../modules/PreOrder/preOrder.route';
 
 
 
@@ -59,6 +60,10 @@ const moduleRoutes = [
     {
         path: '/about',
         route: AboutRoutes,
+    },
+    {
+        path: '/pre-order',
+        route: PreOrderRoutes,
     },
 ];
 
