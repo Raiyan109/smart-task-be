@@ -1,10 +1,11 @@
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Request, RequestHandler, Response } from 'express';
 import httpStatus from 'http-status';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import config from '../config';
 import { TUserRole } from '../modules/User/user.interface';
 import userModel from '../modules/User/user.model';
 import AdminModel from '../modules/Admin/admin.model';
+import { AdminPermissions } from '../modules/Role/role.constants';
 
 
 export const auth = (...requiredRole: TUserRole[]) => {
@@ -75,6 +76,42 @@ export const auth = (...requiredRole: TUserRole[]) => {
         _id: userData._id,
         // permissions: role !== 'user' ? (userData as IAdminInterface).admin_role_id : null
       };
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
+
+
+// Middleware to check specific admin permissions
+export const checkAdminPermission = (requiredPermission: AdminPermissions): RequestHandler => {
+  return (req, res, next) => {
+    try {
+      // For non-admin routes, just proceed
+      if (req.user?.role === 'user') {
+        next();
+        return;
+      }
+
+      const permissions = req.user.permissions?.toObject?.() || req.user.permissions || {};
+
+      // console.log(permissions, 'permissions');
+      // console.log(permissions[requiredPermission], 'permissions[requiredPermission]');
+      // console.log(requiredPermission, 'requiredPermission');
+      // console.log('Required permission:', requiredPermission);
+      // console.log('Available permissions:', Object.keys(permissions || {}));
+
+
+      if (!permissions || permissions[requiredPermission] !== true) {
+        res.status(httpStatus.FORBIDDEN).json({
+          success: false,
+          statusCode: 403,
+          message: 'You do not have permission to access this resource',
+        });
+        return;
+      }
+
       next();
     } catch (error) {
       next(error);
