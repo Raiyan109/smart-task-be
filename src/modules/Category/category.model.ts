@@ -13,11 +13,19 @@ const categorySchema = new Schema<ICategoryInterface>(
       type: String,
       unique: true,
     },
-    category_logo: {
+    category_navbar_logo: {
       required: true,
       type: String,
     },
-    category_logo_key: {
+    category_navbar_logo_key: {
+      required: true,
+      type: String,
+    },
+    category_home_logo: {
+      required: true,
+      type: String,
+    },
+    category_home_logo_key: {
       required: true,
       type: String,
     },
@@ -45,6 +53,10 @@ const categorySchema = new Schema<ICategoryInterface>(
     },
 
     category_is_featured_show: {
+      type: Boolean,
+      default: false
+    },
+    category_is_navbar_show: {
       type: Boolean,
       default: false
     },

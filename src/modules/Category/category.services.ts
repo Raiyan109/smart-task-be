@@ -9,7 +9,6 @@ import {
   categorySearchableField,
 } from "./category.interface";
 import CategoryModel from "./category.model";
-import mongoose from "mongoose"; // for ObjectId.equals()
 
 // Create A Category
 export const postCategoryServices = async (
@@ -60,7 +59,7 @@ export const findAllCategoryServices = async (searchTerm: any): Promise<ICategor
       $project: {
         category_name: 1,
         category_slug: 1,
-        category_logo: 1,
+        category_home_logo: 1,
         category_serial: 1,
       },
     },
@@ -122,6 +121,7 @@ export const findNavbarCategoryServices = async () => {
     category_name: 1,
     category_slug: 1,
     category_serial: 1,
+    category_navbar_logo: 1,
   })
     .sort({ category_serial: 1 })
     .lean()
@@ -167,6 +167,7 @@ export const findFeaturedCategoryServices = async () => {
       category_name: 1,
       category_slug: 1,
       category_serial: 1,
+      category_home_logo: 1,
     }
   )
     .sort({ category_serial: 1 })
@@ -264,14 +265,14 @@ export const findFeaturedCategoryServices = async () => {
 // Find a single category
 export const findSingleCategoryServices = async (_id: string) => {
   const category = await CategoryModel.findOne({ _id: _id, category_status: 'active' })
-    .select('-category_is_featured_show -category_status -category_logo_key -category_logo')
+    .select('-category_is_featured_show -category_status -category_home_logo_key -category_home_logo -category_navbar_logo_key -category_navbar_logo')
   return category
 }
 
 // Category wise product page single category with subcategories
 export const findCategoryWisePageSingleCategoryServices = async (_id: string) => {
   const category = await CategoryModel.findOne({ category_slug: _id, category_status: 'active' })
-    .select('-category_is_featured_show -category_status -category_logo_key -category_banner')
+    .select('-category_is_featured_show -category_status -category_home_logo_key -category_banner -category_navbar_logo_key -category_navbar_logo')
     .lean()
 
   const subcategories = await SubcategoryModel.find(

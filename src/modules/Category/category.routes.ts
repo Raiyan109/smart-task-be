@@ -21,7 +21,8 @@ router
   .get(findAllCategory)
   .post(
     FileUploadHelper.ImageUpload.fields([
-      { name: "category_logo", maxCount: 1 },
+      { name: "category_home_logo", maxCount: 1 },
+      { name: "category_navbar_logo", maxCount: 1 },
       { name: "category_banner", maxCount: 10 },
     ]),
     // auth('admin'), checkAdminPermission(AdminPermissions.CATEGORY_CREATE),
@@ -29,7 +30,8 @@ router
   )
   .patch(
     FileUploadHelper.ImageUpload.fields([
-      { name: "category_logo", maxCount: 1 },
+      { name: "category_home_logo", maxCount: 1 },
+      { name: "category_navbar_logo", maxCount: 1 },
       { name: "category_banner", maxCount: 10 },
     ]),
     // auth('admin'), checkAdminPermission(AdminPermissions.CATEGORY_UPDATE),
