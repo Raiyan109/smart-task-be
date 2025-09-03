@@ -74,12 +74,9 @@ const productSchema = new Schema<IProductInterface>(
     product_price: {
       type: Number,
     },
-    product_production_cost: {
+    product_buying_price: {
       type: Number,
     },
-    // product_buying_price: {
-    //   type: Number,
-    // },
     product_discount_price: {
       type: Number,
       default: null, // unlimited if not specified

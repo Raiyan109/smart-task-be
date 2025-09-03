@@ -36,8 +36,7 @@ export interface IProductInterface {
   thumbnail_image_key?: string;
   additional_images?: additionalImagesArray[];
   product_price?: number;
-  product_production_cost?: number;
-  // product_buying_price?: number;
+  product_buying_price?: number;
   product_discount_price?: number | undefined | null;
   product_quantity?: number | undefined | null;
   product_alert_quantity?: number;
