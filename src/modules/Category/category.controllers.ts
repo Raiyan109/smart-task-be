@@ -30,7 +30,7 @@ export const postCategory: RequestHandler = async (
   res: Response,
   next: NextFunction
 ): Promise<ICategoryInterface | any> => {
-  if (!req.files || !("category_logo" in req.files)) {
+  if (!req.files || !("category_home_logo" in req.files) || !("category_navbar_logo" in req.files)) {
     return sendResponse(res, {
       success: false,
       statusCode: httpStatus.BAD_REQUEST,
@@ -56,16 +56,28 @@ export const postCategory: RequestHandler = async (
     // Determine the new category_serial
     const newCategorySerial = lastCategory ? lastCategory.category_serial + 1 : 1;
 
-    // get the category image and upload
-    let category_logo;
-    let category_logo_key;
-    if (req.files && "category_logo" in req.files) {
-      const categoryImage = req.files["category_logo"][0];
-      const category_logo_upload = await FileUploadHelper.uploadToSpaces(
+    // get the category home image and upload
+    let category_home_logo;
+    let category_home_logo_key;
+    if (req.files && "category_home_logo" in req.files) {
+      const categoryImage = req.files["category_home_logo"][0];
+      const category_home_logo_upload = await FileUploadHelper.uploadToSpaces(
         categoryImage
       );
-      category_logo = category_logo_upload?.Location;
-      category_logo_key = category_logo_upload?.Key;
+      category_home_logo = category_home_logo_upload?.Location;
+      category_home_logo_key = category_home_logo_upload?.Key;
+    } 
+
+    // get the category home image and upload
+    let category_navbar_logo;
+    let category_navbar_logo_key;
+    if (req.files && "category_navbar_logo" in req.files) {
+      const categoryImage = req.files["category_navbar_logo"][0];
+      const category_navbar_logo_upload = await FileUploadHelper.uploadToSpaces(
+        categoryImage
+      );
+      category_navbar_logo = category_navbar_logo_upload?.Location;
+      category_navbar_logo_key = category_navbar_logo_upload?.Key;
     }
 
     // Upload banners (optional)
@@ -83,8 +95,10 @@ export const postCategory: RequestHandler = async (
 
     const data = {
       ...requestData,
-      category_logo,
-      category_logo_key,
+      category_home_logo,
+      category_home_logo_key,
+      category_navbar_logo,
+      category_navbar_logo_key,
       category_banner,
       category_banner_key,
       category_slug,
@@ -262,7 +276,7 @@ export const updateCategory: RequestHandler = async (
   next: NextFunction
 ): Promise<ICategoryInterface | any> => {
   try {
-    if (req.files && ("category_logo" in req.files || "category_banner" in req.files) && req.body) {
+    if (req.files && ("category_home_logo" in req.files || "category_navbar_logo" in req.files || "category_banner" in req.files) && req.body) {
       const requestData = req.body;
       console.log("requestData", requestData);
       console.log("req.files", req.files);
@@ -317,22 +331,41 @@ export const updateCategory: RequestHandler = async (
       // Update the requested category with the new serial
       await CategoryModel.findByIdAndUpdate(requestData?._id, { category_serial: requestData?.category_serial });
 
-      // get the category image and upload
-      let category_logo;
-      let category_logo_key;
-      if (req.files && "category_logo" in req.files) {
-        const categoryImage = req.files["category_logo"][0];
-        const category_logo_upload = await FileUploadHelper.uploadToSpaces(
+      // get the category home image and upload
+      let category_home_logo;
+      let category_home_logo_key;
+      if (req.files && "category_home_logo" in req.files) {
+        const categoryImage = req.files["category_home_logo"][0];
+        const category_home_logo_upload = await FileUploadHelper.uploadToSpaces(
           categoryImage
         );
-        category_logo = category_logo_upload?.Location;
-        category_logo_key = category_logo_upload?.Key;
+        category_home_logo = category_home_logo_upload?.Location;
+        category_home_logo_key = category_home_logo_upload?.Key;
 
         fs.existsSync(categoryImage.path) && fs.unlinkSync(categoryImage.path);
 
-        // Delete old logo if key exists
-        if (requestData?.category_logo_key) {
-          await FileUploadHelper.deleteFromSpaces(requestData.category_logo_key);
+        // Delete old home_logo if key exists
+        if (requestData?.category_home_logo_key) {
+          await FileUploadHelper.deleteFromSpaces(requestData.category_home_logo_key);
+        }
+      }
+
+// get the category navbar image and upload
+      let category_navbar_logo;
+      let category_navbar_logo_key;
+      if (req.files && "category_navbar_logo" in req.files) {
+        const categoryImage = req.files["category_navbar_logo"][0];
+        const category_navbar_logo_upload = await FileUploadHelper.uploadToSpaces(
+          categoryImage
+        );
+        category_navbar_logo = category_navbar_logo_upload?.Location;
+        category_navbar_logo_key = category_navbar_logo_upload?.Key;
+
+        fs.existsSync(categoryImage.path) && fs.unlinkSync(categoryImage.path);
+
+        // Delete old navbar_logo if key exists
+        if (requestData?.category_navbar_logo_key) {
+          await FileUploadHelper.deleteFromSpaces(requestData.category_navbar_logo_key);
         }
       }
 
@@ -403,7 +436,7 @@ export const updateCategory: RequestHandler = async (
       }
 
       const data = {
-        ...requestData, category_logo, category_logo_key, category_banner,
+        ...requestData, category_home_logo, category_home_logo_key, category_navbar_logo, category_navbar_logo_key, category_banner,
         category_banner_key, category_slug
       };
       const result: ICategoryInterface | any = await updateCategoryServices(
