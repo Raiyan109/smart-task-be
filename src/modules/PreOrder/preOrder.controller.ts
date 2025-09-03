@@ -11,7 +11,7 @@ import {
     postPreOrderServices,
     updatePreOrderServices,
 } from "./preOrder.service";
-import * as fs from "fs";
+
 
 import httpStatus from 'http-status'
 import slugify from "slugify";
