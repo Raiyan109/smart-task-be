@@ -151,6 +151,20 @@ const postProduct: RequestHandler = async (
                 })
               ) ?? [],
           })),
+        specifications:
+          requestData?.specifications?.map(
+            (spec?: { specification_id: any; specification_values: any }) => ({
+              specification_id: spec?.specification_id,
+              specification_values:
+                spec?.specification_values?.map(
+                  (value: { specification_value_id: any }) => ({
+                    specification_value_id: value?.specification_value_id
+                      ? value?.specification_value_id
+                      : undefined,
+                  })
+                ) ?? [],
+            })
+          ) ?? [],
         barcode: requestData?.barcode ?? "",
         barcode_image: requestData?.barcode_image ?? "",
         short_description: requestData?.short_description ?? "",
@@ -665,20 +679,20 @@ const updateProduct: RequestHandler = async (
           ? requestData.childcategory_id
           : undefined,
         brand_id: requestData.brand_id ? requestData.brand_id : null,
-        // specifications:
-        //   requestData.specifications?.map(
-        //     (spec: { specification_id: any; specification_values: any }) => ({
-        //       specification_id: spec.specification_id,
-        //       specification_values:
-        //         spec.specification_values?.map(
-        //           (value: { specification_value_id: any }) => ({
-        //             specification_value_id: value.specification_value_id
-        //               ? value.specification_value_id
-        //               : undefined,
-        //           })
-        //         ) ?? [],
-        //     })
-        //   ) ?? [],
+        specifications:
+          requestData.specifications?.map(
+            (spec: { specification_id: any; specification_values: any }) => ({
+              specification_id: spec.specification_id,
+              specification_values:
+                spec.specification_values?.map(
+                  (value: { specification_value_id: any }) => ({
+                    specification_value_id: value.specification_value_id
+                      ? value.specification_value_id
+                      : undefined,
+                  })
+                ) ?? [],
+            })
+          ) ?? [],
         description: requestData.description ?? "",
         thumbnail_image: thumbnail_image as string,
         thumbnail_image_key: thumbnail_image_key,

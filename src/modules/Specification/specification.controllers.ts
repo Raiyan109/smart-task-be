@@ -17,6 +17,7 @@ import SpecificationModel from "./specification.model";
 import AppError from "../../errors/AppError";
 import sendResponse from "../../utils/sendResponse";
 import { IProductInterface } from "../Product/product.interface";
+import { generateUniqueSlug } from "../Product/product.constant";
 
 // Add A Specification
 export const postSpecification: RequestHandler = async (
@@ -26,9 +27,11 @@ export const postSpecification: RequestHandler = async (
 ): Promise<ISpecificationInterface | any> => {
   try {
     const requestData = req.body;
+    // Generate a unique slug for the product
+    const specification_slug = await generateUniqueSlug(requestData?.specification_name);
     const findSpecificationIsExist: ISpecificationInterface | null =
       await findASpecificationServices(
-        requestData?.specification_slug,
+        specification_slug,
         requestData?.category_id,
         requestData?.sub_category_id
       );
@@ -44,8 +47,12 @@ export const postSpecification: RequestHandler = async (
     if (findSpecificationIsExistSerial) {
       throw new AppError(400, "Previously Added This Serial !");
     }
+    const specificationData: ISpecificationInterface = {
+      ...requestData,
+      specification_slug: specification_slug,
+    }
     const result: ISpecificationInterface | {} =
-      await postSpecificationServices(requestData);
+      await postSpecificationServices(specificationData);
     if (result) {
       return sendResponse<ISpecificationInterface>(res, {
         statusCode: httpStatus.OK,

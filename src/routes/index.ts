@@ -13,6 +13,7 @@ import { AboutRoutes } from '../modules/About/about.route';
 import { PreOrderRoutes } from '../modules/PreOrder/preOrder.route';
 import { BrandRoutes } from '../modules/Brand/brand.routes';
 import { EMIRoutes } from '../modules/Emi/emi.route';
+import { SpecificationRoutes } from '../modules/Specification/specification.routes';
 
 
 
@@ -50,6 +51,10 @@ const moduleRoutes = [
     {
         path: '/attribute',
         route: AttributeRoutes,
+    },
+    {
+        path: '/specification',
+        route: SpecificationRoutes,
     },
     {
         path: '/product',

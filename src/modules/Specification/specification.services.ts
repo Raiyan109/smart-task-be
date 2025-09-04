@@ -66,7 +66,7 @@ export const findAllSpecificationServices = async (
   }
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
   const findSpecification = await SpecificationModel.find(whereCondition)
-    .populate(["category_id", "sub_category_id"])
+    .populate(["category_id", "subcategory_id"])
     .sort({ _id: -1 })
     .skip(skip)
     .limit(limit)
