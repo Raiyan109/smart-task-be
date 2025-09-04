@@ -41,6 +41,7 @@ export interface IProductInterface {
   product_price?: number;
   product_buying_price?: number;
   product_discount_price?: number | undefined | null;
+  product_regular_price?: number | undefined | null;
   product_quantity?: number | undefined | null;
   product_alert_quantity?: number;
   product_warrenty?: string;
@@ -52,9 +53,9 @@ export interface IProductInterface {
   meta_keywords?: metakeywordssArray[];
   product_delivery_time?: string;
   product_is_delivery_dhaka_only?: boolean;
+
   popular_product_show?: boolean
   bestselling_product_show?: boolean
-
   product_order_count?: number;
   product_view_count?: number; // for popularity tracking
   wishlist_count?: number;     // optional
@@ -71,6 +72,9 @@ export interface IProductInterface {
 
   attributes_details?: attributesArray[];
   is_variation?: true | false;
+
+  is_emi_available?: boolean;
+  emi_starting_from?: number;
 }
 
 export const productSearchableField = [

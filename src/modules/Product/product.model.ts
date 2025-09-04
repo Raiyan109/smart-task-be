@@ -89,6 +89,11 @@ const productSchema = new Schema<IProductInterface>(
       default: null, // unlimited if not specified
       min: 0
     },
+    product_regular_price: {
+      type: Number,
+      default: null, // unlimited if not specified
+      min: 0
+    },
     product_quantity: {
       type: Number,
       default: null, // unlimited if not specified
@@ -175,12 +180,14 @@ const productSchema = new Schema<IProductInterface>(
       type: String,
       // enum: ['flat', 'percent']
     },
-    // is_flat_discount_show:{
-    //   type: Boolean,
-    // },
-    // is_percent_discount_show:{
-    //   type: Boolean,
-    // },
+    is_emi_available: {
+      type: Boolean,
+      default: false
+    },
+    emi_starting_from: {
+      type: Number,
+      default: 0
+    },
   },
   {
     timestamps: true,
