@@ -11,6 +11,7 @@ import { OrderRoutes } from '../modules/Order/order.route';
 import { AttributeRoutes } from '../modules/Attribute/attribute.route';
 import { AboutRoutes } from '../modules/About/about.route';
 import { PreOrderRoutes } from '../modules/PreOrder/preOrder.route';
+import { BrandRoutes } from '../modules/Brand/brand.routes';
 
 
 
@@ -36,6 +37,10 @@ const moduleRoutes = [
     {
         path: '/category',
         route: CategoryRoutes,
+    },
+    {
+        path: '/brand',
+        route: BrandRoutes,
     },
     {
         path: '/subcategory',

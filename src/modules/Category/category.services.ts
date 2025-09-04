@@ -204,7 +204,7 @@ export const findDropdownCategoryServices = async () => {
   return nested
 };
 
-// find featured categories
+// find featured categories (for home page)
 export const findFeaturedCategoryServices = async () => {
   const categories = await CategoryModel.find(
     { category_status: 'active', category_is_featured_show: true },

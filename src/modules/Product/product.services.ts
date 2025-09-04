@@ -842,12 +842,19 @@ const findSingleProductServices = async (id: string) => {
     is_variation: 1,
     attributes_details: 1,
     description: 1,
-    video_url:1,
+    video_url: 1,
   })
     .populate('category_id', 'category_name category_slug')
     // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
+
+  // Increment view count by 1
+  const productView = await ProductModel.findByIdAndUpdate(
+    id,
+    { $inc: { product_view_count: 1 } },
+    { new: true }
+  );
 
   if (!product) {
     throw new AppError(404, "Product Not Found !");

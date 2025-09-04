@@ -135,6 +135,12 @@ const productSchema = new Schema<IProductInterface>(
       type: Number,
       default: 0
     },
+    product_view_count: { type: Number, default: 0 },
+    wishlist_count: { type: Number, default: 0 },
+    hot_product_show: { type: Boolean, default: false },
+    customer_choice_show: { type: Boolean, default: false },
+    high_demand_show: { type: Boolean, default: false },
+    limited_time_offer_show: { type: Boolean, default: false },
     offered_product_show: {
       type: Boolean,
     },

@@ -51,8 +51,16 @@ export interface IProductInterface {
   product_is_delivery_dhaka_only?: boolean;
   popular_product_show?: boolean
   bestselling_product_show?: boolean
+
   product_order_count?: number;
+  product_view_count?: number; // for popularity tracking
+  wishlist_count?: number;     // optional
+  hot_product_show?: boolean;
+  customer_choice_show?: boolean;
+  high_demand_show?: boolean;
+  limited_time_offer_show?: boolean;
   offered_product_show?: boolean
+
   product_publisher_id?: Types.ObjectId | IAdminInterface;
   product_updated_by?: Types.ObjectId | IAdminInterface;
   video_url?: string;
