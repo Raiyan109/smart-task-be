@@ -204,7 +204,7 @@ export const findDropdownCategoryServices = async () => {
   return nested
 };
 
-// find featured categories
+// find featured categories (for home page)
 export const findFeaturedCategoryServices = async () => {
   const categories = await CategoryModel.find(
     { category_status: 'active', category_is_featured_show: true },
@@ -218,92 +218,92 @@ export const findFeaturedCategoryServices = async () => {
     .sort({ category_serial: 1 })
     .lean();
 
-  const products = await ProductModel.find(
-    { product_status: 'active' },
-    {
-      product_name: 1,
-      product_slug: 1,
-      category_id: 1,
-      thumbnail_image: 1,
-      additional_images: 1,
-      product_price: 1,
-      product_discount_price: 1,
-      attributes_details: 1,
-      product_quantity: 1,
-      is_variation: 1
-    }
-  )
-    .populate('category_id')
-    .sort({ createdAt: 1 })
-    .limit(15)
-    .lean();
+  // const products = await ProductModel.find(
+  //   { product_status: 'active' },
+  //   {
+  //     product_name: 1,
+  //     product_slug: 1,
+  //     category_id: 1,
+  //     thumbnail_image: 1,
+  //     additional_images: 1,
+  //     product_price: 1,
+  //     product_discount_price: 1,
+  //     attributes_details: 1,
+  //     product_quantity: 1,
+  //     is_variation: 1
+  //   }
+  // )
+  //   .populate('category_id')
+  //   .sort({ createdAt: 1 })
+  //   .limit(15)
+  //   .lean();
 
-  const productIdsWithVariation = products.filter(p => p.is_variation).map(p => p._id);
+  // const productIdsWithVariation = products.filter(p => p.is_variation).map(p => p._id);
 
-  const variations = await VariationModel.find({
-    product_id: { $in: productIdsWithVariation }
-  })
-    .select("-__v -variation_barcode -variation_barcode_image -variation_sku -variation_alert_quantity")
-    .lean();
+  // const variations = await VariationModel.find({
+  //   product_id: { $in: productIdsWithVariation }
+  // })
+  //   .select("-__v -variation_barcode -variation_barcode_image -variation_sku -variation_alert_quantity")
+  //   .lean();
 
-  const featuredCategories = categories?.map((cat) => {
-    const catProducts = products?.filter((product) => product?.category_id?._id?.equals(cat?._id));
+  // const featuredCategories = categories?.map((cat) => {
+  //   const catProducts = products?.filter((product) => product?.category_id?._id?.equals(cat?._id));
 
-    return {
-      ...cat,
-      products: catProducts.map((product) => {
-        let product_price = product.product_price;
-        let product_discount_price = product.product_discount_price;
+  //   return {
+  //     ...cat,
+  //     products: catProducts.map((product) => {
+  //       let product_price = product.product_price;
+  //       let product_discount_price = product.product_discount_price;
 
-        let productVariations: IVariationInterface[] = [];
+  //       let productVariations: IVariationInterface[] = [];
 
-        if (product.is_variation) {
-          productVariations = variations
-            .filter(v => v.product_id.toString() === product._id.toString())
-          // .map(variation => {
-          //   const price = variation.variation_price;
-          //   const discountPrice = variation.variation_discount_price;
-          //   let discount_percentage = 0;
+  //       if (product.is_variation) {
+  //         productVariations = variations
+  //           .filter(v => v.product_id.toString() === product._id.toString())
+  //         // .map(variation => {
+  //         //   const price = variation.variation_price;
+  //         //   const discountPrice = variation.variation_discount_price;
+  //         //   let discount_percentage = 0;
 
-          //   if (price && discountPrice) {
-          //     discount_percentage = Math.round(((price - discountPrice) / price) * 100);
-          //   }
+  //         //   if (price && discountPrice) {
+  //         //     discount_percentage = Math.round(((price - discountPrice) / price) * 100);
+  //         //   }
 
-          //   return {
-          //     ...variation,
-          //   };
-          // });
+  //         //   return {
+  //         //     ...variation,
+  //         //   };
+  //         // });
 
-          // Find the lowest price and discount price
-          if (productVariations.length > 0) {
-            const prices = productVariations.map(v => v.variation_price || 0);
-            const discountPrices = productVariations.map(v => v.variation_discount_price || 0);
+  //         // Find the lowest price and discount price
+  //         if (productVariations.length > 0) {
+  //           const prices = productVariations.map(v => v.variation_price || 0);
+  //           const discountPrices = productVariations.map(v => v.variation_discount_price || 0);
 
-            product_price = Math.min(...prices);
-            product_discount_price = Math.min(...discountPrices);
-          }
-        }
+  //           product_price = Math.min(...prices);
+  //           product_discount_price = Math.min(...discountPrices);
+  //         }
+  //       }
 
-        return {
-          _id: product._id,
-          product_name: product.product_name,
-          product_slug: product.product_slug,
-          thumbnail_image: product.thumbnail_image,
-          additional_images: product.additional_images,
-          // product_price: product.product_price,
-          // product_discount_price: product.product_discount_price,
-          product_price,
-          product_discount_price,
-          product_quantity: product.product_quantity,
-          // attributes_details: product.attributes_details,
-          is_variation: product.is_variation,
-          // variations: productVariations
-        };
-      })
-    };
-  });
+  //       return {
+  //         _id: product._id,
+  //         product_name: product.product_name,
+  //         product_slug: product.product_slug,
+  //         thumbnail_image: product.thumbnail_image,
+  //         additional_images: product.additional_images,
+  //         // product_price: product.product_price,
+  //         // product_discount_price: product.product_discount_price,
+  //         product_price,
+  //         product_discount_price,
+  //         product_quantity: product.product_quantity,
+  //         // attributes_details: product.attributes_details,
+  //         is_variation: product.is_variation,
+  //         // variations: productVariations
+  //       };
+  //     })
+  //   };
+  // });
 
-  return featuredCategories;
+  return categories;
 };
 
 

@@ -1,9 +1,9 @@
-import { StatusCodes } from 'http-status-codes';
-import ApiError from '../../../errors/ApiError';
+
 import { IBrand } from './brand.interface';
 import { BrandModel } from './brand.model';
 import QueryBuilder from '../../builder/QueryBuilder';
-
+import AppError from '../../errors/AppError';
+import httpStatus from 'http-status'
 
 
 // const createBrandIntoDB = async (brand: IBrand) => {
@@ -32,7 +32,7 @@ import QueryBuilder from '../../builder/QueryBuilder';
 const postBrandServices = async (brand: IBrand) => {
   const isBrandExists = await BrandModel.findOne({ name: brand.brand_name })
   if (isBrandExists) {
-    throw new ApiError(StatusCodes.CONFLICT, 'This brand is already exists!');
+    throw new AppError(httpStatus.CONFLICT, 'This brand is already exists!');
   }
 
   const result = await BrandModel.create(brand);

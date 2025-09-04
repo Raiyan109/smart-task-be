@@ -153,6 +153,7 @@ const postProduct: RequestHandler = async (
           })),
         barcode: requestData?.barcode ?? "",
         barcode_image: requestData?.barcode_image ?? "",
+        short_description: requestData?.short_description ?? "",
         description: requestData?.description ?? "",
         thumbnail_image: thumbnail_image as string,
         thumbnail_image_key: thumbnail_image_key,
@@ -165,6 +166,9 @@ const postProduct: RequestHandler = async (
         product_discount_price:
           requestData?.product_discount_price &&
           parseFloat(requestData?.product_discount_price),
+        product_regular_price:
+          requestData?.product_regular_price &&
+          parseFloat(requestData?.product_regular_price),
         product_quantity:
           requestData?.product_quantity &&
           parseInt(requestData?.product_quantity),
@@ -185,6 +189,8 @@ const postProduct: RequestHandler = async (
         video_url: requestData?.video_url,
         // product_publisher_id: requestData?.product_publisher_id,
         // product_supplier_id: requestData?.product_supplier_id || null,
+        is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : false,
+        emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : 0,
       };
 
 
@@ -687,6 +693,10 @@ const updateProduct: RequestHandler = async (
           requestData.product_discount_price === "" || requestData.product_discount_price === undefined
             ? null
             : parseFloat(requestData.product_discount_price),
+        product_regular_price:
+          requestData.product_regular_price === "" || requestData.product_regular_price === undefined
+            ? null
+            : parseFloat(requestData.product_regular_price),
 
 
         product_quantity:
@@ -719,6 +729,8 @@ const updateProduct: RequestHandler = async (
         // is_flat_discount_show: requestData?.is_flat_discount_show ? requestData?.is_flat_discount_show : false,
         // is_percent_discount_show: requestData?.is_percent_discount_show ? requestData?.is_percent_discount_show : false,
         discount_show: requestData?.discount_show ? requestData?.discount_show : '',
+        is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : '',
+        emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : '',
       };
 
       // console.log(JSON.stringify(productData, null, 2));

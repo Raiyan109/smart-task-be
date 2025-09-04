@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { ICategoryInterface } from "../Category/category.interface";
 import { ISubcategoryInterface } from "../Subcategory/subcategory.interface";
 import { IAdminInterface } from "../Admin/admin.interface";
+import { IBrand } from "../Brand/brand.interface";
 
 interface attribute_valuesArray {
   attribute_value_name?: string;
@@ -29,8 +30,10 @@ export interface IProductInterface {
   product_status: "active" | "in-active";
   category_id: Types.ObjectId | ICategoryInterface;
   subcategory_id?: Types.ObjectId | ISubcategoryInterface;
+  brand_id?: Types.ObjectId | IBrand;
   barcode?: string;
   barcode_image?: string;
+  short_description: string;
   description: string;
   thumbnail_image: string;
   thumbnail_image_key?: string;
@@ -38,6 +41,7 @@ export interface IProductInterface {
   product_price?: number;
   product_buying_price?: number;
   product_discount_price?: number | undefined | null;
+  product_regular_price?: number | undefined | null;
   product_quantity?: number | undefined | null;
   product_alert_quantity?: number;
   product_warrenty?: string;
@@ -49,10 +53,18 @@ export interface IProductInterface {
   meta_keywords?: metakeywordssArray[];
   product_delivery_time?: string;
   product_is_delivery_dhaka_only?: boolean;
+
   popular_product_show?: boolean
   bestselling_product_show?: boolean
   product_order_count?: number;
+  product_view_count?: number; // for popularity tracking
+  wishlist_count?: number;     // optional
+  hot_product_show?: boolean;
+  customer_choice_show?: boolean;
+  high_demand_show?: boolean;
+  limited_time_offer_show?: boolean;
   offered_product_show?: boolean
+
   product_publisher_id?: Types.ObjectId | IAdminInterface;
   product_updated_by?: Types.ObjectId | IAdminInterface;
   video_url?: string;
@@ -60,6 +72,9 @@ export interface IProductInterface {
 
   attributes_details?: attributesArray[];
   is_variation?: true | false;
+
+  is_emi_available?: boolean;
+  emi_starting_from?: number;
 }
 
 export const productSearchableField = [

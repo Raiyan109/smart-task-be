@@ -1,9 +1,10 @@
 import express from 'express';
 
 import { BrandController } from './brand.controller';
-import { FileUploadHelper } from '../../../helpers/helpers/image.upload';
+
 import { BrandValidation } from './brand.validation';
 import validateRequest from '../../middlewares/validateRequest';
+import { FileUploadHelper } from '../../helpers/FileUploadHelper';
 
 const router = express.Router();
 

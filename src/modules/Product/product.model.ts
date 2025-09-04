@@ -31,6 +31,10 @@ const productSchema = new Schema<IProductInterface>(
       type: Schema.Types.ObjectId,
       ref: "subcategories",
     },
+    brand_id: {
+      type: Schema.Types.ObjectId,
+      ref: "brands",
+    },
     attributes_details: [
       {
         attribute_name: {
@@ -49,6 +53,9 @@ const productSchema = new Schema<IProductInterface>(
       type: String,
     },
     barcode_image: {
+      type: String,
+    },
+    short_description: {
       type: String,
     },
     description: {
@@ -78,6 +85,11 @@ const productSchema = new Schema<IProductInterface>(
       type: Number,
     },
     product_discount_price: {
+      type: Number,
+      default: null, // unlimited if not specified
+      min: 0
+    },
+    product_regular_price: {
       type: Number,
       default: null, // unlimited if not specified
       min: 0
@@ -135,6 +147,12 @@ const productSchema = new Schema<IProductInterface>(
       type: Number,
       default: 0
     },
+    product_view_count: { type: Number, default: 0 },
+    wishlist_count: { type: Number, default: 0 },
+    hot_product_show: { type: Boolean, default: false },
+    customer_choice_show: { type: Boolean, default: false },
+    high_demand_show: { type: Boolean, default: false },
+    limited_time_offer_show: { type: Boolean, default: false },
     offered_product_show: {
       type: Boolean,
     },
@@ -162,12 +180,14 @@ const productSchema = new Schema<IProductInterface>(
       type: String,
       // enum: ['flat', 'percent']
     },
-    // is_flat_discount_show:{
-    //   type: Boolean,
-    // },
-    // is_percent_discount_show:{
-    //   type: Boolean,
-    // },
+    is_emi_available: {
+      type: Boolean,
+      default: false
+    },
+    emi_starting_from: {
+      type: Number,
+      default: 0
+    },
   },
   {
     timestamps: true,

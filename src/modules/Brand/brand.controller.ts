@@ -1,15 +1,14 @@
 import { NextFunction, Request, Response } from 'express';
-import catchAsync from '../../../shared/catchAsync';
-import sendResponse from '../../../shared/sendResponse';
-import { BrandServices } from './brand.services';
-import { StatusCodes } from 'http-status-codes';
-import { IStatus } from '../../../enums/status';
+import httpStatus from 'http-status'
 import { IBrand } from './brand.interface';
-import { FileUploadHelper } from '../../../helpers/helpers/image.upload';
-import ApiError from '../../../errors/ApiError';
 import slugify from "slugify";
 import { BrandModel } from './brand.model';
 import * as fs from "fs";
+import catchAsync from '../../utils/catchAsync';
+import AppError from '../../errors/AppError';
+import { FileUploadHelper } from '../../helpers/FileUploadHelper';
+import { BrandServices } from './brand.services';
+import sendResponse from '../../utils/sendResponse';
 
 
 const postBrand = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
@@ -17,7 +16,7 @@ const postBrand = catchAsync(async (req: Request, res: Response, next: NextFunct
     // if (req.files && "brand_logo" in req.files && req.body) {
 
     // } else {
-    //   throw new ApiError(400, "Image Upload Failed");
+    //   throw new AppError(400, "Image Upload Failed");
     // }
     const requestData = req.body;
     let brand_slug = slugify(requestData?.brand_name);
@@ -32,7 +31,7 @@ const postBrand = catchAsync(async (req: Request, res: Response, next: NextFunct
       } catch (error) {
         console.error("Error deleting file:", error);
       }
-      throw new ApiError(StatusCodes.BAD_REQUEST, 'This brand already exists!');
+      throw new AppError(httpStatus.BAD_REQUEST, 'This brand already exists!');
     }
 
     // const findBrandSerialExist = await BrandModel.exists({
@@ -47,7 +46,7 @@ const postBrand = catchAsync(async (req: Request, res: Response, next: NextFunct
     //       console.error("Error deleting file:", error);
     //     }
     //   }
-    //   throw new ApiError(StatusCodes.BAD_REQUEST, 'Serial Number Previously Added!');
+    //   throw new AppError(httpStatus.BAD_REQUEST, 'Serial Number Previously Added!');
     // }
 
 
@@ -78,12 +77,12 @@ const postBrand = catchAsync(async (req: Request, res: Response, next: NextFunct
     if (result) {
       return sendResponse<IBrand>(res, {
         success: true,
-        statusCode: StatusCodes.OK,
+        statusCode: httpStatus.OK,
         message: "Brand Added Successfully !",
         data: result
       });
     } else {
-      throw new ApiError(400, "Brand Added Failed !");
+      throw new AppError(400, "Brand Added Failed !");
     }
   } catch (error: any) {
     next(error);
@@ -99,7 +98,7 @@ const findAllBrand = catchAsync(async (req, res) => {
   if (!result || result.length === 0) {
     return sendResponse(res, {
       success: false,
-      statusCode: StatusCodes.NOT_FOUND,
+      statusCode: httpStatus.NOT_FOUND,
       message: 'No data found.',
       data: [],
     });
@@ -107,7 +106,7 @@ const findAllBrand = catchAsync(async (req, res) => {
 
   sendResponse(res, {
     success: true,
-    statusCode: StatusCodes.OK,
+    statusCode: httpStatus.OK,
     message: 'Brands retrieved successfully',
     data: result,
   });
@@ -121,7 +120,7 @@ const findAllDashboardBrands = catchAsync(async (req, res) => {
   if (!result || result?.data?.length === 0) {
     return sendResponse(res, {
       success: false,
-      statusCode: StatusCodes.NOT_FOUND,
+      statusCode: httpStatus.NOT_FOUND,
       message: 'No data found.',
       data: [],
     });
@@ -129,7 +128,7 @@ const findAllDashboardBrands = catchAsync(async (req, res) => {
 
   sendResponse(res, {
     success: true,
-    statusCode: StatusCodes.OK,
+    statusCode: httpStatus.OK,
     message: 'Dashboard brands retrieved successfully',
     data: result?.data,
     pagination: result?.pagination,
@@ -151,7 +150,7 @@ const updateBrand = catchAsync(async (req, res, next) => {
             console.error("Error deleting file:", error);
           }
         }
-        throw new ApiError(StatusCodes.BAD_REQUEST, 'This brand already exists!');
+        throw new AppError(httpStatus.BAD_REQUEST, 'This brand already exists!');
       }
 
       // const findBrandSerialExist = await BrandModel.exists({
@@ -165,7 +164,7 @@ const updateBrand = catchAsync(async (req, res, next) => {
       //       console.error("Error deleting file:", error);
       //     }
       //   }
-      //   throw new ApiError(StatusCodes.BAD_REQUEST, 'Serial Number Previously Added!');
+      //   throw new AppError(httpStatus.BAD_REQUEST, 'Serial Number Previously Added!');
       // }
 
 
@@ -215,26 +214,26 @@ const updateBrand = catchAsync(async (req, res, next) => {
           );
         }
         return sendResponse<IBrand>(res, {
-          statusCode: StatusCodes.OK,
+          statusCode: httpStatus.OK,
           success: true,
           message: "Brand Update Successfully !",
         });
       } else {
-        throw new ApiError(StatusCodes.BAD_REQUEST, "Brand Update Failed !");
+        throw new AppError(httpStatus.BAD_REQUEST, "Brand Update Failed !");
       }
     } else {
       const requestData = req.body;
 
       const findBrandNameExist = await BrandModel.exists({ brand_slug: requestData?.brand_slug });
       if (findBrandNameExist && requestData?._id !== findBrandNameExist?._id.toString()) {
-        throw new ApiError(StatusCodes.BAD_REQUEST, 'Already added!');
+        throw new AppError(httpStatus.BAD_REQUEST, 'Already added!');
       }
 
       // const findBrandSerialExist = await BrandModel.exists({
       //   brand_serial: requestData?.brand_serial,
       // });
       // if (findBrandSerialExist && requestData?._id !== findBrandSerialExist?._id.toString()) {
-      //   throw new ApiError(StatusCodes.BAD_REQUEST, 'Serial Number Previously Added!');
+      //   throw new AppError(httpStatus.BAD_REQUEST, 'Serial Number Previously Added!');
       // }
 
       // Find the brand that currently has the given newSerial
@@ -265,12 +264,12 @@ const updateBrand = catchAsync(async (req, res, next) => {
       );
       if (result) { // ✅ Check if result is not null
         return sendResponse<IBrand>(res, {
-          statusCode: StatusCodes.OK,
+          statusCode: httpStatus.OK,
           success: true,
           message: "Brand Updated Successfully !",
         });
       } else {
-        throw new ApiError(400, "Brand Updated Failed !");
+        throw new AppError(400, "Brand Updated Failed !");
       }
 
     }
@@ -289,12 +288,12 @@ const deleteABrandInfo = catchAsync(async (req, res, next) => {
         await FileUploadHelper.deleteFromSpaces(req.body?.brand_logo_key);
       }
       return sendResponse(res, {
-        statusCode: StatusCodes.OK,
+        statusCode: httpStatus.OK,
         success: true,
         message: "Brand deleted successfully !",
       });
     } else {
-      throw new ApiError(400, "Brand delete failed !");
+      throw new AppError(400, "Brand delete failed !");
     }
   } catch (error: any) {
     next(error);
@@ -308,7 +307,7 @@ const deleteABrandInfo = catchAsync(async (req, res, next) => {
 //   if (sequence === undefined || isNaN(sequence)) {
 //     return sendResponse(res, {
 //       success: false,
-//       statusCode: StatusCodes.BAD_REQUEST,
+//       statusCode: httpStatus.BAD_REQUEST,
 //       message: 'Invalid sequence value',
 //     });
 //   }
@@ -317,7 +316,7 @@ const deleteABrandInfo = catchAsync(async (req, res, next) => {
 
 //   sendResponse(res, {
 //     success: true,
-//     statusCode: StatusCodes.OK,
+//     statusCode: httpStatus.OK,
 //     message: 'Brand sequence updated successfully',
 //     data: updatedBrand,
 //   });
