@@ -8,6 +8,7 @@ import {
   findAllCategoryServices,
   findAllDashboardCategoryServices,
   findCategoryWisePageSingleCategoryServices,
+  findDropdownCategoryServices,
   findFeaturedCategoryServices,
   findNavbarCategoryServices,
   findSingleCategoryServices,
@@ -66,7 +67,7 @@ export const postCategory: RequestHandler = async (
       );
       category_home_logo = category_home_logo_upload?.Location;
       category_home_logo_key = category_home_logo_upload?.Key;
-    } 
+    }
 
     // get the category home image and upload
     let category_navbar_logo;
@@ -220,6 +221,21 @@ export const findNavbarCategory: RequestHandler = async (
   });
 };
 
+// Dropdown categories
+export const findDropdownCategory: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<ICategoryInterface | any> => {
+  const result = await findDropdownCategoryServices();
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Dropdown Categories Found Successfully !",
+    data: result,
+  });
+};
+
 // Featured categories
 export const findFeaturedCategory: RequestHandler = async (
   req: Request,
@@ -350,7 +366,7 @@ export const updateCategory: RequestHandler = async (
         }
       }
 
-// get the category navbar image and upload
+      // get the category navbar image and upload
       let category_navbar_logo;
       let category_navbar_logo_key;
       if (req.files && "category_navbar_logo" in req.files) {

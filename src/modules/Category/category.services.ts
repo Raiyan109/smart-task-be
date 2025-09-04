@@ -1,5 +1,6 @@
 
 import AppError from "../../errors/AppError";
+import { BrandModel } from "../Brand/brand.model";
 import ProductModel from "../Product/product.model";
 import SubcategoryModel from "../Subcategory/subcategory.model";
 import { IVariationInterface } from "../Variation/variation.interface";
@@ -115,7 +116,6 @@ export const findAllDashboardCategoryServices = async (
 };
 
 // Find navbar categories
-// Find Category
 export const findNavbarCategoryServices = async () => {
   const navbarCategories = await CategoryModel.find({ category_status: 'active' }, {
     category_name: 1,
@@ -151,6 +151,51 @@ export const findNavbarCategoryServices = async () => {
         subcategory_name: sub.subcategory_name,
         subcategory_slug: sub.subcategory_slug,
         subcategory_serial: sub.subcategory_serial,
+      })),
+    };
+  });
+
+
+  return nested
+};
+
+// Find navbar categories
+export const findDropdownCategoryServices = async () => {
+  const navbarCategories = await CategoryModel.find({ category_status: 'active' }, {
+    category_name: 1,
+    category_slug: 1,
+    category_serial: 1,
+  })
+    .sort({ category_serial: 1 })
+    .lean()
+
+  const brands = await BrandModel.find(
+    { brand_status: 'active' },
+    {
+      brand_name: 1,
+      brand_logo: 1,
+      brand_slug: 1,
+      brand_serial: 1,
+      category_id: 1,
+    }
+  )
+    .sort({ brand_serial: 1 })
+    .lean();
+  console.log('navbarCategories >>>>>>>>>', navbarCategories);
+  console.log('brands >>>>>>>>>', brands);
+  // Build nested structure
+  const nested = navbarCategories.map(category => {
+    console.log('category >>>>>>>>>', category);
+    const catSubs = brands.filter(sub => sub?.category_id?.equals(category?._id));
+
+    return {
+      ...category,
+      brands: catSubs.map(sub => ({
+        _id: sub._id,
+        brand_name: sub.brand_name,
+        brand_logo: sub.brand_logo,
+        brand_slug: sub.brand_slug,
+        brand_serial: sub.brand_serial,
       })),
     };
   });
