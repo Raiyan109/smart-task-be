@@ -31,6 +31,10 @@ const productSchema = new Schema<IProductInterface>(
       type: Schema.Types.ObjectId,
       ref: "subcategories",
     },
+    brand_id: {
+      type: Schema.Types.ObjectId,
+      ref: "brands",
+    },
     attributes_details: [
       {
         attribute_name: {
@@ -49,6 +53,9 @@ const productSchema = new Schema<IProductInterface>(
       type: String,
     },
     barcode_image: {
+      type: String,
+    },
+    short_description: {
       type: String,
     },
     description: {

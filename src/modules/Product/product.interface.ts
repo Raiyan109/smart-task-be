@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { ICategoryInterface } from "../Category/category.interface";
 import { ISubcategoryInterface } from "../Subcategory/subcategory.interface";
 import { IAdminInterface } from "../Admin/admin.interface";
+import { IBrand } from "../Brand/brand.interface";
 
 interface attribute_valuesArray {
   attribute_value_name?: string;
@@ -29,8 +30,10 @@ export interface IProductInterface {
   product_status: "active" | "in-active";
   category_id: Types.ObjectId | ICategoryInterface;
   subcategory_id?: Types.ObjectId | ISubcategoryInterface;
+  brand_id?: Types.ObjectId | IBrand;
   barcode?: string;
   barcode_image?: string;
+  short_description: string;
   description: string;
   thumbnail_image: string;
   thumbnail_image_key?: string;

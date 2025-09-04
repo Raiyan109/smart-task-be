@@ -153,6 +153,7 @@ const postProduct: RequestHandler = async (
           })),
         barcode: requestData?.barcode ?? "",
         barcode_image: requestData?.barcode_image ?? "",
+        short_description: requestData?.short_description ?? "",
         description: requestData?.description ?? "",
         thumbnail_image: thumbnail_image as string,
         thumbnail_image_key: thumbnail_image_key,
