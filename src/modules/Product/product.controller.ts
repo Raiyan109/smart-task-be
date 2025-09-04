@@ -151,6 +151,20 @@ const postProduct: RequestHandler = async (
                 })
               ) ?? [],
           })),
+        specifications:
+          requestData?.specifications?.map(
+            (spec?: { specification_id: any; specification_values: any }) => ({
+              specification_id: spec?.specification_id,
+              specification_values:
+                spec?.specification_values?.map(
+                  (value: { specification_value_id: any }) => ({
+                    specification_value_id: value?.specification_value_id
+                      ? value?.specification_value_id
+                      : undefined,
+                  })
+                ) ?? [],
+            })
+          ) ?? [],
         barcode: requestData?.barcode ?? "",
         barcode_image: requestData?.barcode_image ?? "",
         short_description: requestData?.short_description ?? "",
@@ -191,6 +205,14 @@ const postProduct: RequestHandler = async (
         // product_supplier_id: requestData?.product_supplier_id || null,
         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : false,
         emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : 0,
+        one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : 0,
+        decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : 0,
+
+        frequently_bought_together: requestData?.frequently_bought_together
+          ? Array.isArray(requestData?.frequently_bought_together)
+            ? requestData?.frequently_bought_together
+            : [requestData?.frequently_bought_together] // handle single value
+          : [],
       };
 
 
@@ -657,20 +679,20 @@ const updateProduct: RequestHandler = async (
           ? requestData.childcategory_id
           : undefined,
         brand_id: requestData.brand_id ? requestData.brand_id : null,
-        // specifications:
-        //   requestData.specifications?.map(
-        //     (spec: { specification_id: any; specification_values: any }) => ({
-        //       specification_id: spec.specification_id,
-        //       specification_values:
-        //         spec.specification_values?.map(
-        //           (value: { specification_value_id: any }) => ({
-        //             specification_value_id: value.specification_value_id
-        //               ? value.specification_value_id
-        //               : undefined,
-        //           })
-        //         ) ?? [],
-        //     })
-        //   ) ?? [],
+        specifications:
+          requestData.specifications?.map(
+            (spec: { specification_id: any; specification_values: any }) => ({
+              specification_id: spec.specification_id,
+              specification_values:
+                spec.specification_values?.map(
+                  (value: { specification_value_id: any }) => ({
+                    specification_value_id: value.specification_value_id
+                      ? value.specification_value_id
+                      : undefined,
+                  })
+                ) ?? [],
+            })
+          ) ?? [],
         description: requestData.description ?? "",
         thumbnail_image: thumbnail_image as string,
         thumbnail_image_key: thumbnail_image_key,
@@ -731,6 +753,14 @@ const updateProduct: RequestHandler = async (
         discount_show: requestData?.discount_show ? requestData?.discount_show : '',
         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : '',
         emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : '',
+        one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : '',
+        decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : '',
+
+        frequently_bought_together: requestData?.frequently_bought_together
+          ? Array.isArray(requestData?.frequently_bought_together)
+            ? requestData?.frequently_bought_together
+            : [requestData?.frequently_bought_together] // handle single value
+          : [],
       };
 
       // console.log(JSON.stringify(productData, null, 2));

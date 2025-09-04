@@ -188,6 +188,21 @@ const productSchema = new Schema<IProductInterface>(
       type: Number,
       default: 0
     },
+    one_year_warranty_price: {
+      type: Number,
+      default: 0
+    },
+    decent_care_price: {
+      type: Number,
+      default: 0
+    },
+    frequently_bought_together: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "products",
+      },
+    ],
+
   },
   {
     timestamps: true,

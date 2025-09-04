@@ -841,10 +841,21 @@ const findSingleProductServices = async (id: string) => {
     additional_images: 1,
     is_variation: 1,
     attributes_details: 1,
+    short_description: 1,
     description: 1,
     video_url: 1,
+    frequently_bought_together: 1,
+    product_view_count: 1,
+    product_order_count: 1,
+    one_year_warranty_price: 1,
+    decent_care_price: 1,
+    discount_show: 1,
+    is_emi_available: 1,
+    emi_starting_from: 1,
+
   })
     .populate('category_id', 'category_name category_slug')
+    .populate("frequently_bought_together", "product_name product_price product_discount_price thumbnail_image")
     // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object

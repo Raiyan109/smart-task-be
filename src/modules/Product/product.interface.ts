@@ -94,6 +94,11 @@ export interface IProductInterface {
 
   is_emi_available?: boolean;
   emi_starting_from?: number;
+
+  one_year_warranty_price?: number;
+  decent_care_price?: number;
+
+  frequently_bought_together?: (Types.ObjectId | IProductInterface)[];
 }
 
 export const productSearchableField = [
