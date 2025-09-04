@@ -97,6 +97,8 @@ export interface IProductInterface {
 
   one_year_warranty_price?: number;
   decent_care_price?: number;
+
+  frequently_bought_together?: (Types.ObjectId | IProductInterface)[];
 }
 
 export const productSearchableField = [
