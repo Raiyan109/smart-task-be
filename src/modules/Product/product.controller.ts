@@ -223,6 +223,23 @@ const postProduct: RequestHandler = async (
             ? requestData?.frequently_bought_together
             : [requestData?.frequently_bought_together] // handle single value
           : [],
+
+        // 👇 New Buy More Save More
+        buy_more_save_more: requestData?.buy_more_save_more
+          ? Array.isArray(requestData?.buy_more_save_more)
+            ? requestData?.buy_more_save_more.map((item: any) => ({
+              product_id: item?.product_id,
+              save_amount: item?.save_amount ? parseFloat(item?.save_amount) : null,
+            }))
+            : [
+              {
+                product_id: requestData?.buy_more_save_more?.product_id,
+                save_amount: requestData?.buy_more_save_more?.save_amount
+                  ? parseFloat(requestData?.buy_more_save_more?.save_amount)
+                  : null,
+              },
+            ]
+          : [],
       };
 
 
@@ -706,9 +723,7 @@ const updateProduct: RequestHandler = async (
         product_name: requestData.product_name,
         product_slug: requestData.product_slug,
         product_sku: requestData.product_sku,
-        product_status: requestData.product_status as "active" | "in-active" | "temporary-in-active",
-        product_inactivity_start: requestData?.product_inactivity_start,
-        product_inactivity_end: requestData?.product_inactivity_end,
+        product_status: requestData.product_status as "active" | "in-active" ,
         category_id: requestData.category_id,
         subcategory_id: requestData.subcategory_id
           ? requestData.subcategory_id
@@ -800,6 +815,22 @@ const updateProduct: RequestHandler = async (
           ? Array.isArray(requestData?.frequently_bought_together)
             ? requestData?.frequently_bought_together
             : [requestData?.frequently_bought_together] // handle single value
+          : [],
+
+        buy_more_save_more: requestData?.buy_more_save_more
+          ? Array.isArray(requestData?.buy_more_save_more)
+            ? requestData?.buy_more_save_more.map((item: any) => ({
+              product_id: item?.product_id,
+              save_amount: item?.save_amount ? parseFloat(item?.save_amount) : null,
+            }))
+            : [
+              {
+                product_id: requestData?.buy_more_save_more?.product_id,
+                save_amount: requestData?.buy_more_save_more?.save_amount
+                  ? parseFloat(requestData?.buy_more_save_more?.save_amount)
+                  : null,
+              },
+            ]
           : [],
       };
 

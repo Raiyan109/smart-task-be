@@ -229,7 +229,20 @@ const productSchema = new Schema<IProductInterface>(
         ref: "products",
       },
     ],
-
+    // 👇 New Buy More Save More section
+    buy_more_save_more: [
+      {
+        product_id: {
+          type: Schema.Types.ObjectId,
+          ref: "products",
+          required: true,
+        },
+        save_amount: {
+          type: Number, // Optional, can be computed dynamically
+          default: null,
+        },
+      },
+    ],
   },
   {
     timestamps: true,

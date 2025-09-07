@@ -6,6 +6,12 @@ import { IBrand } from "../Brand/brand.interface";
 import { IFilterInterface } from "../Filter/filter.interface";
 import { ISpecificationInterface } from "../Specification/specification.interface";
 
+
+export interface buyMoreSaveMoreArray {
+  product_id: Types.ObjectId | IProductInterface; // linked product
+  save_amount?: number; // directly store saved amount OR calculate dynamically
+}
+
 interface specification_detailsArray {
   specification_details_id: Types.ObjectId | IFilterInterface;
   specification_details_value: string;
@@ -38,6 +44,7 @@ export interface additionalImagesArray {
 export interface metakeywordssArray {
   keyword?: string;
 }
+
 
 export interface IProductInterface {
   _id?: any;
@@ -101,6 +108,7 @@ export interface IProductInterface {
   decent_care_price?: number;
 
   frequently_bought_together?: (Types.ObjectId | IProductInterface)[];
+  buy_more_save_more?: buyMoreSaveMoreArray[];
 }
 
 export const productSearchableField = [
