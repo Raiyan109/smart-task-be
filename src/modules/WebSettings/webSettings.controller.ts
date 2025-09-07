@@ -20,8 +20,6 @@ const createSettings = catchAsync(async (req, res) => {
 
     let logo, logo_key;
     let favicon, favicon_key;
-    let trusted, trusted_key;
-    let design_section_image, design_section_image_key;
     let card_1_image, card_1_image_key;
     let card_2_image, card_2_image_key;
     let card_3_image, card_3_image_key;
@@ -29,8 +27,6 @@ const createSettings = catchAsync(async (req, res) => {
     try {
         const logoImage = req.files["logo"][0];
         const faviconImage = req.files["favicon"][0];
-        const trustedImage = req.files["trusted"][0];
-        const design_section_Image = req.files["design_section_image"][0];
         const card_1_Image = req.files["card_1_image"][0];
         const card_2_Image = req.files["card_2_image"][0];
         const card_3_Image = req.files["card_3_image"][0];
@@ -47,20 +43,6 @@ const createSettings = catchAsync(async (req, res) => {
         if (faviconUpload) {
             favicon = faviconUpload.Location;
             favicon_key = faviconUpload.Key;
-        }
-
-        // Trusted
-        const trustedUpload = await FileUploadHelper.uploadToSpaces(trustedImage);
-        if (trustedUpload) {
-            trusted = trustedUpload.Location;
-            trusted_key = trustedUpload.Key;
-        }
-
-        // Design
-        const design_section_imageUpload = await FileUploadHelper.uploadToSpaces(design_section_Image);
-        if (design_section_imageUpload) {
-            design_section_image = design_section_imageUpload.Location;
-            design_section_image_key = design_section_imageUpload.Key;
         }
 
         // Card 1
@@ -88,8 +70,6 @@ const createSettings = catchAsync(async (req, res) => {
             ...req.body,
             favicon, favicon_key,
             logo, logo_key,
-            trusted, trusted_key,
-            design_section_image, design_section_image_key,
             card_1_image, card_1_image_key,
             card_2_image, card_2_image_key,
             card_3_image, card_3_image_key,
@@ -166,10 +146,6 @@ const updateSettings = catchAsync(async (req, res) => {
     let logo_key = existingSettings?.logo_key || "";
     let favicon = existingSettings?.favicon || "";
     let favicon_key = existingSettings?.favicon_key || "";
-    let trusted = existingSettings?.trusted || "";
-    let trusted_key = existingSettings?.trusted_key || "";
-    let design_section_image = existingSettings?.design_section_image || "";
-    let design_section_image_key = existingSettings?.design_section_image_key || "";
     let card_1_image = existingSettings?.card_1_image || "";
     let card_1_image_key = existingSettings?.card_1_image_key || "";
     let card_2_image = existingSettings?.card_2_image || "";
@@ -211,42 +187,6 @@ const updateSettings = catchAsync(async (req, res) => {
             if (faviconUpload) {
                 favicon = faviconUpload.Location;
                 favicon_key = faviconUpload.Key;
-            }
-        }
-
-        if (req.files && "trusted" in req.files) {
-            const trustedImage = req.files["trusted"][0];
-
-            // Delete old trusted from Spaces if it exists
-            if (trusted_key) {
-                console.log("Deleting old trusted from DigitalOcean Spaces...");
-                await FileUploadHelper.deleteFromSpaces(trusted_key);
-            }
-
-            // Upload new trusted
-            console.log("Uploading new trusted...");
-            const trustedUpload = await FileUploadHelper.uploadToSpaces(trustedImage);
-            if (trustedUpload) {
-                trusted = trustedUpload.Location;
-                trusted_key = trustedUpload.Key;
-            }
-        }
-
-        if (req.files && "design_section_image" in req.files) {
-            const design_section_Image = req.files["design_section_image"][0];
-
-            // Delete old design_section_image from Spaces if it exists
-            if (design_section_image_key) {
-                console.log("Deleting old design_section_image from DigitalOcean Spaces...");
-                await FileUploadHelper.deleteFromSpaces(design_section_image_key);
-            }
-
-            // Upload new design_section_image
-            console.log("Uploading new design_section_image...");
-            const design_section_imageUpload = await FileUploadHelper.uploadToSpaces(design_section_Image);
-            if (design_section_imageUpload) {
-                design_section_image = design_section_imageUpload.Location;
-                design_section_image_key = design_section_imageUpload.Key;
             }
         }
 
@@ -310,10 +250,6 @@ const updateSettings = catchAsync(async (req, res) => {
             logo_key,
             favicon,
             favicon_key,
-            trusted,
-            trusted_key,
-            design_section_image,
-            design_section_image_key,
             card_1_image, card_1_image_key,
             card_2_image, card_2_image_key,
             card_3_image, card_3_image_key,
