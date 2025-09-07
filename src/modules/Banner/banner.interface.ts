@@ -13,5 +13,5 @@ export interface IBanner {
   banner_publisher_id?: Types.ObjectId | IAdminInterface;
   banner_updated_by?: Types.ObjectId | IAdminInterface;
 
-  banner_position: "home-top-left" | "home-top-right-top" | "home-top-right-bottom" | "home-center" | "home-center-2" | "hot-deal";
+  banner_position: "home-top-left" | "home-top-right-top" | "home-top-right-bottom" | "home-center-1" | "home-center-2" | "hot-deal";
 };

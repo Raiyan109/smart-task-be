@@ -1008,15 +1008,24 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
 const findBestDealProductsServices = async () => {
   // Use aggregation to sort by discount amount
   const products = await ProductModel.aggregate([
-    {
-      $match: {
-        product_status: 'active'
-      }
-    },
+    { $match: { product_status: 'active' } },
     { $match: { product_discount_price: { $ne: null } } },
     {
       $addFields: {
-        discountAmount: { $subtract: ["$product_price", "$product_discount_price"] }
+        discountAmount: { $subtract: ["$product_price", "$product_discount_price"] },
+        product_tag: {
+          $switch: {
+            branches: [
+              { case: { $eq: ["$offered_product_show", true] }, then: "Best Deal" },
+              { case: { $eq: ["$hot_product_show", true] }, then: "Hot Product" },
+              { case: { $eq: ["$bestselling_product_show", true] }, then: "Top Selling" },
+              { case: { $eq: ["$customer_choice_show", true] }, then: "Customer Choice" },
+              { case: { $eq: ["$high_demand_show", true] }, then: "High Demand" },
+              { case: { $eq: ["$limited_time_offer_show", true] }, then: "Limited Time Offer" },
+            ],
+            default: null
+          }
+        }
       }
     },
     { $sort: { discountAmount: -1 } },
@@ -1029,10 +1038,12 @@ const findBestDealProductsServices = async () => {
         product_slug: 1,
         discount_show: 1,
         product_quantity: 1,
+        product_tag: 1, // include the computed tag
       }
     },
     { $limit: 10 }
   ]);
+
   console.log('products from service >>>>>>>>>', products);
   // Step 2: Return products and total count
   const totalCount = await ProductModel.countDocuments({
