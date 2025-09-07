@@ -528,10 +528,10 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
 
 // get best deals products
 const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => {
-  const { ids } = req.body; // Get all query parameters
+
 
   // Step 1: Fetch product using the service
-  const product = await ProductServices.findBestDealProductsServices(ids);
+  const product = await ProductServices.findBestDealProductsServices();
 
   // Step 2: Check if no data is found
   if (!product) {

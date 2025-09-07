@@ -1005,9 +1005,42 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
 };
 
 // best deals products
-const findBestDealProductsServices = async (items: Array<{ product_id: string; variation_id?: string }>) => {
-return { products: [], totalCount: 0 };
-}
+const findBestDealProductsServices = async () => {
+  // Use aggregation to sort by discount amount
+  const products = await ProductModel.aggregate([
+    {
+      $match: {
+        product_status: 'active'
+      }
+    },
+    { $match: { product_discount_price: { $ne: null } } },
+    {
+      $addFields: {
+        discountAmount: { $subtract: ["$product_price", "$product_discount_price"] }
+      }
+    },
+    { $sort: { discountAmount: -1 } },
+    {
+      $project: {
+        product_name: 1,
+        product_price: 1,
+        product_discount_price: 1,
+        thumbnail_image: 1,
+        product_slug: 1,
+        discount_show: 1,
+        product_quantity: 1,
+      }
+    },
+    { $limit: 10 }
+  ]);
+  console.log('products from service >>>>>>>>>', products);
+  // Step 2: Return products and total count
+  const totalCount = await ProductModel.countDocuments({
+    product_discount_price: { $ne: null },
+  });
+
+  return { products, totalCount };
+};
 
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({

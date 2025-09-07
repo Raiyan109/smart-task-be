@@ -25,12 +25,12 @@ router.route('/subcategories/:slug').get(ProductControllers.findProductsBySubcat
 // get products by ids (cart)
 router.route('/ids').post(ProductControllers.findProductsByIds)
 
-// get best deal products
-router.route('/best-deals').post(ProductControllers.findBestDealProducts)
-
 // get single product
 router.route('/dashboard/:productId').get(ProductControllers.findSingleDashboardProduct)
-router.route('/:id').get(ProductControllers.findSingleProduct)
+router.route('/single-product/:id').get(ProductControllers.findSingleProduct)
+
+// get best deal products
+router.route('/best-deals').get(ProductControllers.findBestDealProducts)
 
 router.route('/bulk-status').patch(ProductControllers.statusBulkUpdate)
 
