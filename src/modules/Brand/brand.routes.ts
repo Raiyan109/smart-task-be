@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { BrandController } from './brand.controller';
+import { BrandController, findSingleBrand } from './brand.controller';
 
 import { BrandValidation } from './brand.validation';
 import validateRequest from '../../middlewares/validateRequest';
@@ -28,9 +28,9 @@ router
     .delete(BrandController.deleteABrandInfo);
 
 //get single brand
-//router.route("/singleBrand").get(getSingleBrand)
+router.route("/:_id").get(findSingleBrand)
 
-// get all category in dashboard
+// get all brand in dashboard
 router.route("/dashboard").get(BrandController.findAllDashboardBrands);
 
 export const BrandRoutes = router;
