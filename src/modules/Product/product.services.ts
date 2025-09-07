@@ -5,6 +5,7 @@ import AppError from "../../errors/AppError";
 import { additionalImagesArray, attributesArray, IProductInterface, productSearchableField } from "./product.interface";
 import ProductModel from "./product.model";
 import VariationModel from "../Variation/variation.model";
+import { getSingleProductTag } from "./product.utils";
 
 
 // Create A Product
@@ -1053,6 +1054,22 @@ const findBestDealProductsServices = async () => {
   return { products, totalCount };
 };
 
+// recently added products
+const findRecentlyAddedProductsServices = async () => {
+  const recentProducts = await ProductModel.find({ product_status: 'active' })
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation createdAt discount_show product_quantity')
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .lean();
+
+  const productsWithTag = recentProducts.map(product => {
+    let tag = getSingleProductTag(product);
+    return { ...product, product_tag: tag };
+  });
+
+  return { products: productsWithTag, totalCount: productsWithTag.length };
+}
+
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({
   productIds,
@@ -1153,5 +1170,6 @@ export const ProductServices = {
   findProductsByIdsServices,
   findSearchProductServices,
   findBestDealProductsServices,
+  findRecentlyAddedProductsServices,
   statusBulkUpdateService,
 };

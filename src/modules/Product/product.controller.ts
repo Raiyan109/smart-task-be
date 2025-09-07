@@ -209,6 +209,7 @@ const postProduct: RequestHandler = async (
             : requestData?.meta_keywords || [],
 
         video_url: requestData?.video_url,
+        discount_show: requestData?.discount_show ? requestData?.discount_show : '',
         // product_publisher_id: requestData?.product_publisher_id,
         // product_supplier_id: requestData?.product_supplier_id || null,
         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : false,
@@ -553,6 +554,33 @@ const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => 
   });
 });
 
+// get best deals products
+const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction) => {
+
+
+  // Step 1: Fetch product using the service
+  const product = await ProductServices.findRecentlyAddedProductsServices();
+
+  // Step 2: Check if no data is found
+  if (!product) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No data found.',
+      data: [],
+    });
+  }
+
+  // Step 4: Send the response
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Recently added products retrieved successfully',
+    data: product.products,
+    // totalData: product.totalCount
+  });
+});
+
 const statusBulkUpdate: RequestHandler = async (req, res, next) => {
   try {
     const {
@@ -723,7 +751,7 @@ const updateProduct: RequestHandler = async (
         product_name: requestData.product_name,
         product_slug: requestData.product_slug,
         product_sku: requestData.product_sku,
-        product_status: requestData.product_status as "active" | "in-active" ,
+        product_status: requestData.product_status as "active" | "in-active",
         category_id: requestData.category_id,
         subcategory_id: requestData.subcategory_id
           ? requestData.subcategory_id
@@ -1018,4 +1046,5 @@ export const ProductControllers = {
   findSearchProduct,
   statusBulkUpdate,
   findBestDealProducts,
+  findRecentlyAddedProducts
 };
