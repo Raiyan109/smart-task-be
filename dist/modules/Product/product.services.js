@@ -406,7 +406,7 @@ const findProductsByCategoryServices = (queryParams) => __awaiter(void 0, void 0
     }
     // 6. Sorting
     const sortOptions = {
-        featured: { popular_product_show: -1 },
+        featured: { most_popular_product_show: -1 },
         best_selling: { product_order_count: -1 },
         alphabetical_az: { product_name: 1 },
         alphabetical_za: { product_name: -1 },
@@ -626,7 +626,7 @@ const findProductsBySubcategoryServices = (queryParams) => __awaiter(void 0, voi
     }
     // 6. Sorting
     const sortOptions = {
-        featured: { popular_product_show: -1 },
+        featured: { most_popular_product_show: -1 },
         best_selling: { product_order_count: -1 },
         alphabetical_az: { product_name: 1 },
         alphabetical_za: { product_name: -1 },

@@ -581,6 +581,28 @@ const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction
   });
 });
 
+// get trending products
+const findTrendingProducts = catchAsync(async (req, res, next: NextFunction) => {
+  const product = await ProductServices.findTrendingProductsServices();
+
+  if (!product || product.products.length === 0) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No trending products found.',
+      data: [],
+    });
+  }
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Trending products retrieved successfully',
+    data: product.products,
+  });
+});
+
+
 const statusBulkUpdate: RequestHandler = async (req, res, next) => {
   try {
     const {
@@ -1046,5 +1068,6 @@ export const ProductControllers = {
   findSearchProduct,
   statusBulkUpdate,
   findBestDealProducts,
-  findRecentlyAddedProducts
+  findRecentlyAddedProducts,
+  findTrendingProducts,
 };

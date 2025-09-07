@@ -445,7 +445,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 
   // 6. Sorting
   const sortOptions: Record<string, any> = {
-    featured: { popular_product_show: -1 },
+    featured: { most_popular_product_show: -1 },
     best_selling: { product_order_count: -1 },
     alphabetical_az: { product_name: 1 },
     alphabetical_za: { product_name: -1 },
@@ -692,7 +692,7 @@ export const findProductsBySubcategoryServices = async (queryParams: Record<stri
 
   // 6. Sorting
   const sortOptions: Record<string, any> = {
-    featured: { popular_product_show: -1 },
+    featured: { most_popular_product_show: -1 },
     best_selling: { product_order_count: -1 },
     alphabetical_az: { product_name: 1 },
     alphabetical_za: { product_name: -1 },
@@ -1070,6 +1070,35 @@ const findRecentlyAddedProductsServices = async () => {
   return { products: productsWithTag, totalCount: productsWithTag.length };
 }
 
+const findTrendingProductsServices = async () => {
+  // Step 1: Get 1 most popular product (if available)
+  const mostPopular = await ProductModel.findOne({
+    product_status: 'active',
+    most_popular_show: true
+  })
+  .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+  .lean();
+
+  // Step 2: Get remaining 8 products (excluding the one already selected)
+  const otherProducts = await ProductModel.find({
+    product_status: 'active',
+    _id: { $ne: mostPopular?._id }
+  })
+  .sort({ product_view_count: -1 }) // trending based on views
+  .limit(8)
+  .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+  .lean();
+
+  // Step 3: Add tags
+  const allProducts = [
+    ...(mostPopular ? [{ ...mostPopular, product_tag: getSingleProductTag(mostPopular) }] : []),
+    ...otherProducts.map(p => ({ ...p, product_tag: getSingleProductTag(p) }))
+  ];
+
+  return { products: allProducts, totalCount: allProducts.length };
+};
+
+
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({
   productIds,
@@ -1171,5 +1200,6 @@ export const ProductServices = {
   findSearchProductServices,
   findBestDealProductsServices,
   findRecentlyAddedProductsServices,
+  findTrendingProductsServices,
   statusBulkUpdateService,
 };

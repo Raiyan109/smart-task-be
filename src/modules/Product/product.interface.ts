@@ -80,11 +80,11 @@ export interface IProductInterface {
   product_delivery_time?: string;
   product_is_delivery_dhaka_only?: boolean;
 
-  popular_product_show?: boolean
-  bestselling_product_show?: boolean
   product_order_count?: number;
   product_view_count?: number; // for popularity tracking
   wishlist_count?: number;     // optional
+  most_popular_product_show?: boolean
+  bestselling_product_show?: boolean
   hot_product_show?: boolean;
   customer_choice_show?: boolean;
   high_demand_show?: boolean;

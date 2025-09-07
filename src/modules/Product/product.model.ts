@@ -156,7 +156,7 @@ const productSchema = new Schema<IProductInterface>(
     product_is_delivery_dhaka_only: {
       type: Boolean
     },
-    popular_product_show: {
+    most_popular_product_show: {
       type: Boolean
     },
     bestselling_product_show: {
