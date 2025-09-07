@@ -454,6 +454,7 @@ const findSingleDashboardProduct = catchAsync(async (req, res, next: NextFunctio
 // get single product
 const findSingleProduct = catchAsync(async (req, res, next: NextFunction) => {
   const { id } = req.params; // Get all query parameters
+  console.log('id from findSingleProduct >>>>>>>>>', id);
 
   // Step 1: Fetch product using the service
   const product = await ProductServices.findSingleProductServices(id);
