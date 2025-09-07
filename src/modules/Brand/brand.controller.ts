@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Request, RequestHandler, Response } from 'express';
 import httpStatus from 'http-status'
 import { IBrand } from './brand.interface';
 import slugify from "slugify";
@@ -7,7 +7,7 @@ import * as fs from "fs";
 import catchAsync from '../../utils/catchAsync';
 import AppError from '../../errors/AppError';
 import { FileUploadHelper } from '../../helpers/FileUploadHelper';
-import { BrandServices } from './brand.services';
+import { BrandServices, findSingleBrandServices } from './brand.services';
 import sendResponse from '../../utils/sendResponse';
 
 
@@ -135,6 +135,23 @@ const findAllDashboardBrands = catchAsync(async (req, res) => {
     totalData: result?.total
   });
 });
+
+// Single category
+export const findSingleBrand: RequestHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<IBrand | any> => {
+  const { _id } = req.params
+
+  const result = await findSingleBrandServices(_id);
+  return sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Single Brand Found Successfully !",
+    data: result,
+  });
+}
 
 const updateBrand = catchAsync(async (req, res, next) => {
   try {

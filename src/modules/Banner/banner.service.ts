@@ -18,17 +18,22 @@ const createBannerServices = async (banner: IBanner) => {
 // Find Banners
 const findBannersServices = async (queryParams: Record<string, unknown>) => {
   // Build initial query with category filter if provided
+  const banner_position = queryParams.banner_position;
   const initialQuery: any = {
     banner_status: {
       $in: ['active']
     }
   };
+  if (banner_position) {
+    initialQuery.banner_position = banner_position;
+  }
 
   const modelQuery = BannerModel.find(initialQuery, {
     banner_title: 1,
     banner_description: 1,
     banner_image: 1,
     banner_path: 1,
+    banner_position: 1,
   }).sort({ banner_serial: 1 }) // Initial Mongoose query
 
   const query = new QueryBuilder(modelQuery, queryParams)
@@ -39,8 +44,16 @@ const findBannersServices = async (queryParams: Record<string, unknown>) => {
   // .fields();
 
   const result = await query.modelQuery; // Execute the query
-  // const result = await query.modelQuery.sort({ sequence: 1 }); // Execute the query
-  return result;
+  // Group banners by banner_position
+  const groupedBanners = result.reduce((acc: any, banner: any) => {
+    if (!acc[banner.banner_position]) {
+      acc[banner.banner_position] = [];
+    }
+    acc[banner.banner_position].push(banner);
+    return acc;
+  }, {});
+
+  return groupedBanners;
 };
 
 // find all dashboard Banners

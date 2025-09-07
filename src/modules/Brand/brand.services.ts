@@ -116,6 +116,12 @@ export const findAllDashboardBrandsServices = async (queryParams: Record<string,
 
 };
 
+// Find a single brand
+export const findSingleBrandServices = async (_id: string) => {
+  const brand = await BrandModel.findOne({ _id: _id, brand_status: 'active' })
+    .select('-brand_status -brand_logo_key -brand_logo')
+  return brand
+}
 
 // Update a Brand
 export const updateBrandServices = async (data: IBrand, _id: string): Promise<IBrand | any> => {

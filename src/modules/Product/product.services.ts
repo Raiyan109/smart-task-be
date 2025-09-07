@@ -829,6 +829,7 @@ const findSingleDashboardProductServices = async (productId: string) => {
 
 // get single product
 const findSingleProductServices = async (id: string) => {
+  console.log('id from findSingleProduct service >>>>>>>>>', id);
   const product = await ProductModel.findOne({
     product_slug: id,
     product_status: { $in: 'active' } // Ensure the product is active or temporarily inactive
@@ -852,17 +853,20 @@ const findSingleProductServices = async (id: string) => {
     discount_show: 1,
     is_emi_available: 1,
     emi_starting_from: 1,
+    specifications: 1,
 
   })
     .populate('category_id', 'category_name category_slug')
     .populate("frequently_bought_together", "product_name product_price product_discount_price thumbnail_image")
+    .populate('specifications.specification_id')
+    .populate('specifications.specification_details.specification_details_id')
     // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
 
   // Increment view count by 1
-  const productView = await ProductModel.findByIdAndUpdate(
-    id,
+  const productView = await ProductModel.findOneAndUpdate(
+    { product_slug: id },
     { $inc: { product_view_count: 1 } },
     { new: true }
   );

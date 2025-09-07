@@ -3,8 +3,8 @@ import { IAdminInterface } from "../Admin/admin.interface";
 
 
 export interface IBanner {
-  banner_title: string;
-  banner_description: string;
+  banner_title?: string;
+  banner_description?: string;
   banner_image?: string;
   banner_image_key?: string;
   banner_status: "active" | "in-active";
@@ -13,5 +13,5 @@ export interface IBanner {
   banner_publisher_id?: Types.ObjectId | IAdminInterface;
   banner_updated_by?: Types.ObjectId | IAdminInterface;
 
-  banner_position: "home-top" | "home-center" | "popular-products" | "combo" | "hot-deal" | "weekday";
+  banner_position: "home-top-left" | "home-top-right-top" | "home-top-right-bottom" | "home-center" | "home-center-2" | "hot-deal";
 };
