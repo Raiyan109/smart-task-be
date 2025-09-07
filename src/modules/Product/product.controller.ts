@@ -507,6 +507,33 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
   });
 });
 
+// get best deals products
+const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => {
+  const { ids } = req.body; // Get all query parameters
+
+  // Step 1: Fetch product using the service
+  const product = await ProductServices.findBestDealProductsServices(ids);
+
+  // Step 2: Check if no data is found
+  if (!product) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No data found.',
+      data: [],
+    });
+  }
+
+  // Step 4: Send the response
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Best deal products retrieved successfully',
+    data: product.products,
+    // totalData: product.totalCount
+  });
+});
+
 const statusBulkUpdate: RequestHandler = async (req, res, next) => {
   try {
     const {
@@ -955,4 +982,5 @@ export const ProductControllers = {
   findProductsByIds,
   findSearchProduct,
   statusBulkUpdate,
+  findBestDealProducts,
 };

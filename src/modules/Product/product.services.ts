@@ -1004,6 +1004,10 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
   return { products: processedProducts, totalCount };
 };
 
+// best deals products
+const findBestDealProductsServices = async (items: Array<{ product_id: string; variation_id?: string }>) => {
+return { products: [], totalCount: 0 };
+}
 
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({
@@ -1104,6 +1108,6 @@ export const ProductServices = {
   findSingleProductServices,
   findProductsByIdsServices,
   findSearchProductServices,
-
+  findBestDealProductsServices,
   statusBulkUpdateService,
 };
