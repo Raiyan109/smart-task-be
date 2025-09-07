@@ -16,6 +16,7 @@ import FilterModel from "./filter.model";
 import AppError from "../../errors/AppError";
 import sendResponse from "../../utils/sendResponse";
 import { IProductInterface } from "../Product/product.interface";
+import { generateUniqueSlug } from "../Product/product.constant";
 
 // Add A Filter
 export const postFilter: RequestHandler = async (
@@ -25,11 +26,12 @@ export const postFilter: RequestHandler = async (
 ): Promise<IFilterInterface | any> => {
   try {
     const requestData = req.body;
+    const filter_slug = await generateUniqueSlug(requestData?.filter_name);
     const findFilterIsExist: IFilterInterface | null =
       await findAFilterServices(
-        requestData?.filter_slug,
+        filter_slug,
         requestData?.category_id,
-        requestData?.sub_category_id,
+        requestData?.subcategory_id,
         requestData?.specification_id
       );
     if (findFilterIsExist) {
@@ -39,13 +41,17 @@ export const postFilter: RequestHandler = async (
       await findAFilterSerialServices(
         requestData?.filter_serial,
         requestData?.category_id,
-        requestData?.sub_category_id,
+        requestData?.subcategory_id,
         requestData?.specification_id,
       );
     if (findFilterSerialIsExist) {
       throw new AppError(400, "Previously Added This Serial !");
     }
-    const result: IFilterInterface | {} = await postFilterServices(requestData);
+    const filterData: IFilterInterface = {
+      ...requestData,
+      filter_slug: filter_slug,
+    }
+    const result: IFilterInterface | {} = await postFilterServices(filterData);
     if (result) {
       return sendResponse<IFilterInterface>(res, {
         statusCode: httpStatus.OK,
@@ -101,7 +107,7 @@ export const updateFilter: RequestHandler = async (
       await findAFilterServices(
         requestData?.filter_slug,
         requestData?.category_id,
-        requestData?.sub_category_id,
+        requestData?.subcategory_id,
         requestData?.specification_id
       );
     if (
@@ -114,7 +120,7 @@ export const updateFilter: RequestHandler = async (
       await findAFilterSerialServices(
         requestData?.filter_serial,
         requestData?.category_id,
-        requestData?.sub_category_id,
+        requestData?.subcategory_id,
         requestData?.specification_id,
       );
     if (

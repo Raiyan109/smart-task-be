@@ -67,7 +67,7 @@ export const findAllFilterServices = async (
   }
   const whereCondition = andCondition.length > 0 ? { $and: andCondition } : {};
   const findFilter = await FilterModel.find(whereCondition)
-    .populate(["category_id", "specification_id", "sub_category_id"])
+    .populate(["category_id", "specification_id", "subcategory_id"])
     .sort({ _id: -1 })
     .skip(skip)
     .limit(limit)

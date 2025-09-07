@@ -14,6 +14,7 @@ import { PreOrderRoutes } from '../modules/PreOrder/preOrder.route';
 import { BrandRoutes } from '../modules/Brand/brand.routes';
 import { EMIRoutes } from '../modules/Emi/emi.route';
 import { SpecificationRoutes } from '../modules/Specification/specification.routes';
+import { FilterRoutes } from '../modules/Filter/filter.routes';
 
 
 
@@ -55,6 +56,10 @@ const moduleRoutes = [
     {
         path: '/specification',
         route: SpecificationRoutes,
+    },
+    {
+        path: '/filter',
+        route: FilterRoutes,
     },
     {
         path: '/product',

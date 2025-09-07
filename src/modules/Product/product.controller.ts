@@ -126,6 +126,16 @@ const postProduct: RequestHandler = async (
         );
       }
 
+      let specifications: any[] = [];
+
+      if (requestData?.specifications) {
+        try {
+          specifications = JSON.parse(requestData.specifications);
+        } catch (err) {
+          throw new AppError(400, "Invalid specifications format");
+        }
+      }
+
       // Create product object
       const productData: any = {
         product_name: requestData?.product_name,
@@ -135,6 +145,7 @@ const postProduct: RequestHandler = async (
         product_status: requestData?.product_status as "active" | "in-active",
         category_id: requestData?.category_id,
         subcategory_id: requestData?.subcategory_id ? requestData?.subcategory_id : undefined,
+        brand_id: requestData?.brand_id ? requestData?.brand_id : undefined,
         attributes_details: Object.values(requestData?.attributes_details ?? {})
           .filter(
             (att: any) =>
@@ -151,20 +162,17 @@ const postProduct: RequestHandler = async (
                 })
               ) ?? [],
           })),
-        specifications:
-          requestData?.specifications?.map(
-            (spec?: { specification_id: any; specification_values: any }) => ({
-              specification_id: spec?.specification_id,
-              specification_values:
-                spec?.specification_values?.map(
-                  (value: { specification_value_id: any }) => ({
-                    specification_value_id: value?.specification_value_id
-                      ? value?.specification_value_id
-                      : undefined,
-                  })
-                ) ?? [],
-            })
-          ) ?? [],
+        specifications: specifications.map(
+          (spec: { specification_id: any; specification_details: any[] }) => ({
+            specification_id: spec.specification_id,
+            specification_details: spec.specification_details.map(
+              (detail: { specification_details_id: any; specification_details_value: string }) => ({
+                specification_details_id: detail.specification_details_id,
+                specification_details_value: detail.specification_details_value,
+              })
+            ),
+          })
+        ),
         barcode: requestData?.barcode ?? "",
         barcode_image: requestData?.barcode_image ?? "",
         short_description: requestData?.short_description ?? "",
