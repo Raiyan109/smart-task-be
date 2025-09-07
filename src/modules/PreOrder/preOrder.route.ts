@@ -16,7 +16,7 @@ const router = express.Router();
 // Create, Update, Get preOrder
 router
     .route("/")
-    .get(auth('admin'), checkAdminPermission(AdminPermissions.CUSTOM_ORDER_VIEW), findAllPreOrder)
+    .get(auth('admin'), findAllPreOrder)
     .post(
         FileUploadHelper.ImageUpload.fields([
             { name: "product_image", maxCount: 1 },
@@ -29,7 +29,7 @@ router
         ]),
         updatePreOrder
     )
-    .delete(auth('admin'), checkAdminPermission(AdminPermissions.CUSTOM_ORDER_DELETE), deleteAPreOrderInfo);
+    .delete(auth('admin'), deleteAPreOrderInfo);
 
 //get preOrder by id
 router.route("/user").get(auth('user'), findPreOrderByUserId)
