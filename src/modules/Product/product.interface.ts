@@ -94,6 +94,8 @@ export interface IProductInterface {
 
   is_emi_available?: boolean;
   emi_starting_from?: number;
+  emi_month?: number;
+  emi_amount?: number;
 
   one_year_warranty_price?: number;
   decent_care_price?: number;

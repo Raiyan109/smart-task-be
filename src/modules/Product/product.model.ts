@@ -207,6 +207,14 @@ const productSchema = new Schema<IProductInterface>(
       type: Number,
       default: 0
     },
+    emi_month: {
+      type: Number,
+      default: 0
+    },
+    emi_amount: {
+      type: Number,
+      default: 0
+    },
     one_year_warranty_price: {
       type: Number,
       default: 0
