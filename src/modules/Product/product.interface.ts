@@ -6,6 +6,12 @@ import { IBrand } from "../Brand/brand.interface";
 import { IFilterInterface } from "../Filter/filter.interface";
 import { ISpecificationInterface } from "../Specification/specification.interface";
 
+
+export interface buyMoreSaveMoreArray {
+  product_id: Types.ObjectId | IProductInterface; // linked product
+  save_amount?: number; // directly store saved amount OR calculate dynamically
+}
+
 interface specification_detailsArray {
   specification_details_id: Types.ObjectId | IFilterInterface;
   specification_details_value: string;
@@ -38,6 +44,7 @@ export interface additionalImagesArray {
 export interface metakeywordssArray {
   keyword?: string;
 }
+
 
 export interface IProductInterface {
   _id?: any;
@@ -73,11 +80,11 @@ export interface IProductInterface {
   product_delivery_time?: string;
   product_is_delivery_dhaka_only?: boolean;
 
-  popular_product_show?: boolean
-  bestselling_product_show?: boolean
   product_order_count?: number;
   product_view_count?: number; // for popularity tracking
   wishlist_count?: number;     // optional
+  most_popular_product_show?: boolean
+  bestselling_product_show?: boolean
   hot_product_show?: boolean;
   customer_choice_show?: boolean;
   high_demand_show?: boolean;
@@ -94,11 +101,14 @@ export interface IProductInterface {
 
   is_emi_available?: boolean;
   emi_starting_from?: number;
+  emi_month?: number;
+  emi_amount?: number;
 
   one_year_warranty_price?: number;
   decent_care_price?: number;
 
   frequently_bought_together?: (Types.ObjectId | IProductInterface)[];
+  buy_more_save_more?: buyMoreSaveMoreArray[];
 }
 
 export const productSearchableField = [

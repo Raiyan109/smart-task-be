@@ -42,7 +42,7 @@ const BannerSchema = new mongoose.Schema<IBanner>(
     },
     banner_position: {
       type: String,
-      enum: ["home-top-left", "home-top-right-top", "home-top-right-bottom", "home-center", "home-center-2", "hot-deal"],
+      enum: ["home-top-left", "home-top-right-top", "home-top-right-bottom", "home-center-1", "home-center-2", "hot-deal"],
     },
   },
   {

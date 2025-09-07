@@ -15,6 +15,7 @@ import { BrandRoutes } from '../modules/Brand/brand.routes';
 import { EMIRoutes } from '../modules/Emi/emi.route';
 import { SpecificationRoutes } from '../modules/Specification/specification.routes';
 import { FilterRoutes } from '../modules/Filter/filter.routes';
+import { OfferRoutes } from '../modules/Offer/offer.route';
 
 
 
@@ -84,6 +85,10 @@ const moduleRoutes = [
     {
         path: '/emi',
         route: EMIRoutes,
+    },
+    {
+        path: '/offer',
+        route: OfferRoutes,
     },
 ];
 

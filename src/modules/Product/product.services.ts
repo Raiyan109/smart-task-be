@@ -5,6 +5,7 @@ import AppError from "../../errors/AppError";
 import { additionalImagesArray, attributesArray, IProductInterface, productSearchableField } from "./product.interface";
 import ProductModel from "./product.model";
 import VariationModel from "../Variation/variation.model";
+import { getSingleProductTag } from "./product.utils";
 
 
 // Create A Product
@@ -444,7 +445,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 
   // 6. Sorting
   const sortOptions: Record<string, any> = {
-    featured: { popular_product_show: -1 },
+    featured: { most_popular_product_show: -1 },
     best_selling: { product_order_count: -1 },
     alphabetical_az: { product_name: 1 },
     alphabetical_za: { product_name: -1 },
@@ -691,7 +692,7 @@ export const findProductsBySubcategoryServices = async (queryParams: Record<stri
 
   // 6. Sorting
   const sortOptions: Record<string, any> = {
-    featured: { popular_product_show: -1 },
+    featured: { most_popular_product_show: -1 },
     best_selling: { product_order_count: -1 },
     alphabetical_az: { product_name: 1 },
     alphabetical_za: { product_name: -1 },
@@ -1004,6 +1005,99 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
   return { products: processedProducts, totalCount };
 };
 
+// best deals products
+const findBestDealProductsServices = async () => {
+  // Use aggregation to sort by discount amount
+  const products = await ProductModel.aggregate([
+    { $match: { product_status: 'active' } },
+    { $match: { product_discount_price: { $ne: null } } },
+    {
+      $addFields: {
+        discountAmount: { $subtract: ["$product_price", "$product_discount_price"] },
+        product_tag: {
+          $switch: {
+            branches: [
+              { case: { $eq: ["$offered_product_show", true] }, then: "Best Deal" },
+              { case: { $eq: ["$hot_product_show", true] }, then: "Hot Product" },
+              { case: { $eq: ["$bestselling_product_show", true] }, then: "Top Selling" },
+              { case: { $eq: ["$customer_choice_show", true] }, then: "Customer Choice" },
+              { case: { $eq: ["$high_demand_show", true] }, then: "High Demand" },
+              { case: { $eq: ["$limited_time_offer_show", true] }, then: "Limited Time Offer" },
+            ],
+            default: null
+          }
+        }
+      }
+    },
+    { $sort: { discountAmount: -1 } },
+    {
+      $project: {
+        product_name: 1,
+        product_price: 1,
+        product_discount_price: 1,
+        thumbnail_image: 1,
+        product_slug: 1,
+        discount_show: 1,
+        product_quantity: 1,
+        product_tag: 1, // include the computed tag
+      }
+    },
+    { $limit: 10 }
+  ]);
+
+  console.log('products from service >>>>>>>>>', products);
+  // Step 2: Return products and total count
+  const totalCount = await ProductModel.countDocuments({
+    product_discount_price: { $ne: null },
+  });
+
+  return { products, totalCount };
+};
+
+// recently added products
+const findRecentlyAddedProductsServices = async () => {
+  const recentProducts = await ProductModel.find({ product_status: 'active' })
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation createdAt discount_show product_quantity')
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .lean();
+
+  const productsWithTag = recentProducts.map(product => {
+    let tag = getSingleProductTag(product);
+    return { ...product, product_tag: tag };
+  });
+
+  return { products: productsWithTag, totalCount: productsWithTag.length };
+}
+
+const findTrendingProductsServices = async () => {
+  // Step 1: Get 1 most popular product (if available)
+  const mostPopular = await ProductModel.findOne({
+    product_status: 'active',
+    most_popular_show: true
+  })
+  .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+  .lean();
+
+  // Step 2: Get remaining 8 products (excluding the one already selected)
+  const otherProducts = await ProductModel.find({
+    product_status: 'active',
+    _id: { $ne: mostPopular?._id }
+  })
+  .sort({ product_view_count: -1 }) // trending based on views
+  .limit(8)
+  .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+  .lean();
+
+  // Step 3: Add tags
+  const allProducts = [
+    ...(mostPopular ? [{ ...mostPopular, product_tag: getSingleProductTag(mostPopular) }] : []),
+    ...otherProducts.map(p => ({ ...p, product_tag: getSingleProductTag(p) }))
+  ];
+
+  return { products: allProducts, totalCount: allProducts.length };
+};
+
 
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({
@@ -1104,6 +1198,8 @@ export const ProductServices = {
   findSingleProductServices,
   findProductsByIdsServices,
   findSearchProductServices,
-
+  findBestDealProductsServices,
+  findRecentlyAddedProductsServices,
+  findTrendingProductsServices,
   statusBulkUpdateService,
 };

@@ -209,10 +209,13 @@ const postProduct: RequestHandler = async (
             : requestData?.meta_keywords || [],
 
         video_url: requestData?.video_url,
+        discount_show: requestData?.discount_show ? requestData?.discount_show : '',
         // product_publisher_id: requestData?.product_publisher_id,
         // product_supplier_id: requestData?.product_supplier_id || null,
         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : false,
         emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : 0,
+        emi_month: requestData?.emi_month ? requestData?.emi_month : 0,
+        emi_amount: requestData?.emi_amount ? requestData?.emi_amount : 0,
         one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : 0,
         decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : 0,
 
@@ -220,6 +223,23 @@ const postProduct: RequestHandler = async (
           ? Array.isArray(requestData?.frequently_bought_together)
             ? requestData?.frequently_bought_together
             : [requestData?.frequently_bought_together] // handle single value
+          : [],
+
+        // 👇 New Buy More Save More
+        buy_more_save_more: requestData?.buy_more_save_more
+          ? Array.isArray(requestData?.buy_more_save_more)
+            ? requestData?.buy_more_save_more.map((item: any) => ({
+              product_id: item?.product_id,
+              save_amount: item?.save_amount ? parseFloat(item?.save_amount) : null,
+            }))
+            : [
+              {
+                product_id: requestData?.buy_more_save_more?.product_id,
+                save_amount: requestData?.buy_more_save_more?.save_amount
+                  ? parseFloat(requestData?.buy_more_save_more?.save_amount)
+                  : null,
+              },
+            ]
           : [],
       };
 
@@ -507,6 +527,82 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
   });
 });
 
+// get best deals products
+const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => {
+
+
+  // Step 1: Fetch product using the service
+  const product = await ProductServices.findBestDealProductsServices();
+
+  // Step 2: Check if no data is found
+  if (!product) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No data found.',
+      data: [],
+    });
+  }
+
+  // Step 4: Send the response
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Best deal products retrieved successfully',
+    data: product.products,
+    // totalData: product.totalCount
+  });
+});
+
+// get best deals products
+const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction) => {
+
+
+  // Step 1: Fetch product using the service
+  const product = await ProductServices.findRecentlyAddedProductsServices();
+
+  // Step 2: Check if no data is found
+  if (!product) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No data found.',
+      data: [],
+    });
+  }
+
+  // Step 4: Send the response
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Recently added products retrieved successfully',
+    data: product.products,
+    // totalData: product.totalCount
+  });
+});
+
+// get trending products
+const findTrendingProducts = catchAsync(async (req, res, next: NextFunction) => {
+  const product = await ProductServices.findTrendingProductsServices();
+
+  if (!product || product.products.length === 0) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No trending products found.',
+      data: [],
+    });
+  }
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Trending products retrieved successfully',
+    data: product.products,
+  });
+});
+
+
 const statusBulkUpdate: RequestHandler = async (req, res, next) => {
   try {
     const {
@@ -677,9 +773,7 @@ const updateProduct: RequestHandler = async (
         product_name: requestData.product_name,
         product_slug: requestData.product_slug,
         product_sku: requestData.product_sku,
-        product_status: requestData.product_status as "active" | "in-active" | "temporary-in-active",
-        product_inactivity_start: requestData?.product_inactivity_start,
-        product_inactivity_end: requestData?.product_inactivity_end,
+        product_status: requestData.product_status as "active" | "in-active",
         category_id: requestData.category_id,
         subcategory_id: requestData.subcategory_id
           ? requestData.subcategory_id
@@ -762,6 +856,8 @@ const updateProduct: RequestHandler = async (
         discount_show: requestData?.discount_show ? requestData?.discount_show : '',
         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : '',
         emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : '',
+        emi_month: requestData?.emi_month ? requestData?.emi_month : '',
+        emi_amount: requestData?.emi_amount ? requestData?.emi_amount : '',
         one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : '',
         decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : '',
 
@@ -769,6 +865,22 @@ const updateProduct: RequestHandler = async (
           ? Array.isArray(requestData?.frequently_bought_together)
             ? requestData?.frequently_bought_together
             : [requestData?.frequently_bought_together] // handle single value
+          : [],
+
+        buy_more_save_more: requestData?.buy_more_save_more
+          ? Array.isArray(requestData?.buy_more_save_more)
+            ? requestData?.buy_more_save_more.map((item: any) => ({
+              product_id: item?.product_id,
+              save_amount: item?.save_amount ? parseFloat(item?.save_amount) : null,
+            }))
+            : [
+              {
+                product_id: requestData?.buy_more_save_more?.product_id,
+                save_amount: requestData?.buy_more_save_more?.save_amount
+                  ? parseFloat(requestData?.buy_more_save_more?.save_amount)
+                  : null,
+              },
+            ]
           : [],
       };
 
@@ -955,4 +1067,7 @@ export const ProductControllers = {
   findProductsByIds,
   findSearchProduct,
   statusBulkUpdate,
+  findBestDealProducts,
+  findRecentlyAddedProducts,
+  findTrendingProducts,
 };

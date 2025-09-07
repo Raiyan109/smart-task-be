@@ -68,4 +68,7 @@ export interface IWebSettings {
     card_3_image_key?: string;
     card_3_title?: string;
     card_3_description?: string;
+
+    // emi
+    emi_policy?: string;
 };

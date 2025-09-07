@@ -71,6 +71,9 @@ const WebSettingsSchema = new mongoose.Schema<IWebSettings>(
         card_3_image_key: { type: String },
         card_3_title: { type: String },
         card_3_description: { type: String },
+
+
+        emi_policy: { type: String },
     },
     {
         timestamps: true,

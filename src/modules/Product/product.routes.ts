@@ -27,7 +27,12 @@ router.route('/ids').post(ProductControllers.findProductsByIds)
 
 // get single product
 router.route('/dashboard/:productId').get(ProductControllers.findSingleDashboardProduct)
-router.route('/:id').get(ProductControllers.findSingleProduct)
+router.route('/single-product/:id').get(ProductControllers.findSingleProduct)
+
+// get home page products
+router.route('/best-deals').get(ProductControllers.findBestDealProducts)
+router.route('/recently').get(ProductControllers.findRecentlyAddedProducts)
+router.route('/trending').get(ProductControllers.findTrendingProducts)
 
 router.route('/bulk-status').patch(ProductControllers.statusBulkUpdate)
 

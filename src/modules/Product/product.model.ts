@@ -156,7 +156,7 @@ const productSchema = new Schema<IProductInterface>(
     product_is_delivery_dhaka_only: {
       type: Boolean
     },
-    popular_product_show: {
+    most_popular_product_show: {
       type: Boolean
     },
     bestselling_product_show: {
@@ -207,6 +207,14 @@ const productSchema = new Schema<IProductInterface>(
       type: Number,
       default: 0
     },
+    emi_month: {
+      type: Number,
+      default: 0
+    },
+    emi_amount: {
+      type: Number,
+      default: 0
+    },
     one_year_warranty_price: {
       type: Number,
       default: 0
@@ -221,7 +229,20 @@ const productSchema = new Schema<IProductInterface>(
         ref: "products",
       },
     ],
-
+    // 👇 New Buy More Save More section
+    buy_more_save_more: [
+      {
+        product_id: {
+          type: Schema.Types.ObjectId,
+          ref: "products",
+          required: true,
+        },
+        save_amount: {
+          type: Number, // Optional, can be computed dynamically
+          default: null,
+        },
+      },
+    ],
   },
   {
     timestamps: true,
