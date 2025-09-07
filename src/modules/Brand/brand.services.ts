@@ -41,7 +41,12 @@ const postBrandServices = async (brand: IBrand) => {
 
 // Find brand
 const findAllBrandsServices = async (queryParams: Record<string, unknown>) => {
-  const modelQuery = BrandModel.find({ brand_status: "active" }) // Initial Mongoose query
+  const modelQuery = BrandModel.find({ brand_status: "active" }, {
+    brand_name: 1,
+    brand_logo: 1,
+    brand_slug: 1,
+    brand_serial: 1,
+  }) // Initial Mongoose query
 
   const query = new QueryBuilder(modelQuery, queryParams)
     .search(['brand_name']) // Provide searchable fields
