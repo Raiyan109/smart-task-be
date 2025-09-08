@@ -12,20 +12,25 @@ export interface IWebSettings {
     facebook_link?: string;
     instagram_link?: string;
     twitter_link?: string;
+    linkedin_link?: string;
     youtube_link?: string;
     whatsapp_link?: string;
     welcome_message?: string;
-    privacy_policy?: string;
-    shipping_info?: string;
+
     terms?: string;
+    refund_policy?: string;
+    privacy_policy?: string;
+    warrenty_policy?: string;
+    exchange_policy?: string;
+    emi_policy?: string;
+    others_policy?: string;
+    shipping_info?: string;
+
+    faq?: string;
+    support_center?: string;
+
     delivery_charge?: number;
     vat?: number; // percent
-
-    // For video component
-    video_url?: string;
-    video_subtitle?: string;
-    video_title?: string;
-    video_description?: string;
 
     // Shipping configuration
     shipping_days_outside_dhaka?: string;
@@ -42,16 +47,6 @@ export interface IWebSettings {
     otp_phone_password?: string
     otp_phone_body?: string
 
-    // Trusted image
-    trusted?: string;
-    trusted_key?: string;
-
-    // Design section
-    design_section_image?: string;
-    design_section_image_key?: string;
-    design_section_title?: string;
-    design_section_description?: string;
-    design_section_path?: string;
 
     // Cards
     card_1_image?: string;
@@ -68,7 +63,4 @@ export interface IWebSettings {
     card_3_image_key?: string;
     card_3_title?: string;
     card_3_description?: string;
-
-    // emi
-    emi_policy?: string;
 };
