@@ -47,7 +47,7 @@ const getAttributeByCategoryServices = async (categoryId: string) => {
     ).lean();
 
     return result.map(attr => ({
-        id: attr._id,
+        _id: attr._id,
         name: attr.attribute_name,
         values: attr.attribute_values
             .filter(v => v.attribute_value_status === "active")

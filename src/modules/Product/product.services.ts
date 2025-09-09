@@ -327,7 +327,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
   pipeline.push({ $match: { 'category.category_slug': slug } });
   pipeline.push({ $match: { product_status: 'active' } });
 
-
+  // Project necessary fields
   pipeline.push({
     $project: {
       product_name: 1,
@@ -344,8 +344,10 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
       },
       is_variation: 1,
       createdAt: 1,
+      attributes_details: 1,
     }
   });
+
   // 2. Lookup variations
   pipeline.push({
     $lookup: {
@@ -445,6 +447,35 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
     pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
   }
 
+  // 6. Parse flat query params into attributes object
+  const knownKeys = ['slug', 'availability', 'min_price', 'max_price', 'sort_by', 'page', 'limit'];
+  const attributes: Record<string, string[]> = {};
+
+  for (const [key, value] of Object.entries(queryParams)) {
+    if (!knownKeys.includes(key)) {
+      attributes[key] = Array.isArray(value) ? value : (value as string).split(',');
+    }
+  }
+
+  // 7. Apply attribute filters
+  const attributeFilters: any[] = [];
+  for (const [attrName, attrValues] of Object.entries(attributes)) {
+    if (attrValues.length > 0) {
+      attributeFilters.push({
+        attributes_details: {
+          $elemMatch: {
+            attribute_name: attrName,
+            attribute_values: { $elemMatch: { attribute_value_name: { $in: attrValues } } }
+          }
+        }
+      });
+    }
+  }
+  if (attributeFilters.length > 0) {
+    pipeline.push({ $match: { $and: attributeFilters } });
+  }
+
+
   // 6. Sorting
   const sortOptions: Record<string, any> = {
     featured: { most_popular_product_show: -1 },
@@ -517,18 +548,6 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
   // Add count stage
   countPipeline.push({ $count: 'total' });
 
-
-  // Execute aggregation
-  // const products = await ProductModel.aggregate(pipeline);
-  // const sanitizedProducts = products.map(product => {
-  //   const { variations, createdAt, category_id, ...rest } = product;
-  //   return {
-  //     ...rest,
-  //     // category_slug: category_id?.category_slug // Keep only slug
-  //   };
-  // });
-
-  // return sanitizedProducts;
   // Execute both pipelines in parallel
   const [products, totalResult] = await Promise.all([
     ProductModel.aggregate(pipeline),
