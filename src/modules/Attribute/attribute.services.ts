@@ -41,9 +41,23 @@ const getAllAttributeServices = async (queryParams: Record<string, unknown>) => 
 
 //get all attributes info
 const getAttributeByCategoryServices = async (categoryId: string) => {
-    const result = await AttributeModel.find({ category_id: categoryId }); // Change findById to find
-    return result;
-}
+    const result = await AttributeModel.find(
+        { category_id: categoryId, attribute_status: "active" },
+        { attribute_name: 1, attribute_values: 1 } // only necessary fields
+    ).lean();
+
+    return result.map(attr => ({
+        id: attr._id,
+        name: attr.attribute_name,
+        values: attr.attribute_values
+            .filter(v => v.attribute_value_status === "active")
+            .map(v => ({
+                // id: v._id,
+                name: v.attribute_value_name
+            }))
+    }));
+};
+
 
 //get all attributes info for adding product
 const getAttributeForAddProductServices = async () => {
