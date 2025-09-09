@@ -243,6 +243,7 @@ const postProduct: RequestHandler = async (
           : [],
       };
 
+      console.log('productData >>>>>>>>>', productData);
 
       // Save product in the database
       const newProduct: any = await ProductServices.postProductServices(productData, session);
