@@ -51,7 +51,6 @@ const getAttributeForAddProductServices = async () => {
     return result;
 }
 
-
 //update an attribute
 const updateAttributeServices = async (_id: string, payload: Partial<IAttribute>) => {
     const attributeData = await AttributeModel.findById(_id);
@@ -70,7 +69,6 @@ const updateAttributeServices = async (_id: string, payload: Partial<IAttribute>
     });
     return result;
 };
-
 
 //delete an attribute
 const deleteAttributeServices = async (_id: string) => {

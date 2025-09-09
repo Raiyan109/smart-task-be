@@ -6,6 +6,8 @@ import { additionalImagesArray, attributesArray, IProductInterface, productSearc
 import ProductModel from "./product.model";
 import VariationModel from "../Variation/variation.model";
 import { getSingleProductTag } from "./product.utils";
+import { ISpecificationInterface } from "../Specification/specification.interface";
+import { IFilterInterface } from "../Filter/filter.interface";
 
 
 // Create A Product
@@ -876,6 +878,34 @@ const findSingleProductServices = async (id: string) => {
     throw new AppError(404, "Product Not Found !");
   }
 
+  // Specifications formatting
+  if (product?.specifications && product?.specifications.length > 0) {
+    const formattedSpecifications = product.specifications
+      .sort(
+        (a, b) =>
+          (a.specification_id as ISpecificationInterface).specification_serial -
+          (b.specification_id as ISpecificationInterface).specification_serial
+      )
+      .map(spec => ({
+        title: (spec.specification_id as ISpecificationInterface).specification_name,
+        serial: (spec.specification_id as ISpecificationInterface).specification_serial,
+        items: spec.specification_details
+          .sort(
+            (a, b) =>
+              (a.specification_details_id as IFilterInterface).filter_serial -
+              (b.specification_details_id as IFilterInterface).filter_serial
+          )
+          .map(detail => ({
+            label: (detail.specification_details_id as IFilterInterface).filter_name,
+            serial: (detail.specification_details_id as IFilterInterface).filter_serial,
+            value: detail.specification_details_value,
+          })),
+      }));
+
+    product.specifications = formattedSpecifications as any; // cast because shape changed
+  }
+
+
   // Find related products from the same category (excluding the current product)
   const relatedProducts = await ProductModel.find({
     category_id: product.category_id._id,
@@ -1076,18 +1106,18 @@ const findTrendingProductsServices = async () => {
     product_status: 'active',
     most_popular_show: true
   })
-  .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
-  .lean();
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+    .lean();
 
   // Step 2: Get remaining 8 products (excluding the one already selected)
   const otherProducts = await ProductModel.find({
     product_status: 'active',
     _id: { $ne: mostPopular?._id }
   })
-  .sort({ product_view_count: -1 }) // trending based on views
-  .limit(8)
-  .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
-  .lean();
+    .sort({ product_view_count: -1 }) // trending based on views
+    .limit(8)
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+    .lean();
 
   // Step 3: Add tags
   const allProducts = [
