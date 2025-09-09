@@ -860,6 +860,8 @@ const findSingleProductServices = async (id: string) => {
 
   })
     .populate('category_id', 'category_name category_slug')
+    .populate('brand_id', 'brand_name brand_slug')
+    .populate("frequently_bought_together", "product_name product_price product_discount_price thumbnail_image")
     .populate("frequently_bought_together", "product_name product_price product_discount_price thumbnail_image")
     .populate('specifications.specification_id')
     .populate('specifications.specification_details.specification_details_id')
