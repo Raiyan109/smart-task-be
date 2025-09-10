@@ -33,10 +33,10 @@ const BrandSchema = new mongoose.Schema<IBrand>(
       type: Schema.Types.ObjectId,
       ref: "categories",
     },
-    subcategory_id: {
-      type: Schema.Types.ObjectId,
-      ref: "categories",
-    },
+    // subcategory_id: {
+    //   type: Schema.Types.ObjectId,
+    //   ref: "categories",
+    // },
     brand_publisher_id: {
       type: Schema.Types.ObjectId,
       ref: "admins",
