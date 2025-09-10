@@ -3,29 +3,37 @@ import { ICategoryInterface } from "../Category/category.interface";
 import { ISubcategoryInterface } from "../Subcategory/subcategory.interface";
 import { IAdminInterface } from "../Admin/admin.interface";
 import { IBrand } from "../Brand/brand.interface";
-import { IFilterInterface } from "../Filter/filter.interface";
-import { ISpecificationInterface } from "../Specification/specification.interface";
-
 
 export interface buyMoreSaveMoreArray {
   product_id: Types.ObjectId | IProductInterface; // linked product
   save_amount?: number; // directly store saved amount OR calculate dynamically
 }
 
+// interface specification_detailsArray {
+//   specification_details_id: Types.ObjectId | IFilterInterface;
+//   specification_details_value: string;
+// }
+
+// interface specificationsArray {
+//   specification_id: Types.ObjectId | ISpecificationInterface;
+//   specification_details: specification_detailsArray[];
+// }
+
+// interface filtersArray {
+//   filter_id: Types.ObjectId | IFilterInterface;
+//   // child_filter_id: Types.ObjectId | IChild_FilterInterface;
+// }
+
 interface specification_detailsArray {
-  specification_details_id: Types.ObjectId | IFilterInterface;
+  specification_details_key: string;
   specification_details_value: string;
 }
 
 interface specificationsArray {
-  specification_id: Types.ObjectId | ISpecificationInterface;
+  specification_name: string;
   specification_details: specification_detailsArray[];
 }
 
-interface filtersArray {
-  filter_id: Types.ObjectId | IFilterInterface;
-  // child_filter_id: Types.ObjectId | IChild_FilterInterface;
-}
 
 interface attribute_valuesArray {
   attribute_value_name?: string;
@@ -55,7 +63,7 @@ export interface IProductInterface {
   category_id: Types.ObjectId | ICategoryInterface;
   subcategory_id?: Types.ObjectId | ISubcategoryInterface;
   brand_id?: Types.ObjectId | IBrand;
-  filters?: filtersArray[];
+  // filters?: filtersArray[];
   specifications?: specificationsArray[];
   barcode?: string;
   barcode_image?: string;

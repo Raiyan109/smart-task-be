@@ -51,15 +51,13 @@ const productSchema = new Schema<IProductInterface>(
     ],
     specifications: [
       {
-        specification_id: {
-          type: Schema.Types.ObjectId,
-          ref: "specifications",
+        specification_name: {
+          type: String,
         },
         specification_details: [
           {
-            specification_details_id: {
-              type: Schema.Types.ObjectId,
-              ref: "filters",
+            specification_details_key: {
+              type: String,
             },
             specification_details_value: {
               type: String,
@@ -68,6 +66,25 @@ const productSchema = new Schema<IProductInterface>(
         ],
       },
     ],
+    // specifications: [
+    //   {
+    //     specification_id: {
+    //       type: Schema.Types.ObjectId,
+    //       ref: "specifications",
+    //     },
+    //     specification_details: [
+    //       {
+    //         specification_details_id: {
+    //           type: Schema.Types.ObjectId,
+    //           ref: "filters",
+    //         },
+    //         specification_details_value: {
+    //           type: String,
+    //         },
+    //       },
+    //     ],
+    //   },
+    // ],
     barcode: {
       type: String,
     },
