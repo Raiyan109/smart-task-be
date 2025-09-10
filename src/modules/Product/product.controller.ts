@@ -22,310 +22,589 @@ const uploadDir = path.join(__dirname, "../../../uploads");
 
 
 // Post/create multiple images with product data
-const postProduct: RequestHandler = async (
-  req,
-  res,
-  next
-) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
+// const postProduct: RequestHandler = async (
+//   req,
+//   res,
+//   next
+// ) => {
+//   const session = await mongoose.startSession();
+//   session.startTransaction();
 
+//   try {
+
+//     if (req.files || req.body) {
+//       const requestData = req.body;
+
+//       // Check existing barcode if showProductVariation == "false"
+//       if (requestData?.showProductVariation == "false") {
+//         if (requestData?.barcode) {
+//           const barCodeCheck = await ProductModel.findOne({
+//             barcode: requestData?.barcode,
+//           }).session(session);
+//           if (barCodeCheck) {
+//             deleteAllFilesInDirectory(uploadDir);
+//             throw new AppError(
+//               httpStatus.BAD_REQUEST,
+//               "Barcode already exists"
+//             );
+//           }
+//         }
+//       }
+
+//       // Check existing barcode if showProductVariation == "true"
+//       if (
+//         requestData?.showProductVariation == "true" &&
+//         requestData?.variation_details
+//       ) {
+//         // const variationDetails = JSON.parse(requestData?.variation_details);
+//         for (const variation of requestData?.variation_details) {
+//           const { variation_barcode } = variation;
+
+//           const barCodeCheck = await VariationModel.findOne({
+//             variation_barcode: variation_barcode,
+//           }).session(session);
+
+//           if (barCodeCheck) {
+//             deleteAllFilesInDirectory(uploadDir);
+//             throw new AppError(
+//               httpStatus.BAD_REQUEST,
+//               `Barcode "${variation_barcode}" already exists`
+//             );
+//           }
+//         }
+//       }
+
+//       const files = req.files as Express.Multer.File[];
+
+//       // Array to store thumbnail_image data
+//       let thumbnail_image;
+//       let thumbnail_image_key;
+
+//       // Handle thumbnail image
+//       const thumbnailImage = files?.find((file) => file.fieldname === "thumbnail_image");
+//       if (thumbnailImage) {
+//         const thumbnail_image_upload = await FileUploadHelper.uploadToSpaces(
+//           thumbnailImage
+//         );
+//         thumbnail_image = thumbnail_image_upload?.Location;
+//         thumbnail_image_key = thumbnail_image_upload?.Key;
+//       } else {
+//         console.log("Thumbnail image file is not available.");
+//       }
+
+//       // Array to store additional_images URLs and keys
+//       const additional_images = [];
+
+//       // Handle additional_images
+//       const additionalImageFiles = files?.filter((file) =>
+//         file.fieldname.startsWith("additional_images")
+//       );
+//       for (const file of additionalImageFiles) {
+//         const imageUpload = await FileUploadHelper.uploadToSpaces(file);
+//         additional_images.push({
+//           additional_image: imageUpload.Location,
+//           additional_image_key: imageUpload.Key,
+//         });
+//       }
+
+//       // Generate a unique slug for the product
+//       const product_slug = await generateUniqueSlug(requestData?.product_name);
+//       requestData.product_slug = product_slug;
+//       requestData.is_variation = requestData?.showProductVariation;
+
+//       let barcode: any;
+
+//       if (requestData?.showProductVariation == "false") {
+//         barcode = await generateQRCode();
+//         // console.log(barcode);
+
+//         requestData.barcode = requestData?.barcode
+//           ? requestData?.barcode
+//           : barcode;
+//         requestData.barcode_image = await QRCode.toDataURL(
+//           requestData?.barcode
+//         );
+//       }
+
+//       let specifications: any[] = [];
+
+//       if (requestData?.specifications) {
+//         try {
+//           specifications = JSON.parse(requestData.specifications);
+//         } catch (err) {
+//           throw new AppError(400, "Invalid specifications format");
+//         }
+//       }
+
+//       // Create product object
+//       const productData: any = {
+//         product_name: requestData?.product_name,
+//         product_article_number: requestData?.product_article_number,
+//         product_slug: requestData?.product_slug,
+//         product_sku: requestData?.product_sku,
+//         product_status: requestData?.product_status as "active" | "in-active",
+//         category_id: requestData?.category_id,
+//         subcategory_id: requestData?.subcategory_id ? requestData?.subcategory_id : undefined,
+//         brand_id: requestData?.brand_id ? requestData?.brand_id : undefined,
+//         attributes_details: Object.values(requestData?.attributes_details ?? {})
+//           .filter(
+//             (att: any) =>
+//               att?.attribute_name !== undefined &&
+//               att?.attribute_values?.length > 0
+//           )
+//           .map((att: any) => ({
+//             attribute_name: att?.attribute_name,
+//             attribute_values:
+//               att?.attribute_values?.map(
+//                 (value: { attribute_value_name: any }) => ({
+//                   attribute_value_name:
+//                     value?.attribute_value_name ?? undefined,
+//                 })
+//               ) ?? [],
+//           })),
+//         specifications: specifications.map(
+//           (spec: { specification_name: any; specification_details: any[] }) => ({
+//             specification_name: spec.specification_name,
+//             specification_details: spec.specification_details.map(
+//               (detail: { specification_details_key: any; specification_details_value: string }) => ({
+//                 specification_details_key: detail.specification_details_key,
+//                 specification_details_value: detail.specification_details_value,
+//               })
+//             ),
+//           })
+//         ),
+//         barcode: requestData?.barcode ?? "",
+//         barcode_image: requestData?.barcode_image ?? "",
+//         short_description: requestData?.short_description ?? "",
+//         description: requestData?.description ?? "",
+//         thumbnail_image: thumbnail_image as string,
+//         thumbnail_image_key: thumbnail_image_key,
+//         additional_images: additional_images ?? [],
+//         product_price:
+//           requestData?.product_price && parseFloat(requestData?.product_price),
+//         product_production_cost:
+//           requestData?.product_production_cost &&
+//           parseFloat(requestData?.product_production_cost),
+//         product_discount_price:
+//           requestData?.product_discount_price &&
+//           parseFloat(requestData?.product_discount_price),
+//         product_regular_price:
+//           requestData?.product_regular_price &&
+//           parseFloat(requestData?.product_regular_price),
+//         product_quantity:
+//           requestData?.product_quantity &&
+//           parseInt(requestData?.product_quantity),
+//         product_alert_quantity:
+//           requestData?.product_alert_quantity &&
+//           parseInt(requestData?.product_alert_quantity),
+//         is_variation: requestData?.is_variation === "true",
+//         product_warrenty: requestData?.product_warrenty ?? "",
+//         product_return: requestData?.product_return ?? "",
+//         // unit: requestData?.unit ?? "",
+//         meta_title: requestData?.meta_title ?? "",
+//         meta_description: requestData?.meta_description ?? "",
+//         meta_keywords:
+//           typeof requestData?.meta_keywords === "string"
+//             ? JSON.parse(requestData?.meta_keywords)
+//             : requestData?.meta_keywords || [],
+
+//         video_url: requestData?.video_url,
+//         discount_show: requestData?.discount_show ? requestData?.discount_show : '',
+//         // product_publisher_id: requestData?.product_publisher_id,
+//         // product_supplier_id: requestData?.product_supplier_id || null,
+//         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : false,
+//         emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : 0,
+//         emi_month: requestData?.emi_month ? requestData?.emi_month : 0,
+//         emi_amount: requestData?.emi_amount ? requestData?.emi_amount : 0,
+//         one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : 0,
+//         decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : 0,
+
+//         frequently_bought_together: requestData?.frequently_bought_together
+//           ? Array.isArray(requestData?.frequently_bought_together)
+//             ? requestData?.frequently_bought_together
+//             : [requestData?.frequently_bought_together] // handle single value
+//           : [],
+
+//         // 👇 New Buy More Save More
+//         buy_more_save_more: requestData?.buy_more_save_more
+//           ? Array.isArray(requestData?.buy_more_save_more)
+//             ? requestData?.buy_more_save_more.map((item: any) => ({
+//               product_id: item?.product_id,
+//               save_amount: item?.save_amount ? parseFloat(item?.save_amount) : null,
+//             }))
+//             : [
+//               {
+//                 product_id: requestData?.buy_more_save_more?.product_id,
+//                 save_amount: requestData?.buy_more_save_more?.save_amount
+//                   ? parseFloat(requestData?.buy_more_save_more?.save_amount)
+//                   : null,
+//               },
+//             ]
+//           : [],
+//       };
+
+//       console.log('productData >>>>>>>>>', productData);
+
+//       // Save product in the database
+//       const newProduct: any = await ProductServices.postProductServices(productData, session);
+
+//       // if (requestData?.showProductVariation == "true") {
+//       //   const variation_details = req?.body?.variation_details; //have to remove JSON Parse when working with frontend
+//       //   // Process variation_details images
+//       //   const updatedVariation_details: any = [];
+//       //   for (let index = 0; index < variation_details?.length; index++) {
+//       //     let product = variation_details[index];
+//       //     console.log(product);
+//       //     product.product_id = newProduct?._id?.toString();
+//       //     const matchingFiles = files.filter(
+//       //       (file) =>
+//       //         file.fieldname === `variation_details[${index}][variation_image]`
+//       //     );
+
+//       //     let v_barcode: any;
+//       //     v_barcode = await generateQRCode();
+//       //     product.variation_barcode = product.variation_barcode
+//       //       ? product.variation_barcode
+//       //       : v_barcode;
+//       //     product.variation_barcode_image = await QRCode.toDataURL(
+//       //       product.variation_barcode
+//       //     );
+//       //     for (const file of matchingFiles) {
+//       //       const imageUpload = await FileUploadHelper.uploadToSpaces(file);
+//       //       product.variation_image = imageUpload.Location;
+//       //       product.variation_image_key = imageUpload.Key;
+//       //     }
+
+//       //     updatedVariation_details.push(product);
+//       //   }
+
+//       //   console.log(updatedVariation_details);
+
+
+//       //   const successVariationUpload: any = [];
+//       //   // Loop through each state in the array
+//       //   for (const variationDetails of updatedVariation_details) {
+//       //     // Call the service to save the state with merged data
+//       //     const result: IVariationInterface | {} = await VariationModel.create(
+//       //       [variationDetails],
+//       //       { session }
+//       //     );
+//       //     if (result) {
+//       //       successVariationUpload.push(result);
+//       //     }
+//       //   }
+//       //   if (successVariationUpload.length > 0) {
+//       //     // Commit transaction
+//       //     await session.commitTransaction();
+//       //     session.endSession();
+//       //     return sendResponse(res, {
+//       //       statusCode: 200,
+//       //       success: true,
+//       //       message: "Product created successfully!",
+//       //       data: newProduct
+//       //     });
+//       //   }
+//       // }
+
+//       if (requestData?.showProductVariation == "true" && requestData?.variation_details) {
+//         const variations = await Promise.all(
+//           requestData.variation_details.map(async (variation: any, index: number) => {
+//             // const v_barcode = variation.variation_barcode || generateQRCode(); // make sure it's string
+
+//             // // Ensure v_barcode is not undefined/empty
+//             // if (!v_barcode || typeof v_barcode !== "string") {
+//             //   throw new Error("Invalid variation barcode");
+//             // }
+
+//             // const v_barcode_image = await QRCode.toDataURL(v_barcode);
+
+//             return {
+//               variation_name: variation.variation_name,
+//               variation_price: parseFloat(variation.variation_price),
+//               variation_discount_price: variation.variation_discount_price
+//                 ? parseFloat(variation.variation_discount_price)
+//                 : null,
+//               variation_buying_price: variation.variation_buying_price
+//                 ? parseFloat(variation.variation_buying_price)
+//                 : null,
+//               variation_quantity: parseInt(variation.variation_quantity),
+//               variation_alert_quantity: variation.variation_alert_quantity
+//                 ? parseInt(variation.variation_alert_quantity)
+//                 : null,
+//               // variation_barcode: v_barcode,
+//               // variation_barcode_image: v_barcode_image,
+//               variation_image: variation.variation_image || null,
+//               variation_image_key: variation.variation_image_key || null,
+//               variation_sku: variation.variation_sku || null,
+//             };
+//           })
+//         );
+
+//         productData.variations = variations;
+//       }
+
+
+
+//       // Commit transaction
+//       await session.commitTransaction();
+//       session.endSession();
+//       return sendResponse(res, {
+//         statusCode: 200,
+//         success: true,
+//         message: "Product created successfully!",
+//         data: newProduct
+//       });
+//     }
+//     else {
+//       throw new AppError(400, "Image Upload Failed");
+//     }
+
+//   } catch (error) {
+//     await session.abortTransaction();
+//     session.endSession();
+//     next(error);
+//   }
+// };
+
+const postProduct: RequestHandler = async (req, res, next) => {
   try {
-
-    if (req.files || req.body) {
-      const requestData = req.body;
-
-      // Check existing barcode if showProductVariation == "false"
-      if (requestData?.showProductVariation == "false") {
-        if (requestData?.barcode) {
-          const barCodeCheck = await ProductModel.findOne({
-            barcode: requestData?.barcode,
-          }).session(session);
-          if (barCodeCheck) {
-            deleteAllFilesInDirectory(uploadDir);
-            throw new AppError(
-              httpStatus.BAD_REQUEST,
-              "Barcode already exists"
-            );
-          }
-        }
-      }
-
-      // Check existing barcode if showProductVariation == "true"
-      if (
-        requestData?.showProductVariation == "true" &&
-        requestData?.variation_details
-      ) {
-        // const variationDetails = JSON.parse(requestData?.variation_details);
-        for (const variation of requestData?.variation_details) {
-          const { variation_barcode } = variation;
-
-          const barCodeCheck = await VariationModel.findOne({
-            variation_barcode: variation_barcode,
-          }).session(session);
-
-          if (barCodeCheck) {
-            deleteAllFilesInDirectory(uploadDir);
-            throw new AppError(
-              httpStatus.BAD_REQUEST,
-              `Barcode "${variation_barcode}" already exists`
-            );
-          }
-        }
-      }
-
-      const files = req.files as Express.Multer.File[];
-
-      // Array to store thumbnail_image data
-      let thumbnail_image;
-      let thumbnail_image_key;
-
-      // Handle thumbnail image
-      const thumbnailImage = files?.find((file) => file.fieldname === "thumbnail_image");
-      if (thumbnailImage) {
-        const thumbnail_image_upload = await FileUploadHelper.uploadToSpaces(
-          thumbnailImage
-        );
-        thumbnail_image = thumbnail_image_upload?.Location;
-        thumbnail_image_key = thumbnail_image_upload?.Key;
-      } else {
-        console.log("Thumbnail image file is not available.");
-      }
-
-      // Array to store additional_images URLs and keys
-      const additional_images = [];
-
-      // Handle additional_images
-      const additionalImageFiles = files?.filter((file) =>
-        file.fieldname.startsWith("additional_images")
-      );
-      for (const file of additionalImageFiles) {
-        const imageUpload = await FileUploadHelper.uploadToSpaces(file);
-        additional_images.push({
-          additional_image: imageUpload.Location,
-          additional_image_key: imageUpload.Key,
-        });
-      }
-
-      // Generate a unique slug for the product
-      const product_slug = await generateUniqueSlug(requestData?.product_name);
-      requestData.product_slug = product_slug;
-      requestData.is_variation = requestData?.showProductVariation;
-
-      let barcode: any;
-
-      if (requestData?.showProductVariation == "false") {
-        barcode = await generateQRCode();
-        // console.log(barcode);
-
-        requestData.barcode = requestData?.barcode
-          ? requestData?.barcode
-          : barcode;
-        requestData.barcode_image = await QRCode.toDataURL(
-          requestData?.barcode
-        );
-      }
-
-      let specifications: any[] = [];
-
-      if (requestData?.specifications) {
-        try {
-          specifications = JSON.parse(requestData.specifications);
-        } catch (err) {
-          throw new AppError(400, "Invalid specifications format");
-        }
-      }
-
-      // Create product object
-      const productData: any = {
-        product_name: requestData?.product_name,
-        product_article_number: requestData?.product_article_number,
-        product_slug: requestData?.product_slug,
-        product_sku: requestData?.product_sku,
-        product_status: requestData?.product_status as "active" | "in-active",
-        category_id: requestData?.category_id,
-        subcategory_id: requestData?.subcategory_id ? requestData?.subcategory_id : undefined,
-        brand_id: requestData?.brand_id ? requestData?.brand_id : undefined,
-        attributes_details: Object.values(requestData?.attributes_details ?? {})
-          .filter(
-            (att: any) =>
-              att?.attribute_name !== undefined &&
-              att?.attribute_values?.length > 0
-          )
-          .map((att: any) => ({
-            attribute_name: att?.attribute_name,
-            attribute_values:
-              att?.attribute_values?.map(
-                (value: { attribute_value_name: any }) => ({
-                  attribute_value_name:
-                    value?.attribute_value_name ?? undefined,
-                })
-              ) ?? [],
-          })),
-        specifications: specifications.map(
-          (spec: { specification_name: any; specification_details: any[] }) => ({
-            specification_name: spec.specification_name,
-            specification_details: spec.specification_details.map(
-              (detail: { specification_details_key: any; specification_details_value: string }) => ({
-                specification_details_key: detail.specification_details_key,
-                specification_details_value: detail.specification_details_value,
-              })
-            ),
-          })
-        ),
-        barcode: requestData?.barcode ?? "",
-        barcode_image: requestData?.barcode_image ?? "",
-        short_description: requestData?.short_description ?? "",
-        description: requestData?.description ?? "",
-        thumbnail_image: thumbnail_image as string,
-        thumbnail_image_key: thumbnail_image_key,
-        additional_images: additional_images ?? [],
-        product_price:
-          requestData?.product_price && parseFloat(requestData?.product_price),
-        product_production_cost:
-          requestData?.product_production_cost &&
-          parseFloat(requestData?.product_production_cost),
-        product_discount_price:
-          requestData?.product_discount_price &&
-          parseFloat(requestData?.product_discount_price),
-        product_regular_price:
-          requestData?.product_regular_price &&
-          parseFloat(requestData?.product_regular_price),
-        product_quantity:
-          requestData?.product_quantity &&
-          parseInt(requestData?.product_quantity),
-        product_alert_quantity:
-          requestData?.product_alert_quantity &&
-          parseInt(requestData?.product_alert_quantity),
-        is_variation: requestData?.is_variation === "true",
-        product_warrenty: requestData?.product_warrenty ?? "",
-        product_return: requestData?.product_return ?? "",
-        // unit: requestData?.unit ?? "",
-        meta_title: requestData?.meta_title ?? "",
-        meta_description: requestData?.meta_description ?? "",
-        meta_keywords:
-          typeof requestData?.meta_keywords === "string"
-            ? JSON.parse(requestData?.meta_keywords)
-            : requestData?.meta_keywords || [],
-
-        video_url: requestData?.video_url,
-        discount_show: requestData?.discount_show ? requestData?.discount_show : '',
-        // product_publisher_id: requestData?.product_publisher_id,
-        // product_supplier_id: requestData?.product_supplier_id || null,
-        is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : false,
-        emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : 0,
-        emi_month: requestData?.emi_month ? requestData?.emi_month : 0,
-        emi_amount: requestData?.emi_amount ? requestData?.emi_amount : 0,
-        one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : 0,
-        decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : 0,
-
-        frequently_bought_together: requestData?.frequently_bought_together
-          ? Array.isArray(requestData?.frequently_bought_together)
-            ? requestData?.frequently_bought_together
-            : [requestData?.frequently_bought_together] // handle single value
-          : [],
-
-        // 👇 New Buy More Save More
-        buy_more_save_more: requestData?.buy_more_save_more
-          ? Array.isArray(requestData?.buy_more_save_more)
-            ? requestData?.buy_more_save_more.map((item: any) => ({
-              product_id: item?.product_id,
-              save_amount: item?.save_amount ? parseFloat(item?.save_amount) : null,
-            }))
-            : [
-              {
-                product_id: requestData?.buy_more_save_more?.product_id,
-                save_amount: requestData?.buy_more_save_more?.save_amount
-                  ? parseFloat(requestData?.buy_more_save_more?.save_amount)
-                  : null,
-              },
-            ]
-          : [],
-      };
-
-      console.log('productData >>>>>>>>>', productData);
-
-      // Save product in the database
-      const newProduct: any = await ProductServices.postProductServices(productData, session);
-
-      if (requestData?.showProductVariation == "true") {
-        const variation_details = req?.body?.variation_details; //have to remove JSON Parse when working with frontend
-        // Process variation_details images
-        const updatedVariation_details: any = [];
-        for (let index = 0; index < variation_details?.length; index++) {
-          let product = variation_details[index];
-          console.log(product);
-          product.product_id = newProduct?._id?.toString();
-          const matchingFiles = files.filter(
-            (file) =>
-              file.fieldname === `variation_details[${index}][variation_image]`
-          );
-
-          let v_barcode: any;
-          v_barcode = await generateQRCode();
-          product.variation_barcode = product.variation_barcode
-            ? product.variation_barcode
-            : v_barcode;
-          product.variation_barcode_image = await QRCode.toDataURL(
-            product.variation_barcode
-          );
-          for (const file of matchingFiles) {
-            const imageUpload = await FileUploadHelper.uploadToSpaces(file);
-            product.variation_image = imageUpload.Location;
-            product.variation_image_key = imageUpload.Key;
-          }
-
-          updatedVariation_details.push(product);
-        }
-
-        console.log(updatedVariation_details);
-
-
-        const successVariationUpload: any = [];
-        // Loop through each state in the array
-        for (const variationDetails of updatedVariation_details) {
-          // Call the service to save the state with merged data
-          const result: IVariationInterface | {} = await VariationModel.create(
-            [variationDetails],
-            { session }
-          );
-          if (result) {
-            successVariationUpload.push(result);
-          }
-        }
-        if (successVariationUpload.length > 0) {
-          // Commit transaction
-          await session.commitTransaction();
-          session.endSession();
-          return sendResponse(res, {
-            statusCode: 200,
-            success: true,
-            message: "Product created successfully!",
-            data: newProduct
-          });
-        }
-      }
-
-      // Commit transaction
-      await session.commitTransaction();
-      session.endSession();
-      return sendResponse(res, {
-        statusCode: 200,
-        success: true,
-        message: "Product created successfully!",
-        data: newProduct
-      });
-    }
-    else {
+    if (!(req.files || req.body)) {
       throw new AppError(400, "Image Upload Failed");
     }
 
+    const requestData = req.body;
+    const files = req.files as Express.Multer.File[];
+
+    // 🟢 Barcode check if no variation
+    if (requestData?.showProductVariation == "false" && requestData?.barcode) {
+      const barCodeCheck = await ProductModel.findOne({
+        barcode: requestData?.barcode,
+      });
+
+      if (barCodeCheck) {
+        deleteAllFilesInDirectory(uploadDir);
+        throw new AppError(httpStatus.BAD_REQUEST, "Barcode already exists");
+      }
+    }
+
+    // 🟢 Barcode check inside product variations
+    if (
+      requestData?.showProductVariation == "true" &&
+      requestData?.variation_details
+    ) {
+      for (const variation of requestData?.variation_details) {
+        const { variation_barcode } = variation;
+
+        if (!variation_barcode) continue;
+
+        const barCodeCheck = await ProductModel.findOne({
+          "variations.variation_barcode": variation_barcode,
+        });
+
+        if (barCodeCheck) {
+          deleteAllFilesInDirectory(uploadDir);
+          throw new AppError(
+            httpStatus.BAD_REQUEST,
+            `Barcode "${variation_barcode}" already exists`
+          );
+        }
+      }
+    }
+
+    // 🖼️ Handle thumbnail image
+    let thumbnail_image;
+    let thumbnail_image_key;
+    const thumbnailImage = files?.find(
+      (file) => file.fieldname === "thumbnail_image"
+    );
+    if (thumbnailImage) {
+      const upload = await FileUploadHelper.uploadToSpaces(thumbnailImage);
+      thumbnail_image = upload?.Location;
+      thumbnail_image_key = upload?.Key;
+    }
+
+    // 🖼️ Handle additional_images
+    const additional_images: any[] = [];
+    const additionalImageFiles = files?.filter((file) =>
+      file.fieldname.startsWith("additional_images")
+    );
+    for (const file of additionalImageFiles) {
+      const upload = await FileUploadHelper.uploadToSpaces(file);
+      additional_images.push({
+        additional_image: upload.Location,
+        additional_image_key: upload.Key,
+      });
+    }
+
+    // 🟢 Unique slug
+    const product_slug = await generateUniqueSlug(requestData?.product_name);
+    requestData.product_slug = product_slug;
+    requestData.is_variation = requestData?.showProductVariation;
+
+    // 🟢 Barcode generation if simple product
+    if (requestData?.showProductVariation == "false") {
+      const barcode = await generateQRCode();
+      requestData.barcode = requestData?.barcode || barcode;
+      requestData.barcode_image = await QRCode.toDataURL(requestData?.barcode);
+    }
+
+    // 📝 Parse specifications
+    let specifications: any[] = [];
+    if (requestData?.specifications) {
+      try {
+        specifications = JSON.parse(requestData.specifications);
+      } catch {
+        throw new AppError(400, "Invalid specifications format");
+      }
+    }
+
+    // 🟢 Build productData
+    const productData: any = {
+      product_name: requestData?.product_name,
+      product_slug: requestData?.product_slug,
+      product_sku: requestData?.product_sku,
+      product_status: requestData?.product_status as "active" | "in-active",
+      category_id: requestData?.category_id,
+      subcategory_id: requestData?.subcategory_id || undefined,
+      brand_id: requestData?.brand_id || undefined,
+      attributes_details: Object.values(requestData?.attributes_details ?? {})
+        .filter(
+          (att: any) =>
+            att?.attribute_name !== undefined &&
+            att?.attribute_values?.length > 0
+        )
+        .map((att: any) => ({
+          attribute_name: att?.attribute_name,
+          attribute_values:
+            att?.attribute_values?.map(
+              (value: { attribute_value_name: any }) => ({
+                attribute_value_name: value?.attribute_value_name ?? undefined,
+              })
+            ) ?? [],
+        })),
+      specifications: specifications.map(
+        (spec: {
+          specification_name: any;
+          specification_details: any[];
+        }) => ({
+          specification_name: spec.specification_name,
+          specification_details: spec.specification_details.map(
+            (detail: {
+              specification_details_key: any;
+              specification_details_value: string;
+            }) => ({
+              specification_details_key: detail.specification_details_key,
+              specification_details_value: detail.specification_details_value,
+            })
+          ),
+        })
+      ),
+      barcode: requestData?.barcode ?? "",
+      barcode_image: requestData?.barcode_image ?? "",
+      short_description: requestData?.short_description ?? "",
+      description: requestData?.description ?? "",
+      thumbnail_image: thumbnail_image,
+      thumbnail_image_key,
+      additional_images,
+      product_price:
+        requestData?.product_price && parseFloat(requestData?.product_price),
+      product_discount_price:
+        requestData?.product_discount_price &&
+        parseFloat(requestData?.product_discount_price),
+      product_regular_price:
+        requestData?.product_regular_price &&
+        parseFloat(requestData?.product_regular_price),
+      product_quantity:
+        requestData?.product_quantity &&
+        parseInt(requestData?.product_quantity),
+      product_alert_quantity:
+        requestData?.product_alert_quantity &&
+        parseInt(requestData?.product_alert_quantity),
+      is_variation: requestData?.is_variation === "true",
+      product_warrenty: requestData?.product_warrenty ?? "",
+      product_return: requestData?.product_return ?? "",
+      meta_title: requestData?.meta_title ?? "",
+      meta_description: requestData?.meta_description ?? "",
+      meta_keywords:
+        typeof requestData?.meta_keywords === "string"
+          ? JSON.parse(requestData?.meta_keywords)
+          : requestData?.meta_keywords || [],
+      video_url: requestData?.video_url,
+      discount_show: requestData?.discount_show || "",
+      is_emi_available: requestData?.is_emi_available || false,
+      emi_starting_from: requestData?.emi_starting_from || 0,
+      emi_month: requestData?.emi_month || 0,
+      emi_amount: requestData?.emi_amount || 0,
+      one_year_warranty_price: requestData?.one_year_warranty_price || 0,
+      decent_care_price: requestData?.decent_care_price || 0,
+      frequently_bought_together: requestData?.frequently_bought_together
+        ? Array.isArray(requestData?.frequently_bought_together)
+          ? requestData?.frequently_bought_together
+          : [requestData?.frequently_bought_together]
+        : [],
+      buy_more_save_more: requestData?.buy_more_save_more
+        ? Array.isArray(requestData?.buy_more_save_more)
+          ? requestData?.buy_more_save_more.map((item: any) => ({
+            product_id: item?.product_id,
+            save_amount: item?.save_amount
+              ? parseFloat(item?.save_amount)
+              : null,
+          }))
+          : [
+            {
+              product_id: requestData?.buy_more_save_more?.product_id,
+              save_amount: requestData?.buy_more_save_more?.save_amount
+                ? parseFloat(requestData?.buy_more_save_more?.save_amount)
+                : null,
+            },
+          ]
+        : [],
+    };
+
+    // 🟢 Variations inside product
+    if (requestData?.showProductVariation == "true" && requestData?.variation_details) {
+      productData.variations = await Promise.all(
+        requestData.variation_details.map(async (variation: any) => {
+          const v_barcode = variation.variation_barcode || (await generateQRCode());
+          const v_barcode_image = await QRCode.toDataURL(v_barcode);
+
+          return {
+            variation_name: variation.variation_name,
+            variation_price: parseFloat(variation.variation_price),
+            variation_discount_price: variation.variation_discount_price
+              ? parseFloat(variation.variation_discount_price)
+              : null,
+            variation_buying_price: variation.variation_buying_price
+              ? parseFloat(variation.variation_buying_price)
+              : null,
+            variation_quantity: parseInt(variation.variation_quantity),
+            variation_alert_quantity: variation.variation_alert_quantity
+              ? parseInt(variation.variation_alert_quantity)
+              : null,
+            variation_barcode: v_barcode,
+            variation_barcode_image: v_barcode_image,
+            variation_image: variation.variation_image || null,
+            variation_image_key: variation.variation_image_key || null,
+            variation_sku: variation.variation_sku || null,
+          };
+        })
+      );
+    }
+
+    // Save to DB
+    const newProduct = await ProductModel.create(productData);
+
+    return sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Product created successfully!",
+      data: newProduct,
+    });
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
     next(error);
   }
 };
+
 
 // get all dashboard products
 const findAllDashboardProduct = catchAsync(async (req, res) => {

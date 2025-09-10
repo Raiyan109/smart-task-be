@@ -9,6 +9,20 @@ export interface buyMoreSaveMoreArray {
   save_amount?: number; // directly store saved amount OR calculate dynamically
 }
 
+export interface IVariationInProduct {
+  variation_name: string;
+  variation_price: number;
+  variation_discount_price?: number;
+  variation_buying_price?: number;
+  variation_quantity: number;
+  variation_alert_quantity?: number;
+  variation_barcode?: string;
+  variation_barcode_image?: string;
+  variation_image?: string;
+  variation_image_key?: string;
+  variation_sku?: string;
+}
+
 // interface specification_detailsArray {
 //   specification_details_id: Types.ObjectId | IFilterInterface;
 //   specification_details_value: string;
@@ -64,7 +78,13 @@ export interface IProductInterface {
   subcategory_id?: Types.ObjectId | ISubcategoryInterface;
   brand_id?: Types.ObjectId | IBrand;
   // filters?: filtersArray[];
+
+  attributes_details?: attributesArray[];
+  is_variation?: true | false;
   specifications?: specificationsArray[];
+  // variations embedded here 👇
+  variations?: IVariationInProduct[];
+
   barcode?: string;
   barcode_image?: string;
   short_description: string;
@@ -103,9 +123,6 @@ export interface IProductInterface {
   product_updated_by?: Types.ObjectId | IAdminInterface;
   video_url?: string;
   discount_show: ''; //'flat' | 'percent'
-
-  attributes_details?: attributesArray[];
-  is_variation?: true | false;
 
   is_emi_available?: boolean;
   emi_starting_from?: number;

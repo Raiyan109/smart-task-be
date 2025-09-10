@@ -1,6 +1,23 @@
 import { Schema, model } from "mongoose";
 import { IProductInterface } from "./product.interface";
 
+const variationSchema = new Schema(
+  {
+    variation_name: { type: String, required: true },
+    variation_price: { type: Number, required: true },
+    variation_discount_price: { type: Number },
+    variation_buying_price: { type: Number },
+    variation_quantity: { type: Number, required: true },
+    variation_alert_quantity: { type: Number },
+    variation_barcode: { type: String },
+    variation_barcode_image: { type: String },
+    variation_image: { type: String },
+    variation_image_key: { type: String },
+    variation_sku: { type: String },
+  },
+  { _id: false } // prevent auto _id for each variation
+);
+
 // Product Schema
 const productSchema = new Schema<IProductInterface>(
   {
@@ -66,6 +83,11 @@ const productSchema = new Schema<IProductInterface>(
         ],
       },
     ],
+    variations: [variationSchema], // 👈 embedded variations
+    is_variation: {
+      type: Boolean,
+      default: false, // Default value can be added
+    },
     // specifications: [
     //   {
     //     specification_id: {
@@ -137,10 +159,6 @@ const productSchema = new Schema<IProductInterface>(
     },
     product_alert_quantity: {
       type: Number,
-    },
-    is_variation: {
-      type: Boolean,
-      default: false, // Default value can be added
     },
     product_warrenty: {
       type: String,
