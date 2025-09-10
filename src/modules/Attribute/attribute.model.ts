@@ -43,7 +43,10 @@ const AttributeSchema = new mongoose.Schema<IAttribute>(
                 },
             },
         ],
-
+        web_filter_show: {
+            type: Boolean,
+            default: true
+        }
     },
     {
         timestamps: true,
