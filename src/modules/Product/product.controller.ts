@@ -163,11 +163,11 @@ const postProduct: RequestHandler = async (
               ) ?? [],
           })),
         specifications: specifications.map(
-          (spec: { specification_id: any; specification_details: any[] }) => ({
-            specification_id: spec.specification_id,
+          (spec: { specification_name: any; specification_details: any[] }) => ({
+            specification_name: spec.specification_name,
             specification_details: spec.specification_details.map(
-              (detail: { specification_details_id: any; specification_details_value: string }) => ({
-                specification_details_id: detail.specification_details_id,
+              (detail: { specification_details_key: any; specification_details_value: string }) => ({
+                specification_details_key: detail.specification_details_key,
                 specification_details_value: detail.specification_details_value,
               })
             ),

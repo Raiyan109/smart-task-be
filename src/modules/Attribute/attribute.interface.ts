@@ -14,4 +14,6 @@ export type IAttribute = {
         attribute_value_code?: string;
         attribute_value_status: "active" | "in-active";
     }[];
+
+    web_filter_show?: boolean;
 };
