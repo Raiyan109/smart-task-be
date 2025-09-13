@@ -21,7 +21,7 @@ const postAttributeServices = async (payload: IAttribute) => {
 
 //get all attributes info
 const getAllAttributeServices = async (queryParams: Record<string, unknown>) => {
-    const modelQuery = AttributeModel.find({}, { attribute_name: 1, attribute_status: 1, attribute_values: 1, category_id: 1 })
+    const modelQuery = AttributeModel.find({})
         .populate('category_id', 'category_name')
         .sort({ _id: 1 });
 
