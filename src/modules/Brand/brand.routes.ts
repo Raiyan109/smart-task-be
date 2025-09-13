@@ -28,7 +28,7 @@ router
     .delete(BrandController.deleteABrandInfo);
 
 //get single brand
-router.route("/:_id").get(findSingleBrand)
+router.route("/singleBrand/:_id").get(findSingleBrand)
 
 // get all brand in dashboard
 router.route("/dashboard").get(BrandController.findAllDashboardBrands);
