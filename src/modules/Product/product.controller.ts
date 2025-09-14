@@ -865,7 +865,8 @@ const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction
 
 // get trending products
 const findTrendingProducts = catchAsync(async (req, res, next: NextFunction) => {
-  const product = await ProductServices.findTrendingProductsServices();
+  const offerProducts = req.activeOffers as IOfferProducts[];
+  const product = await ProductServices.findTrendingProductsServices(offerProducts);
 
   if (!product || product.products.length === 0) {
     return sendResponse(res, {

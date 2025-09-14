@@ -1153,7 +1153,7 @@ const findRecentlyAddedProductsServices = async (offerProducts?: IOfferProducts[
   return { products: productsWithTag, totalCount: productsWithTag.length };
 }
 
-const findTrendingProductsServices = async () => {
+const findTrendingProductsServices = async (offerProducts?: IOfferProducts[]) => {
   // Step 1: Get 1 most popular product (if available)
   const mostPopular = await ProductModel.findOne({
     product_status: 'active',
@@ -1173,9 +1173,25 @@ const findTrendingProductsServices = async () => {
     .lean();
 
   // Step 3: Add tags
+  // const allProducts = [
+  //   ...(mostPopular ? [{ ...mostPopular, product_tag: getSingleProductTag(mostPopular) }] : []),
+  //   ...otherProducts.map(p => ({ ...p, product_tag: getSingleProductTag(p) }))
+  // ];
   const allProducts = [
-    ...(mostPopular ? [{ ...mostPopular, product_tag: getSingleProductTag(mostPopular) }] : []),
-    ...otherProducts.map(p => ({ ...p, product_tag: getSingleProductTag(p) }))
+    ...(mostPopular
+      ? [
+        {
+          ...mostPopular,
+          ...getProductEffectivePrices(mostPopular, offerProducts || []), // 👈 OVERRIDE PRICES HERE
+          product_tag: getSingleProductTag(mostPopular),
+        },
+      ]
+      : []),
+    ...otherProducts.map(product => ({
+      ...product,
+      ...getProductEffectivePrices(product, offerProducts || []), // 👈 OVERRIDE PRICES HERE
+      product_tag: getSingleProductTag(product),
+    })),
   ];
 
   return { products: allProducts, totalCount: allProducts.length };
