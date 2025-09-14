@@ -2,7 +2,7 @@ import mongoose, { Schema } from 'mongoose';
 import { IOffer } from './offer.interface';
 
 // Define the sub-schema for offer_products
-const OfferProductSchema = new Schema(
+const OfferProductsSchema = new Schema(
     {
         product_id: {
             type: Schema.Types.ObjectId,
@@ -49,14 +49,14 @@ const OfferSchema = new Schema<IOffer>(
         offer_image_key: {
             type: String,
         },
-        offer_product: {
-            type: OfferProductSchema,
-            required: true,
-        },
-        // offer_products: {
-        //     type: [OfferProductsSchema],
+        // offer_product: {
+        //     type: OfferProductSchema,
         //     required: true,
         // },
+        offer_products: {
+            type: [OfferProductsSchema],
+            required: true,
+        },
         offer_publisher_id: {
             type: Schema.Types.ObjectId,
             ref: 'admins',
