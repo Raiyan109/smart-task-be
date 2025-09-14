@@ -2,7 +2,7 @@
 import mongoose, { PipelineStage } from "mongoose";
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
-import { additionalImagesArray, attributesArray, IProductInterface, productSearchableField } from "./product.interface";
+import { additionalImagesArray, attributesArray, IProductInterface, productSearchableField, specificationsArray } from "./product.interface";
 import ProductModel from "./product.model";
 import VariationModel from "../Variation/variation.model";
 import { getSingleProductTag } from "./product.utils";
@@ -882,8 +882,8 @@ const findSingleProductServices = async (id: string) => {
     .populate('brand_id', 'brand_name brand_slug')
     .populate("frequently_bought_together", "product_name product_price product_discount_price thumbnail_image")
     .populate("frequently_bought_together", "product_name product_price product_discount_price thumbnail_image")
-    .populate('specifications.specification_id')
-    .populate('specifications.specification_details.specification_details_id')
+    // .populate('specifications.specification_id')
+    // .populate('specifications.specification_details.specification_details_id')
     // .populate('subcategory_id')
     .select("-__v")
     .lean(); // Use .lean() to return a plain JavaScript object
@@ -902,23 +902,23 @@ const findSingleProductServices = async (id: string) => {
   // Specifications formatting
   if (product?.specifications && product?.specifications.length > 0) {
     const formattedSpecifications = product.specifications
-      .sort(
-        (a, b) =>
-          (a.specification_id as ISpecificationInterface).specification_serial -
-          (b.specification_id as ISpecificationInterface).specification_serial
-      )
+      // .sort(
+      //   (a, b) =>
+      //     (a.specification_id as ISpecificationInterface).specification_serial -
+      //     (b.specification_id as ISpecificationInterface).specification_serial
+      // )
       .map(spec => ({
-        title: (spec.specification_id as ISpecificationInterface).specification_name,
-        serial: (spec.specification_id as ISpecificationInterface).specification_serial,
+        title: spec.specification_name,
+        // serial: (spec.specification_name as ISpecificationInterface).specification_serial,
         items: spec.specification_details
-          .sort(
-            (a, b) =>
-              (a.specification_details_id as IFilterInterface).filter_serial -
-              (b.specification_details_id as IFilterInterface).filter_serial
-          )
+          // .sort(
+          //   (a, b) =>
+          //     (a.specification_details_id as IFilterInterface).filter_serial -
+          //     (b.specification_details_id as IFilterInterface).filter_serial
+          // )
           .map(detail => ({
-            label: (detail.specification_details_id as IFilterInterface).filter_name,
-            serial: (detail.specification_details_id as IFilterInterface).filter_serial,
+            label: detail.specification_details_key,
+            // serial: (detail.specification_details_id as IFilterInterface).filter_serial,
             value: detail.specification_details_value,
           })),
       }));

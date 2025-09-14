@@ -38,12 +38,12 @@ export interface IVariationInProduct {
 //   // child_filter_id: Types.ObjectId | IChild_FilterInterface;
 // }
 
-interface specification_detailsArray {
+export interface specification_detailsArray {
   specification_details_key: string;
   specification_details_value: string;
 }
 
-interface specificationsArray {
+export interface specificationsArray {
   specification_name: string;
   specification_details: specification_detailsArray[];
 }
