@@ -14,17 +14,27 @@ const createOfferServices = async (offer: IOffer) => {
 };
 
 const findAllOfferServices = async () => {
-    const result = await OfferModel.find({}).populate('offer_product.product_id')
+    const result = await OfferModel.find({})
+        .populate({
+            path: 'offer_products.product_id',
+            select: 'product_name product_price product_discount_price product_quantity thumbnail_image product_slug category_id createdAt attributes_details is_variation', // Fields from Product
+            populate: {
+                path: 'category_id',
+                select: 'category_name category_slug', // Only needed category fields
+                model: 'categories',
+            },
+        })
+        .exec();
     return result
 }
 
 const findWeekdayOfferServices = async () => {
-    const result = await OfferModel.find({}).populate('offer_product.product_id')
+    const result = await OfferModel.find({}).populate('offer_products.product_id')
     return result
 }
 
 const findDashboardOfferServices = async (queryParams: Record<string, unknown>) => {
-    const modelQuery = OfferModel.find({}).sort({ _id: 1 }).populate('offer_product.product_id')
+    const modelQuery = OfferModel.find({}).sort({ _id: 1 }).populate('offer_products.product_id')
 
     const query = new QueryBuilder(modelQuery, queryParams)
         .search(['offer_title', 'offer_label']) // Provide searchable fields
@@ -45,7 +55,7 @@ const findSingleOfferServices = async (id: string) => {
     const offer = await OfferModel.findOne({
         offer_slug: id,
         offer_status: { $in: ['active'] }
-    }).populate('offer_product.product_id')
+    }).populate('offer_products.product_id')
         .select("-__v")
         .lean(); // Use .lean() to return a plain JavaScript object
 
@@ -58,7 +68,7 @@ const findSingleOfferServices = async (id: string) => {
 
 // get offers by IDs (cart)
 const findOffersByIdsServices = async (ids: Array<string>) => {
-    const offers = await OfferModel.find({ _id: { $in: ids } }).populate('offer_product.product_id')
+    const offers = await OfferModel.find({ _id: { $in: ids } }).populate('offer_products.product_id')
     return offers
 }
 

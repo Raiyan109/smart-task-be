@@ -20,7 +20,7 @@ const createOffer = catchAsync(async (req: Request, res: Response, next: NextFun
             // Parse offer_product (it's sent as stringified JSON)
             let parsedOfferProducts;
             try {
-                parsedOfferProducts = JSON.parse(requestData.offer_product);
+                parsedOfferProducts = JSON.parse(requestData.offer_products);
             } catch (err) {
                 throw new AppError(httpStatus.BAD_REQUEST, "Invalid offer_product format. Must be a valid JSON array.");
             }
@@ -41,7 +41,7 @@ const createOffer = catchAsync(async (req: Request, res: Response, next: NextFun
             // Construct offer data object
             const offerData: IOffer = {
                 ...requestData,
-                offer_product: parsedOfferProducts,
+                offer_products: parsedOfferProducts,
                 offer_image,
                 offer_image_key,
                 offer_slug: offer_slug,
