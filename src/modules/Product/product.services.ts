@@ -8,6 +8,8 @@ import VariationModel from "../Variation/variation.model";
 import { getSingleProductTag } from "./product.utils";
 import { ISpecificationInterface } from "../Specification/specification.interface";
 import { IFilterInterface } from "../Filter/filter.interface";
+import { IOfferProducts } from "../Offer/offer.interface";
+import { getProductEffectivePrices } from "../../utils/productPriceUtils";
 
 
 // Create A Product
@@ -23,7 +25,7 @@ const postProductServices = async (
 };
 
 // get all dashboard products
-export const findAllDashboardProductServices = async (queryParams: Record<string, unknown>) => {
+const findAllDashboardProductServices = async (queryParams: Record<string, unknown>) => {
   const searchTerm = queryParams?.searchTerm as string;
   const category_name = queryParams?.category_name as string;
   const subcategory_name = queryParams?.subcategory_name as string;
@@ -298,7 +300,7 @@ const findSearchProductServices = async (
 };
 
 // get products by category
-export const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
+const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
   const {
     slug,
     availability,
@@ -570,7 +572,7 @@ export const findProductsByCategoryServices = async (queryParams: Record<string,
 };
 
 // get products by subcategory
-export const findProductsBySubcategoryServices = async (queryParams: Record<string, any>) => {
+const findProductsBySubcategoryServices = async (queryParams: Record<string, any>) => {
   const {
     slug,
     availability,
@@ -1106,16 +1108,33 @@ const findBestDealProductsServices = async () => {
 };
 
 // recently added products
-const findRecentlyAddedProductsServices = async () => {
+const findRecentlyAddedProductsServices = async (offerProducts?: IOfferProducts[]) => {
   const recentProducts = await ProductModel.find({ product_status: 'active' })
     .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation createdAt discount_show product_quantity')
     .sort({ createdAt: -1 })
     .limit(10)
     .lean();
 
+  // const productsWithTag = recentProducts.map(product => {
+  //   let tag = getSingleProductTag(product);
+  //   return { ...product, product_tag: tag };
+  // });
+
   const productsWithTag = recentProducts.map(product => {
-    let tag = getSingleProductTag(product);
-    return { ...product, product_tag: tag };
+    // If offerProducts are passed, apply dynamic pricing
+    const { product_price, product_discount_price } = getProductEffectivePrices(
+      product,
+      offerProducts || [] // ← fallback to empty array if none provided
+    );
+
+    const tag = getSingleProductTag(product); // ← your existing tag logic
+
+    return {
+      ...product,
+      product_price,
+      product_discount_price,
+      product_tag: tag,
+    };
   });
 
   return { products: productsWithTag, totalCount: productsWithTag.length };
@@ -1216,7 +1235,7 @@ const updateProductServices = async (
 
 
 // Delete a Product
-export const deleteProductServices = async (
+const deleteProductServices = async (
   _id: string,
   thumbnail_image_key: string,
   additional_images: additionalImagesArray[],

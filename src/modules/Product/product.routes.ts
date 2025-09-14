@@ -2,6 +2,7 @@ import express from "express";
 import { ProductControllers } from "./product.controller";
 import { FileUploadHelper } from "../../helpers/FileUploadHelper";
 import { auth } from "../../middlewares/auth";
+import { loadActiveOffers } from "../../middlewares/loadActiveOffers";
 
 const router = express.Router();
 
@@ -31,7 +32,7 @@ router.route('/single-product/:id').get(ProductControllers.findSingleProduct)
 
 // get home page products
 router.route('/best-deals').get(ProductControllers.findBestDealProducts)
-router.route('/recently').get(ProductControllers.findRecentlyAddedProducts)
+router.route('/recently').get(loadActiveOffers, ProductControllers.findRecentlyAddedProducts)
 router.route('/trending').get(ProductControllers.findTrendingProducts)
 
 router.route('/bulk-status').patch(ProductControllers.statusBulkUpdate)
