@@ -14,6 +14,7 @@ import sendResponse from "../../utils/sendResponse";
 import catchAsync from "../../utils/catchAsync";
 import VariationModel from "../Variation/variation.model";
 import { IVariationInterface } from "../Variation/variation.interface";
+import { IOfferProducts } from "../Offer/offer.interface";
 
 
 // Path to the upload folder
@@ -834,12 +835,13 @@ const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => 
   });
 });
 
-// get best deals products
+// get recently added products
 const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction) => {
-
+  // ✅ req.activeOffers is already populated by middleware!
+  const offerProducts = req.activeOffers as IOfferProducts[]; // Type assertion
 
   // Step 1: Fetch product using the service
-  const product = await ProductServices.findRecentlyAddedProductsServices();
+  const product = await ProductServices.findRecentlyAddedProductsServices(offerProducts);
 
   // Step 2: Check if no data is found
   if (!product) {
