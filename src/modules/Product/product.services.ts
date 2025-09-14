@@ -1059,7 +1059,7 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
 };
 
 // best deals products
-const findBestDealProductsServices = async () => {
+const findBestDealProductsServices = async (offerProducts?: IOfferProducts[]) => {
   // Use aggregation to sort by discount amount
   const products = await ProductModel.aggregate([
     { $match: { product_status: 'active' } },
@@ -1098,13 +1098,26 @@ const findBestDealProductsServices = async () => {
     { $limit: 10 }
   ]);
 
-  console.log('products from service >>>>>>>>>', products);
-  // Step 2: Return products and total count
+  // Step 2: Apply offer-based price overrides if active offers exist
+  const productsWithEffectivePrices = products.map(product => {
+    const { product_price, product_discount_price } = getProductEffectivePrices(
+      product, // ← The product doc from aggregation
+      offerProducts || [] // ← Pass active offers from middleware
+    );
+
+    return {
+      ...product,
+      product_price,
+      product_discount_price,
+    };
+  });
+
+  // Return products and total count
   const totalCount = await ProductModel.countDocuments({
     product_discount_price: { $ne: null },
   });
 
-  return { products, totalCount };
+  return { products: productsWithEffectivePrices, totalCount };
 };
 
 // recently added products

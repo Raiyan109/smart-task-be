@@ -31,9 +31,9 @@ router.route('/dashboard/:productId').get(ProductControllers.findSingleDashboard
 router.route('/single-product/:id').get(ProductControllers.findSingleProduct)
 
 // get home page products
-router.route('/best-deals').get(ProductControllers.findBestDealProducts)
+router.route('/best-deals').get(loadActiveOffers, ProductControllers.findBestDealProducts)
 router.route('/recently').get(loadActiveOffers, ProductControllers.findRecentlyAddedProducts)
-router.route('/trending').get(ProductControllers.findTrendingProducts)
+router.route('/trending').get(loadActiveOffers, ProductControllers.findTrendingProducts)
 
 router.route('/bulk-status').patch(ProductControllers.statusBulkUpdate)
 
