@@ -14,7 +14,7 @@ router
     .patch(auth('admin'), FileUploadHelper.ImageUpload.any(), ProductControllers.updateProduct)
     .delete(auth('admin'), ProductControllers.deleteProduct);
 
-router.route('/search').get(ProductControllers.findSearchProduct)
+router.route('/search').get(loadActiveOffers, ProductControllers.findSearchProduct)
 router.route('/dashboard').get(auth('admin'), ProductControllers.findAllDashboardProduct)
 
 // get products by category

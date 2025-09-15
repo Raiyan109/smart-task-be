@@ -665,8 +665,8 @@ const findAllProduct = catchAsync(async (req, res, next: NextFunction) => {
 
 const findSearchProduct = catchAsync(async (req, res, next: NextFunction) => {
   const query = req.query;
-
-  const { products, totalCount } = await ProductServices.findSearchProductServices(query);
+const offerProducts = req.activeOffers as IOfferProducts[];
+  const { products, totalCount } = await ProductServices.findSearchProductServices(query, offerProducts);
 
   return sendResponse(res, {
     success: true,

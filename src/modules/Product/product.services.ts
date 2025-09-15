@@ -248,7 +248,8 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
 
 // get all active products for search
 const findSearchProductServices = async (
-  queryParams: Record<string, unknown>
+  queryParams: Record<string, unknown>,
+  offerProducts?: IOfferProducts[]
 ): Promise<any> => {
   const { query } = queryParams;
 
@@ -282,6 +283,21 @@ const findSearchProductServices = async (
           product_discount_price = cheapestVariation.variation_discount_price || 0;
         }
       }
+
+      // ✅ NEW: APPLY OFFER DISCOUNT ON TOP OF THE PRICE YOU JUST COMPUTED
+      // We treat the computed (product_price, product_discount_price) as a "product" object
+      const effective = getProductEffectivePrices(
+        {
+          _id: product._id,
+          product_price,
+          product_discount_price,
+        },
+        offerProducts || []
+      );
+
+      // Override with final effective prices — everything else remains untouched
+      product_price = effective.product_price;
+      product_discount_price = effective.product_discount_price;
 
       return {
         product_name: product.product_name,
