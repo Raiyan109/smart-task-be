@@ -1059,7 +1059,7 @@ const findProductsByIdsServices = async (items: Array<{ product_id: string; vari
 };
 
 // best deals products
-const findBestDealProductsServices = async () => {
+const findBestDealProductsServices = async (offerProducts?: IOfferProducts[]) => {
   // Use aggregation to sort by discount amount
   const products = await ProductModel.aggregate([
     { $match: { product_status: 'active' } },
@@ -1098,13 +1098,26 @@ const findBestDealProductsServices = async () => {
     { $limit: 10 }
   ]);
 
-  console.log('products from service >>>>>>>>>', products);
-  // Step 2: Return products and total count
+  // Step 2: Apply offer-based price overrides if active offers exist
+  const productsWithEffectivePrices = products.map(product => {
+    const { product_price, product_discount_price } = getProductEffectivePrices(
+      product, // ← The product doc from aggregation
+      offerProducts || [] // ← Pass active offers from middleware
+    );
+
+    return {
+      ...product,
+      product_price,
+      product_discount_price,
+    };
+  });
+
+  // Return products and total count
   const totalCount = await ProductModel.countDocuments({
     product_discount_price: { $ne: null },
   });
 
-  return { products, totalCount };
+  return { products: productsWithEffectivePrices, totalCount };
 };
 
 // recently added products
@@ -1140,7 +1153,7 @@ const findRecentlyAddedProductsServices = async (offerProducts?: IOfferProducts[
   return { products: productsWithTag, totalCount: productsWithTag.length };
 }
 
-const findTrendingProductsServices = async () => {
+const findTrendingProductsServices = async (offerProducts?: IOfferProducts[]) => {
   // Step 1: Get 1 most popular product (if available)
   const mostPopular = await ProductModel.findOne({
     product_status: 'active',
@@ -1160,9 +1173,25 @@ const findTrendingProductsServices = async () => {
     .lean();
 
   // Step 3: Add tags
+  // const allProducts = [
+  //   ...(mostPopular ? [{ ...mostPopular, product_tag: getSingleProductTag(mostPopular) }] : []),
+  //   ...otherProducts.map(p => ({ ...p, product_tag: getSingleProductTag(p) }))
+  // ];
   const allProducts = [
-    ...(mostPopular ? [{ ...mostPopular, product_tag: getSingleProductTag(mostPopular) }] : []),
-    ...otherProducts.map(p => ({ ...p, product_tag: getSingleProductTag(p) }))
+    ...(mostPopular
+      ? [
+        {
+          ...mostPopular,
+          ...getProductEffectivePrices(mostPopular, offerProducts || []), // 👈 OVERRIDE PRICES HERE
+          product_tag: getSingleProductTag(mostPopular),
+        },
+      ]
+      : []),
+    ...otherProducts.map(product => ({
+      ...product,
+      ...getProductEffectivePrices(product, offerProducts || []), // 👈 OVERRIDE PRICES HERE
+      product_tag: getSingleProductTag(product),
+    })),
   ];
 
   return { products: allProducts, totalCount: allProducts.length };

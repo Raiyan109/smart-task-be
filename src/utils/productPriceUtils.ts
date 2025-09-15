@@ -8,9 +8,6 @@ export const getProductEffectivePrices = (product: IProductInterface, offerProdu
     let finalPrice = product.product_price || 0;
     let finalDiscountPrice = product.product_discount_price || 0;
 
-    console.log('finalPrice getProductEffectivePrices >>>>>>>>>', finalPrice);
-    console.log('finalDiscountPrice getProductEffectivePrices >>>>>>>>>', finalDiscountPrice);
-
     // Find if this product is in any active offer
     const offerProduct = offerProducts.find(
         op => op.product_id?._id?.toString() === product._id?.toString()

@@ -9,13 +9,14 @@ const router = express.Router();
 router.route("/")
     .get(OfferController.findAllOffer)
     .post(FileUploadHelper.ImageUpload.fields([{ name: "offer_image", maxCount: 1 }]), OfferController.createOffer)
-// .patch(FileUploadHelper.ImageUpload.fields([
-//     { name: "offer_image", maxCount: 1 },
-// ]),
-//     OfferController.updateOffer)
-// .delete(OfferController.deleteOfferInfo)
+    .patch(FileUploadHelper.ImageUpload.fields([
+        { name: "offer_image", maxCount: 1 },
+    ]),
+        OfferController.updateOffer)
 
-// router.route('/:_id').delete(OfferController.deleteOfferInfo)
+router
+    .route("/delete/:id")
+    .delete(OfferController.deleteOffer);
 
 // get all active inactive category for dashboard
 router.route("/dashboard").get(OfferController.findDashboardOffer)
