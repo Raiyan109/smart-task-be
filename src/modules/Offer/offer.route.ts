@@ -13,9 +13,10 @@ router.route("/")
         { name: "offer_image", maxCount: 1 },
     ]),
         OfferController.updateOffer)
-// .delete(OfferController.deleteOfferInfo)
 
-// router.route('/:_id').delete(OfferController.deleteOfferInfo)
+router
+    .route("/delete/:id")
+    .delete(OfferController.deleteOffer);
 
 // get all active inactive category for dashboard
 router.route("/dashboard").get(OfferController.findDashboardOffer)

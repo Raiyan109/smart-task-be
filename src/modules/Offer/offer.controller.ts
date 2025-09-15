@@ -134,7 +134,7 @@ const findDashboardOffer = catchAsync(async (req, res, next: NextFunction) => {
 
 
     // Step 1: Fetch products using the service
-    const {offers, totalCount} = await OfferServices.findDashboardOfferServices(query);
+    const { offers, totalCount } = await OfferServices.findDashboardOfferServices(query);
 
     //console.log(products.length);
 
@@ -214,101 +214,130 @@ const findOffersByIds = catchAsync(async (req, res, next: NextFunction) => {
 });
 
 export const updateOffer = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+    req: Request,
+    res: Response,
+    next: NextFunction
 ): Promise<void> => {
-  try {
-    const requestData = req.body;
-    const offerId = requestData?._id;
+    try {
+        const requestData = req.body;
+        const offerId = requestData?._id;
 
-    if (!offerId) {
-      throw new AppError(httpStatus.BAD_REQUEST, "_id is required to update offer");
-    }
-
-    // Find existing offer
-    const existingOffer = await OfferServices.updateOfferServices({} as any, offerId); // just to check existence
-    if (!existingOffer) {
-      throw new AppError(httpStatus.NOT_FOUND, "Offer not found");
-    }
-
-    // Handle offer title & slug
-    let offer_slug = existingOffer.offer_slug;
-    if (requestData?.offer_title && requestData.offer_title !== existingOffer.offer_title) {
-    //   const slugBase = slugify(requestData.offer_title);
-    //   let counter = 1;
-    //   offer_slug = slugBase;
-
-    //   while (await OfferModel.findOne({ offer_slug, _id: { $ne: offerId } })) {
-    //     offer_slug = `${slugBase}-${counter}`;
-    //     counter++;
-    //   }
-    }
-
-    // Parse offer_products if provided
-    let parsedOfferProducts: IOffer['offer_products'] | undefined;
-    if (requestData?.offer_products) {
-      try {
-        parsedOfferProducts = JSON.parse(requestData.offer_products);
-        if (!Array.isArray(parsedOfferProducts)) {
-          throw new Error("Must be array");
+        if (!offerId) {
+            throw new AppError(httpStatus.BAD_REQUEST, "_id is required to update offer");
         }
-      } catch (err) {
-        throw new AppError(httpStatus.BAD_REQUEST, "Invalid offer_products format. Must be a valid JSON array.");
-      }
+
+        // Find existing offer
+        const existingOffer = await OfferServices.updateOfferServices({} as any, offerId); // just to check existence
+        if (!existingOffer) {
+            throw new AppError(httpStatus.NOT_FOUND, "Offer not found");
+        }
+
+        // Handle offer title & slug
+        let offer_slug = existingOffer.offer_slug;
+        if (requestData?.offer_title && requestData.offer_title !== existingOffer.offer_title) {
+            //   const slugBase = slugify(requestData.offer_title);
+            //   let counter = 1;
+            //   offer_slug = slugBase;
+
+            //   while (await OfferModel.findOne({ offer_slug, _id: { $ne: offerId } })) {
+            //     offer_slug = `${slugBase}-${counter}`;
+            //     counter++;
+            //   }
+        }
+
+        // Parse offer_products if provided
+        let parsedOfferProducts: IOffer['offer_products'] | undefined;
+        if (requestData?.offer_products) {
+            try {
+                parsedOfferProducts = JSON.parse(requestData.offer_products);
+                if (!Array.isArray(parsedOfferProducts)) {
+                    throw new Error("Must be array");
+                }
+            } catch (err) {
+                throw new AppError(httpStatus.BAD_REQUEST, "Invalid offer_products format. Must be a valid JSON array.");
+            }
+        }
+
+        // Handle image upload
+        let offer_image = existingOffer.offer_image;
+        let offer_image_key = existingOffer.offer_image_key;
+
+        if (req.files && "offer_image" in req.files) {
+            const offerImage = req.files["offer_image"][0];
+            const uploadResult = await FileUploadHelper.uploadToSpaces(offerImage);
+            offer_image = uploadResult?.Location;
+            offer_image_key = uploadResult?.Key;
+
+            // Cleanup temp file
+            //   if (fs.existsSync(offerImage.path)) {
+            //     fs.unlinkSync(offerImage.path);
+            //   }
+
+            // Delete old image if exists
+            if (existingOffer.offer_image_key) {
+                await FileUploadHelper.deleteFromSpaces(existingOffer.offer_image_key);
+            }
+        }
+
+        // Build update data
+        const updateData: Partial<IOffer> = {
+            ...requestData,
+            offer_slug,
+            offer_products: parsedOfferProducts || existingOffer.offer_products,
+            offer_image,
+            offer_image_key,
+            // Optional: Set updated_by if you have auth middleware
+            // offer_updated_by: req.user?._id,
+        };
+
+        // Remove _id from updateData to avoid accidental overwrite
+        delete updateData._id;
+
+        // Call service
+        const result = await OfferServices.updateOfferServices(updateData, offerId);
+
+        if (result) {
+            return sendResponse<IOffer>(res, {
+                statusCode: httpStatus.OK,
+                success: true,
+                message: "Offer Updated Successfully!",
+                data: result,
+            });
+        } else {
+            throw new AppError(httpStatus.BAD_REQUEST, "Offer Update Failed!");
+        }
+    } catch (error: any) {
+        next(error);
     }
+};
 
-    // Handle image upload
-    let offer_image = existingOffer.offer_image;
-    let offer_image_key = existingOffer.offer_image_key;
+export const deleteOffer = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
+    try {
+        const { id } = req.params;
 
-    if (req.files && "offer_image" in req.files) {
-      const offerImage = req.files["offer_image"][0];
-      const uploadResult = await FileUploadHelper.uploadToSpaces(offerImage);
-      offer_image = uploadResult?.Location;
-      offer_image_key = uploadResult?.Key;
+        if (!id) {
+            throw new AppError(httpStatus.BAD_REQUEST, "Offer ID is required");
+        }
 
-      // Cleanup temp file
-    //   if (fs.existsSync(offerImage.path)) {
-    //     fs.unlinkSync(offerImage.path);
-    //   }
+        const deletedOffer = await OfferServices.deleteOfferServices(id);
 
-      // Delete old image if exists
-      if (existingOffer.offer_image_key) {
-        await FileUploadHelper.deleteFromSpaces(existingOffer.offer_image_key);
-      }
+        if (!deletedOffer) {
+            throw new AppError(httpStatus.NOT_FOUND, "Offer not found or already deleted");
+        }
+
+        return sendResponse<IOffer>(res, {
+            statusCode: httpStatus.OK,
+            success: true,
+            message: "Offer Deleted Successfully!",
+            data: deletedOffer, // optional — you can omit data if preferred
+        });
+    } catch (error: any) {
+        next(error);
     }
-
-    // Build update data
-    const updateData: Partial<IOffer> = {
-      ...requestData,
-      offer_slug,
-      offer_products: parsedOfferProducts || existingOffer.offer_products,
-      offer_image,
-      offer_image_key,
-      // Optional: Set updated_by if you have auth middleware
-      // offer_updated_by: req.user?._id,
-    };
-
-    // Remove _id from updateData to avoid accidental overwrite
-    delete updateData._id;
-
-    // Call service
-    const result = await OfferServices.updateOfferServices(updateData, offerId);
-
-    if (result) {
-      return sendResponse<IOffer>(res, {
-        statusCode: httpStatus.OK,
-        success: true,
-        message: "Offer Updated Successfully!",
-        data: result,
-      });
-    } else {
-      throw new AppError(httpStatus.BAD_REQUEST, "Offer Update Failed!");
-    }
-  } catch (error: any) {
-    next(error);
-  }
 };
 
 export const OfferController = {
@@ -319,4 +348,5 @@ export const OfferController = {
     findOffersByIds,
     findAllOffer,
     updateOffer,
+    deleteOffer,
 }

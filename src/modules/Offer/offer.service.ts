@@ -1,5 +1,6 @@
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
+import { FileUploadHelper } from "../../helpers/FileUploadHelper";
 import { generateUniqueSlug } from "../Product/product.constant";
 import { IOffer } from "./offer.interface";
 import { OfferModel } from "./offer.model";
@@ -96,7 +97,24 @@ const updateOfferServices = async (
     return updatedOffer;
 };
 
+const deleteOfferServices = async (
+    _id: string
+): Promise<IOffer | null> => {
+    const existingOffer = await OfferModel.findById(_id);
+    if (!existingOffer) {
+        throw new AppError(httpStatus.NOT_FOUND, "Offer not found");
+    }
 
+    // Delete associated image from storage if exists
+    if (existingOffer.offer_image_key) {
+        await FileUploadHelper.deleteFromSpaces(existingOffer.offer_image_key);
+    }
+
+    // Perform deletion
+    const deletedOffer = await OfferModel.findByIdAndDelete(_id);
+
+    return deletedOffer;
+};
 
 export const OfferServices = {
     createOfferServices,
@@ -106,4 +124,5 @@ export const OfferServices = {
     findOffersByIdsServices,
     findAllOfferServices,
     updateOfferServices,
+    deleteOfferServices,
 }
