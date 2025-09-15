@@ -248,7 +248,8 @@ const findAllProductServices = async (queryParams: Record<string, unknown>): Pro
 
 // get all active products for search
 const findSearchProductServices = async (
-  queryParams: Record<string, unknown>
+  queryParams: Record<string, unknown>,
+  offerProducts?: IOfferProducts[]
 ): Promise<any> => {
   const { query } = queryParams;
 
@@ -282,6 +283,21 @@ const findSearchProductServices = async (
           product_discount_price = cheapestVariation.variation_discount_price || 0;
         }
       }
+
+      // ✅ NEW: APPLY OFFER DISCOUNT ON TOP OF THE PRICE YOU JUST COMPUTED
+      // We treat the computed (product_price, product_discount_price) as a "product" object
+      const effective = getProductEffectivePrices(
+        {
+          _id: product._id,
+          product_price,
+          product_discount_price,
+        },
+        offerProducts || []
+      );
+
+      // Override with final effective prices — everything else remains untouched
+      product_price = effective.product_price;
+      product_discount_price = effective.product_discount_price;
 
       return {
         product_name: product.product_name,
@@ -852,8 +868,7 @@ const findSingleDashboardProductServices = async (productId: string) => {
 }
 
 // get single product
-const findSingleProductServices = async (id: string) => {
-  console.log('id from findSingleProduct service >>>>>>>>>', id);
+const findSingleProductServices = async (id: string, offerProducts?: IOfferProducts[]) => {
   const product = await ProductModel.findOne({
     product_slug: id,
     product_status: { $in: 'active' } // Ensure the product is active or temporarily inactive
@@ -928,7 +943,6 @@ const findSingleProductServices = async (id: string) => {
     product.specifications = formattedSpecifications as any; // cast because shape changed
   }
 
-
   // Find related products from the same category (excluding the current product)
   const relatedProducts = await ProductModel.find({
     category_id: product.category_id._id,
@@ -945,7 +959,20 @@ const findSingleProductServices = async (id: string) => {
     .select("-__v")
     .lean();
 
+  const { product_price: effectivePrice, product_discount_price: effectiveDiscountPrice } = getProductEffectivePrices(
+    product, // ← product object from DB
+    offerProducts || [] // ← active offers from middleware
+  );
+  // Override the product's original prices with effective ones
+  product.product_price = effectivePrice;
+  product.product_discount_price = effectiveDiscountPrice;
+
   let discountPercentage = 0;
+  if (product.product_discount_price && product.product_price) {
+    discountPercentage = Math.round(
+      (((product.product_price - product.product_discount_price) / product.product_price) * 100)
+    );
+  }
 
   if (product?.is_variation) {
     const variations = await VariationModel.find({
@@ -962,15 +989,43 @@ const findSingleProductServices = async (id: string) => {
       .lean();
 
     const variationsWithDiscount = variations.map(variation => {
-      const price = variation.variation_price;
-      const discountPrice = variation.variation_discount_price;
 
+      // ✅ ALSO APPLY OFFER DISCOUNT TO EACH VARIATION!
+      const variationAsProduct = {
+        _id: variation._id,
+        product_price: variation.variation_price,
+        product_discount_price: variation.variation_discount_price,
+      };
 
-      if (price && discountPrice) {
-        discountPercentage = Math.round(((price - discountPrice) / price) * 100);
+      const { product_price: varEffectivePrice, product_discount_price: varEffectiveDiscountPrice } = getProductEffectivePrices(
+        variationAsProduct,
+        offerProducts || []
+      );
+
+      // Override variation prices
+      variation.variation_price = varEffectivePrice;
+      variation.variation_discount_price = varEffectiveDiscountPrice;
+
+      // Recalculate variation discount percentage
+      let varDiscountPct = 0;
+      if (varEffectiveDiscountPrice && varEffectivePrice) {
+        varDiscountPct = Math.round(
+          ((varEffectivePrice - varEffectiveDiscountPrice) / varEffectivePrice) * 100
+        );
       }
 
-      return { ...variation };
+      // const price = variation.variation_price;
+      // const discountPrice = variation.variation_discount_price;
+
+
+      // if (price && discountPrice) {
+      //   discountPercentage = Math.round(((price - discountPrice) / price) * 100);
+      // }
+
+      return {
+        ...variation,
+        discount_percentage: varDiscountPct,
+      };
     });
     return { ...product, variations: variationsWithDiscount, discount_percentage: discountPercentage > 0 ? discountPercentage : 0 };
   } else {

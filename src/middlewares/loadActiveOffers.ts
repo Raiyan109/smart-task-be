@@ -13,7 +13,7 @@ export const loadActiveOffers = async (req: Request, res: Response, next: NextFu
             offer_end_date: { $gte: now },   // ends today or later
         })
             .populate('offer_products.product_id', 'product_name product_price product_discount_price product_quantity')
-            .select('offer_products'); // Only need offer_products array
+            .select('offer_products offer_start_date offer_end_date'); // Only need offer_products array
 
         // Flatten all offer_products from all active offers into one array
         const allActiveOfferProducts: IOfferProducts[] = [];
@@ -21,7 +21,6 @@ export const loadActiveOffers = async (req: Request, res: Response, next: NextFu
             offer.offer_products.forEach(op => allActiveOfferProducts.push(op));
         });
 
-        // console.log('offers loadActive middleware >>>>>>>>>', offers);
         // console.log('now loadActive middleware >>>>>>>>>', now);
         // console.log('activeOffers loadActive middleware >>>>>>>>>', activeOffers);
         // console.log('allActiveOfferProducts loadActive middleware >>>>>>>>>', allActiveOfferProducts);
