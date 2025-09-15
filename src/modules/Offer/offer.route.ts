@@ -9,10 +9,10 @@ const router = express.Router();
 router.route("/")
     .get(OfferController.findAllOffer)
     .post(FileUploadHelper.ImageUpload.fields([{ name: "offer_image", maxCount: 1 }]), OfferController.createOffer)
-// .patch(FileUploadHelper.ImageUpload.fields([
-//     { name: "offer_image", maxCount: 1 },
-// ]),
-//     OfferController.updateOffer)
+    .patch(FileUploadHelper.ImageUpload.fields([
+        { name: "offer_image", maxCount: 1 },
+    ]),
+        OfferController.updateOffer)
 // .delete(OfferController.deleteOfferInfo)
 
 // router.route('/:_id').delete(OfferController.deleteOfferInfo)

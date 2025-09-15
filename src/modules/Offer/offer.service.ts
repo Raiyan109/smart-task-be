@@ -1,5 +1,6 @@
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
+import { generateUniqueSlug } from "../Product/product.constant";
 import { IOffer } from "./offer.interface";
 import { OfferModel } from "./offer.model";
 import httpStatus from "http-status";
@@ -72,6 +73,31 @@ const findOffersByIdsServices = async (ids: Array<string>) => {
     return offers
 }
 
+const updateOfferServices = async (
+    data: Partial<IOffer>,
+    _id: string
+): Promise<IOffer | null> => {
+    const existingOffer = await OfferModel.findById(_id);
+    if (!existingOffer) {
+        throw new AppError(httpStatus.NOT_FOUND, "Offer not found");
+    }
+
+    // If updating title, check for slug uniqueness (excluding current offer)
+    if (data.offer_title && data.offer_title !== existingOffer.offer_title) {
+        const slug = await generateUniqueSlug(data.offer_title);
+        data.offer_slug = slug;
+    }
+
+    const updatedOffer = await OfferModel.findByIdAndUpdate(_id, data, {
+        new: true, // return updated document
+        runValidators: true,
+    });
+
+    return updatedOffer;
+};
+
+
+
 export const OfferServices = {
     createOfferServices,
     findWeekdayOfferServices,
@@ -79,5 +105,5 @@ export const OfferServices = {
     findSingleOfferServices,
     findOffersByIdsServices,
     findAllOfferServices,
-
+    updateOfferServices,
 }

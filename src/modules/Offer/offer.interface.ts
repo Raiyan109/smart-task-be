@@ -9,6 +9,7 @@ export interface IOfferProducts {
 }
 
 export interface IOffer {
+    _id?: string;
     offer_title: string;
     offer_description?: string;
     offer_start_date?: string;
