@@ -1,7 +1,7 @@
 import { IOfferProducts } from "../modules/Offer/offer.interface";
 import { IProductInterface } from "../modules/Product/product.interface";
 
-export const getProductEffectivePrices = (product: IProductInterface, offerProducts: IOfferProducts[]): {
+export const getProductEffectivePrices = (product: Partial<IProductInterface>, offerProducts: IOfferProducts[]): {
     product_price: number;
     product_discount_price: number;
 } => {

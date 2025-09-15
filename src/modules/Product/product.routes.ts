@@ -28,7 +28,7 @@ router.route('/ids').post(ProductControllers.findProductsByIds)
 
 // get single product
 router.route('/dashboard/:productId').get(ProductControllers.findSingleDashboardProduct)
-router.route('/single-product/:id').get(ProductControllers.findSingleProduct)
+router.route('/single-product/:id').get(loadActiveOffers, ProductControllers.findSingleProduct)
 
 // get home page products
 router.route('/best-deals').get(loadActiveOffers, ProductControllers.findBestDealProducts)
