@@ -634,32 +634,33 @@ const findAllDashboardProduct = catchAsync(async (req, res) => {
 
 // get all active product
 const findAllProduct = catchAsync(async (req, res, next: NextFunction) => {
-  const query = req.query; // Get all query parameters
-
+  const offerProducts = req.activeOffers as IOfferProducts[];
+  const result = await ProductServices.findAllProductServices({
+    ...req.query,
+  }, offerProducts);
 
   // Step 1: Fetch products using the service
-  const { products, totalCount } = await ProductServices.findAllProductServices(query);
+  // const { products, totalCount } = await ProductServices.findAllProductServices(query);
 
   //console.log(products.length);
 
 
   // Step 2: Check if no data is found
-  if (!products || products.length === 0) {
-    return sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.NO_CONTENT,
-      message: 'No data found.',
-      data: [],
-    });
-  }
+  // if (!products || products.length === 0) {
+  //   return sendResponse(res, {
+  //     success: true,
+  //     statusCode: httpStatus.NO_CONTENT,
+  //     message: 'No data found.',
+  //     data: [],
+  //   });
+  // }
 
   // Step 3: Send the response
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Active Products retrieved successfully',
-    totalData: totalCount,  // Include the total count here
-    data: products,
+    data: result,
   });
 });
 
@@ -814,56 +815,82 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
 const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => {
   const offerProducts = req.activeOffers as IOfferProducts[];
 
-  // Step 1: Fetch product using the service
-  const product = await ProductServices.findBestDealProductsServices(offerProducts);
+  // ✅ Pass all query params — no hardcoded limit, supports pagination & filters
+  const result = await ProductServices.findBestDealProductsServices(req.query, offerProducts);
 
   // Step 2: Check if no data is found
-  if (!product) {
-    return sendResponse(res, {
-      success: false,
-      statusCode: httpStatus.NOT_FOUND,
-      message: 'No data found.',
-      data: [],
-    });
-  }
+  // if (!product) {
+  //   return sendResponse(res, {
+  //     success: false,
+  //     statusCode: httpStatus.NOT_FOUND,
+  //     message: 'No data found.',
+  //     data: [],
+  //   });
+  // }
 
   // Step 4: Send the response
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Best deal products retrieved successfully',
-    data: product.products,
+    data: result,
+    // data: product.products,
     // totalData: product.totalCount
   });
 });
 
 // get recently added products
+// const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction) => {
+//   // ✅ req.activeOffers is already populated by middleware!
+//   const offerProducts = req.activeOffers as IOfferProducts[]; // Type assertion
+
+//   // Step 1: Fetch product using the service
+//   const product = await ProductServices.findRecentlyAddedProductsServices(offerProducts);
+
+//   // Step 2: Check if no data is found
+//   if (!product) {
+//     return sendResponse(res, {
+//       success: false,
+//       statusCode: httpStatus.NOT_FOUND,
+//       message: 'No data found.',
+//       data: [],
+//     });
+//   }
+
+//   // Step 4: Send the response
+//   sendResponse(res, {
+//     success: true,
+//     statusCode: httpStatus.OK,
+//     message: 'Recently added products retrieved successfully',
+//     data: product.products,
+//     // totalData: product.totalCount
+//   });
+// });
 const findRecentlyAddedProducts = catchAsync(async (req, res, next: NextFunction) => {
-  // ✅ req.activeOffers is already populated by middleware!
-  const offerProducts = req.activeOffers as IOfferProducts[]; // Type assertion
+  const offerProducts = req.activeOffers as IOfferProducts[];
 
-  // Step 1: Fetch product using the service
-  const product = await ProductServices.findRecentlyAddedProductsServices(offerProducts);
+  const result = await ProductServices.findRecentlyAddedProductsServices(
+    { ...req.query },
+    offerProducts
+  );
 
-  // Step 2: Check if no data is found
-  if (!product) {
+  if (!result.products || result.products.length === 0) {
     return sendResponse(res, {
-      success: false,
-      statusCode: httpStatus.NOT_FOUND,
-      message: 'No data found.',
+      success: true,
+      statusCode: httpStatus.NO_CONTENT,
+      message: 'No recently added products found.',
       data: [],
     });
   }
 
-  // Step 4: Send the response
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Recently added products retrieved successfully',
-    data: product.products,
-    // totalData: product.totalCount
+    data: result,
   });
 });
+
 
 // get trending products
 const findTrendingProducts = catchAsync(async (req, res, next: NextFunction) => {

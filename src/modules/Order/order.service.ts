@@ -13,7 +13,6 @@ const createOrderService = async (payload: IOrder): Promise<IOrder> => {
     return result;
 };
 
-
 // find orders by user id
 const findOrdersByUserIdServices = async (user_id: string, limit: number, skip: number) => {
     const orders = await OrderModel.find({ order_user_id: user_id })
@@ -33,89 +32,6 @@ const findOrdersByUserIdServices = async (user_id: string, limit: number, skip: 
         limit
     };
 };
-
-
-// const findDashboardOrdersServices = async (
-//     limit: number,
-//     skip: number,
-//     searchTerm: string,
-//     filters: {
-//         order_status?: string;
-//         order_payment_status?: string;
-//         order_payment_method?: string;
-//     }
-// ) => {
-//     // Build the base query
-//     let query = OrderModel.find({})
-//         .populate([
-//             {
-//                 path: 'order_user_id',
-//                 select: 'user_phone user_name'
-//             }
-//         ]);
-
-//     // Add search functionality
-//     // if (searchTerm) {
-//     //     const searchRegex = new RegExp(searchTerm, 'i');
-//     //     query = query.or([
-//     //         { order_id: searchRegex },
-//     //         { 'order_user_id.user_phone': searchRegex }
-//     //     ]);
-//     // }
-//     if (searchTerm && searchTerm.trim() !== '') {
-//         const searchRegex = new RegExp(searchTerm, 'i');
-//         query = query.where({ order_id: searchRegex });
-//     }
-
-//     // Add filter functionality
-//     const filterConditions: any = {};
-//     if (filters.order_status) {
-//         filterConditions.order_status = filters.order_status;
-//     }
-//     if (filters.order_payment_status) {
-//         filterConditions.order_payment_status = filters.order_payment_status;
-//     }
-//     if (filters.order_payment_method) {
-//         filterConditions.order_payment_method = filters.order_payment_method;
-//     }
-
-//     if (Object.keys(filterConditions).length > 0) {
-//         query = query.where(filterConditions);
-//     }
-
-//     // Execute the query with pagination
-//     const orders = await query
-//         .sort({ createdAt: -1 }) // Sort by newest first
-//         .skip(skip)
-//         .limit(limit)
-//         .lean();
-
-//     // Get total count (with the same filters applied)
-//     const totalQuery = OrderModel.find();
-//     // if (searchTerm) {
-//     //     const searchRegex = new RegExp(searchTerm, 'i');
-//     //     totalQuery.or([
-//     //         { order_id: searchRegex },
-//     //         { 'order_user_id.user_phone': searchRegex }
-//     //     ]);
-//     // }
-//     if (searchTerm && searchTerm.trim() !== '') {
-//         const searchRegex = new RegExp(searchTerm, 'i');
-//         totalQuery.where({ order_id: searchRegex });
-//     }
-
-//     if (Object.keys(filterConditions).length > 0) {
-//         totalQuery.where(filterConditions);
-//     }
-//     const total = await totalQuery.countDocuments();
-
-//     return {
-//         data: orders,
-//         total,
-//         page: Math.floor(skip / limit) + 1,
-//         limit
-//     };
-// };
 
 // find single order
 const findDashboardOrdersServices = async (
@@ -148,7 +64,6 @@ const findDashboardOrdersServices = async (
         limit
     };
 };
-
 
 const findSingleOrderServices = async (id: string) => {
     const order = await OrderModel.findOne({ order_id: id })

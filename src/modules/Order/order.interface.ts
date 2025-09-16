@@ -17,11 +17,15 @@ export interface IOrder {
     order_id: string;
     order_user_id: Types.ObjectId | IUserInterface;
     order_status: "pending" | "on-the-way" | "delivered" | "canceled";
-    order_payment_method?: string; //"cash-on-delivery" | "ssl";
-    order_payment_status?: string; // paid | unpaid
     order_shipping_method: string; // inside-dhaka | outside-dhaka
     order_shipping_days: string; // 2 | 4
     order_items: [IOrderItems];
+
+    // Payment
+    order_payment_method?: string; //"cash-on-delivery" | "ssl";
+    order_payment_status?: string; // paid | unpaid
+    order_payment_transactionId: string;
+    order_payable_amount: number;
 
     // Order details
     product_price: number;
