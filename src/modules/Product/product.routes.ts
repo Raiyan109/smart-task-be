@@ -9,7 +9,7 @@ const router = express.Router();
 // Create, Update, delete, Get product
 router
     .route("/")
-    .get(ProductControllers.findAllProduct)
+    .get(loadActiveOffers, ProductControllers.findAllProduct)
     .post(FileUploadHelper.ImageUpload.any(), ProductControllers.postProduct)
     .patch(auth('admin'), FileUploadHelper.ImageUpload.any(), ProductControllers.updateProduct)
     .delete(auth('admin'), ProductControllers.deleteProduct);
@@ -18,10 +18,10 @@ router.route('/search').get(loadActiveOffers, ProductControllers.findSearchProdu
 router.route('/dashboard').get(auth('admin'), ProductControllers.findAllDashboardProduct)
 
 // get products by category
-router.route('/categories/:slug').get(ProductControllers.findProductsByCategory)
+router.route('/categories/:slug').get(loadActiveOffers, ProductControllers.findProductsByCategory)
 
 // get products by subcategory
-router.route('/subcategories/:slug').get(ProductControllers.findProductsBySubcategory)
+router.route('/subcategories/:slug').get(loadActiveOffers, ProductControllers.findProductsBySubcategory)
 
 // get products by ids (cart)
 router.route('/ids').post(ProductControllers.findProductsByIds)

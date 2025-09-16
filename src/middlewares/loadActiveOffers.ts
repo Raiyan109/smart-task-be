@@ -21,9 +21,9 @@ export const loadActiveOffers = async (req: Request, res: Response, next: NextFu
             offer.offer_products.forEach(op => allActiveOfferProducts.push(op));
         });
 
-        // console.log('now loadActive middleware >>>>>>>>>', now);
-        // console.log('activeOffers loadActive middleware >>>>>>>>>', activeOffers);
-        // console.log('allActiveOfferProducts loadActive middleware >>>>>>>>>', allActiveOfferProducts);
+        console.log('now loadActive middleware >>>>>>>>>', now);
+        console.log('activeOffers loadActive middleware >>>>>>>>>', activeOffers);
+        console.log('allActiveOfferProducts loadActive middleware >>>>>>>>>', allActiveOfferProducts);
 
         // Attach to request object for downstream use
         req.activeOffers = allActiveOfferProducts;
