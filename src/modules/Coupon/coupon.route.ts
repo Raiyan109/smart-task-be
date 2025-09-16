@@ -15,7 +15,7 @@ router.route('/dashboard').get(auth('admin'), checkAdminPermission(AdminPermissi
 router.route('/apply').post(auth('user'), checkCoupon)
 
 router.route('/:_id').patch(updateCoupon)
-router.route('/:_id').delete(deleteCoupon)
+router.route('/delete/:_id').delete(deleteCoupon)
 
 
 export const CouponRoutes = router;
