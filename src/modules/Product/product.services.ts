@@ -1253,6 +1253,34 @@ const findTrendingProductsServices = async (offerProducts?: IOfferProducts[]) =>
   return { products: allProducts, totalCount: allProducts.length };
 };
 
+// hot products
+const findHotProductsServices = async (offerProducts?: IOfferProducts[]) => {
+  const hotProducts = await ProductModel.find({ product_status: 'active', hot_product_show: true })
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation createdAt discount_show product_quantity')
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .lean();
+
+  const productsWithTag = hotProducts.map(product => {
+    // If offerProducts are passed, apply dynamic pricing
+    const { product_price, product_discount_price } = getProductEffectivePrices(
+      product,
+      offerProducts || [] // ← fallback to empty array if none provided
+    );
+
+    const tag = getSingleProductTag(product); // ← your existing tag logic
+
+    return {
+      ...product,
+      product_price,
+      product_discount_price,
+      product_tag: tag,
+    };
+  });
+
+  return { products: productsWithTag, totalCount: productsWithTag.length };
+}
+
 
 // Status bulk update after filtering with category, subcategory and childcategory
 const statusBulkUpdateService = async ({
@@ -1357,4 +1385,6 @@ export const ProductServices = {
   findRecentlyAddedProductsServices,
   findTrendingProductsServices,
   statusBulkUpdateService,
+  findHotProductsServices,
+  
 };
