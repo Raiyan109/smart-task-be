@@ -16,6 +16,7 @@ import { EMIRoutes } from '../modules/Emi/emi.route';
 import { SpecificationRoutes } from '../modules/Specification/specification.routes';
 import { FilterRoutes } from '../modules/Filter/filter.routes';
 import { OfferRoutes } from '../modules/Offer/offer.route';
+import { CouponRoutes } from '../modules/Coupon/coupon.route';
 
 
 
@@ -89,6 +90,10 @@ const moduleRoutes = [
     {
         path: '/offer',
         route: OfferRoutes,
+    },
+    {
+        path: '/coupon',
+        route: CouponRoutes,
     },
 ];
 
