@@ -316,7 +316,7 @@ const findSearchProductServices = async (
 };
 
 // get products by category
-const findProductsByCategoryServices = async (queryParams: Record<string, any>) => {
+const findProductsByCategoryServices = async (queryParams: Record<string, any>, offerProducts?: IOfferProducts[]) => {
   const {
     slug,
     availability,
@@ -325,6 +325,7 @@ const findProductsByCategoryServices = async (queryParams: Record<string, any>) 
     sort_by,
     page = 1,
     limit = 10,
+    // offerProducts,
   } = queryParams;
   // console.log('sort_by product service >>>>>>>>>', sort_by);
 
@@ -573,10 +574,36 @@ const findProductsByCategoryServices = async (queryParams: Record<string, any>) 
   ]);
 
   const total = totalResult[0]?.total || 0;
-  const sanitizedProducts = products.map(product => {
-    const { variations, createdAt, category_id, ...rest } = product;
-    return rest;
+
+  // ✅ ✅ ✅ NEW: APPLY OFFER DISCOUNTS TO EACH PRODUCT AFTER AGGREGATION
+  const productsWithEffectivePrices = products.map(product => {
+    // Create a minimal "product" object for getProductEffectivePrices
+    const productForPriceCalc = {
+      _id: product._id,
+      product_price: product.product_price,
+      product_discount_price: product.product_discount_price,
+    };
+
+    const { product_price: effPrice, product_discount_price: effDiscountPrice } = getProductEffectivePrices(
+      productForPriceCalc,
+      offerProducts || [] // ← This comes from req.query.offerProducts
+    );
+
+    // Override the original values with effective ones
+    return {
+      ...product,
+      product_price: effPrice,
+      product_discount_price: effDiscountPrice,
+    };
   });
+
+  // const sanitizedProducts = products.map(product => {
+  //   const { variations, createdAt, category_id, ...rest } = product;
+  //   return rest;
+  // });
+
+  const sanitizedProducts = productsWithEffectivePrices.map(({ variations, createdAt, category_id, ...rest }) => rest);
+  console.log('products productservice >>>>>>>>>', products);
 
   return {
     products: sanitizedProducts,
@@ -1386,5 +1413,5 @@ export const ProductServices = {
   findTrendingProductsServices,
   statusBulkUpdateService,
   findHotProductsServices,
-  
+
 };

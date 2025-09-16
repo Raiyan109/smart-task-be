@@ -696,10 +696,12 @@ const findSearchProduct = catchAsync(async (req, res, next: NextFunction) => {
 // });
 const findProductsByCategory = catchAsync(async (req, res, next) => {
   // console.log('req.query >>>>>>>>>', req.query);
+  const offerProducts = req.activeOffers as IOfferProducts[];
   const result = await ProductServices.findProductsByCategoryServices({
     ...req.query,
-    slug: req.params.slug
-  });
+    slug: req.params.slug,
+    // offerProducts,
+  }, offerProducts);
 
   sendResponse(res, {
     success: true,
