@@ -212,7 +212,7 @@ const productSchema = new Schema<IProductInterface>(
     offered_product_show: {
       type: Boolean,
     },
-    
+
     product_publisher_id: {
       type: Schema.Types.ObjectId,
       ref: "admins",
@@ -250,6 +250,14 @@ const productSchema = new Schema<IProductInterface>(
       default: 0
     },
     emi_amount: {
+      type: Number,
+      default: 0
+    },
+    minimum_booking: {
+      type: Number,
+      default: 0
+    },
+    purchase_points: {
       type: Number,
       default: 0
     },

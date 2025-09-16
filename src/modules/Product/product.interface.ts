@@ -121,10 +121,10 @@ export interface IProductInterface {
   limited_time_offer_show?: boolean;
   offered_product_show?: boolean
 
-  product_publisher_id?: Types.ObjectId | IAdminInterface;
-  product_updated_by?: Types.ObjectId | IAdminInterface;
   video_url?: string;
   discount_show: ''; //'flat' | 'percent'
+  minimum_booking?: number;
+  purchase_points?: number;
 
   is_emi_available?: boolean;
   emi_starting_from?: number;
@@ -136,6 +136,9 @@ export interface IProductInterface {
 
   frequently_bought_together?: (Types.ObjectId | IProductInterface)[];
   buy_more_save_more?: buyMoreSaveMoreArray[];
+
+  product_publisher_id?: Types.ObjectId | IAdminInterface;
+  product_updated_by?: Types.ObjectId | IAdminInterface;
 }
 
 export const productSearchableField = [

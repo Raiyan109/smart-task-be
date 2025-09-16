@@ -536,6 +536,8 @@ const postProduct: RequestHandler = async (req, res, next) => {
       emi_starting_from: requestData?.emi_starting_from || 0,
       emi_month: requestData?.emi_month || 0,
       emi_amount: requestData?.emi_amount || 0,
+      minimum_booking: requestData?.minimum_booking || 0,
+      purchase_points: requestData?.purchase_points || 0,
       one_year_warranty_price: requestData?.one_year_warranty_price || 0,
       decent_care_price: requestData?.decent_care_price || 0,
       frequently_bought_together: requestData?.frequently_bought_together
@@ -665,7 +667,7 @@ const findAllProduct = catchAsync(async (req, res, next: NextFunction) => {
 
 const findSearchProduct = catchAsync(async (req, res, next: NextFunction) => {
   const query = req.query;
-const offerProducts = req.activeOffers as IOfferProducts[];
+  const offerProducts = req.activeOffers as IOfferProducts[];
   const { products, totalCount } = await ProductServices.findSearchProductServices(query, offerProducts);
 
   return sendResponse(res, {
@@ -810,7 +812,7 @@ const findProductsByIds = catchAsync(async (req, res, next: NextFunction) => {
 
 // get best deals products
 const findBestDealProducts = catchAsync(async (req, res, next: NextFunction) => {
- const offerProducts = req.activeOffers as IOfferProducts[];
+  const offerProducts = req.activeOffers as IOfferProducts[];
 
   // Step 1: Fetch product using the service
   const product = await ProductServices.findBestDealProductsServices(offerProducts);
@@ -1139,8 +1141,10 @@ const updateProduct: RequestHandler = async (
         discount_show: requestData?.discount_show ? requestData?.discount_show : '',
         is_emi_available: requestData?.is_emi_available ? requestData?.is_emi_available : '',
         emi_starting_from: requestData?.emi_starting_from ? requestData?.emi_starting_from : '',
-        emi_month: requestData?.emi_month ? requestData?.emi_month : '',
-        emi_amount: requestData?.emi_amount ? requestData?.emi_amount : '',
+        emi_month: requestData?.emi_month ? requestData?.emi_month : 0,
+        emi_amount: requestData?.emi_amount ? requestData?.emi_amount : 0,
+        minimum_booking: requestData?.minimum_booking ? requestData?.minimum_booking : 0,
+        purchase_points: requestData?.purchase_points ? requestData?.purchase_points : 0,
         one_year_warranty_price: requestData?.one_year_warranty_price ? requestData?.one_year_warranty_price : '',
         decent_care_price: requestData?.decent_care_price ? requestData?.decent_care_price : '',
 
