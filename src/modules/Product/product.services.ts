@@ -10,6 +10,8 @@ import { ISpecificationInterface } from "../Specification/specification.interfac
 import { IFilterInterface } from "../Filter/filter.interface";
 import { IOfferProducts } from "../Offer/offer.interface";
 import { getProductEffectivePrices } from "../../utils/productPriceUtils";
+import { buildBaseProductPipeline } from "../../helpers/productFilteringHelpers/buildBaseProductPipeline";
+import { runProductAggregation } from "../../helpers/productFilteringHelpers/runProductAggregation";
 
 
 // Create A Product
@@ -245,257 +247,261 @@ const findAllDashboardProductServices = async (queryParams: Record<string, unkno
 //   const totalCount = await ProductModel.countDocuments(query.modelQuery.getFilter());
 //   return { products: productsWithVariations, totalCount };
 // }
+// const findAllProductServices = async (queryParams: Record<string, any>, offerProducts?: IOfferProducts[]) => {
+//   const {
+//     availability,
+//     min_price,
+//     max_price,
+//     sort_by,
+//     page = 1,
+//     limit = 10,
+//   } = queryParams;
+
+//   const skip = (Number(page) - 1) * Number(limit);
+
+//   const pipeline: PipelineStage[] = [];
+
+//   // 1. Match active products only
+//   pipeline.push({ $match: { product_status: 'active' } });
+
+//   // 2. Project necessary fields
+//   pipeline.push({
+//     $project: {
+//       product_name: 1,
+//       product_price: 1,
+//       product_discount_price: 1,
+//       thumbnail_image: 1,
+//       additional_images: 1,
+//       product_slug: 1,
+//       discount_show: 1,
+//       product_quantity: 1,
+//       category_id: 1,
+//       is_variation: 1,
+//       createdAt: 1,
+//       attributes_details: 1,
+//       product_order_count: 1,
+//       most_popular_product_show: 1,
+//     },
+//   });
+
+//   // 3. Lookup variations
+//   pipeline.push({
+//     $lookup: {
+//       from: 'variations',
+//       localField: '_id',
+//       foreignField: 'product_id',
+//       as: 'variations',
+//     },
+//   });
+
+//   // 4. Calculate effective price and quantity based on variations
+//   pipeline.push({
+//     $addFields: {
+//       product_price: {
+//         $cond: [
+//           { $gt: [{ $size: '$variations' }, 0] },
+//           {
+//             $min: {
+//               $map: {
+//                 input: '$variations',
+//                 as: 'v',
+//                 in: { $ifNull: ['$$v.variation_price', '$product_price'] }
+//               }
+//             }
+//           },
+//           '$product_price'
+//         ]
+//       },
+//       product_discount_price: {
+//         $cond: [
+//           { $gt: [{ $size: '$variations' }, 0] },
+//           {
+//             $min: {
+//               $map: {
+//                 input: '$variations',
+//                 as: 'v',
+//                 in: { $ifNull: ['$$v.variation_discount_price', '$$v.variation_price'] }
+//               }
+//             }
+//           },
+//           {
+//             $ifNull: ['$product_discount_price', '$product_price']
+//           }
+//         ]
+//       },
+//       product_quantity: {
+//         $cond: [
+//           { $gt: [{ $size: '$variations' }, 0] },
+//           {
+//             $cond: [
+//               { $anyElementTrue: { $map: { input: '$variations', as: 'v', in: { $eq: ['$$v.variation_quantity', 0] } } } },
+//               0,
+//               { $sum: '$variations.variation_quantity' }
+//             ]
+//           },
+//           '$product_quantity'
+//         ]
+//       }
+//     }
+//   });
+
+//   // 5. Availability filter
+//   if (availability) {
+//     if (availability === 'in-stock') {
+//       pipeline.push({
+//         $match: {
+//           $or: [
+//             { product_quantity: { $gt: 0 } },
+//             { product_quantity: null }
+//           ]
+//         }
+//       });
+//     } else if (availability === 'out-of-stock') {
+//       pipeline.push({
+//         $match: {
+//           $and: [
+//             { product_quantity: { $ne: null } },
+//             { product_quantity: { $lte: 0 } }
+//           ]
+//         }
+//       });
+//     }
+//   }
+
+//   // 6. Price filter
+//   if (min_price) {
+//     pipeline.push({ $match: { product_discount_price: { $gte: Number(min_price) } } });
+//   }
+//   if (max_price) {
+//     pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
+//   }
+
+//   // 7. Parse flat query params into attributes object (for dynamic attribute filtering)
+//   const knownKeys = ['availability', 'min_price', 'max_price', 'sort_by', 'page', 'limit'];
+//   const attributes: Record<string, string[]> = {};
+//   console.log('queryParams findAllProduct >>>>>>>>>', queryParams);
+
+//   for (const [key, value] of Object.entries(queryParams)) {
+//     if (!knownKeys.includes(key)) {
+//       attributes[key] = Array.isArray(value) ? value : (value as string).split(',');
+//     }
+//   }
+
+//   // 8. Apply attribute filters
+//   const attributeFilters: any[] = [];
+//   for (const [attrName, attrValues] of Object.entries(attributes)) {
+//     if (attrValues.length > 0) {
+//       attributeFilters.push({
+//         attributes_details: {
+//           $elemMatch: {
+//             attribute_name: attrName,
+//             attribute_values: { $elemMatch: { attribute_value_name: { $in: attrValues } } }
+//           }
+//         }
+//       });
+//     }
+//   }
+//   if (attributeFilters.length > 0) {
+//     pipeline.push({ $match: { $and: attributeFilters } });
+//   }
+
+//   // 9. Sorting (same logic as category service)
+//   const sortOptions: Record<string, any> = {
+//     featured: { most_popular_product_show: -1 },
+//     best_selling: { product_order_count: -1 },
+//     alphabetical_az: { product_name: 1 },
+//     alphabetical_za: { product_name: -1 },
+//     price_low_high: { product_discount_price: 1 },
+//     price_high_low: { product_discount_price: -1 },
+//     date_old_new: { createdAt: 1 },
+//     date_new_old: { createdAt: -1 },
+//   };
+
+//   console.log('sort_by >>>>>>>>>', sort_by);
+//   if (sort_by) {
+//     if (sort_by === 'price_low_high' || sort_by === 'price_high_low') {
+//       pipeline.push({
+//         $addFields: {
+//           sortPrice: {
+//             $cond: [
+//               {
+//                 $and: [
+//                   { $gt: ['$product_discount_price', 0] },
+//                   { $lte: ['$product_discount_price', '$product_price'] }
+//                 ]
+//               },
+//               '$product_discount_price',
+//               '$product_price'
+//             ]
+//           }
+//         }
+//       });
+
+//       pipeline.push({
+//         $sort: {
+//           sortPrice: sort_by === 'price_low_high' ? 1 : -1
+//         }
+//       });
+
+//       pipeline.push({ $project: { sortPrice: 0 } });
+//     } else if (sortOptions[sort_by]) {
+//       pipeline.push({ $sort: sortOptions[sort_by] });
+//     }
+//   } else {
+//     pipeline.push({ $sort: { createdAt: -1 } }); // Default sort
+//   }
+
+//   // 10. Pagination
+//   pipeline.push({ $skip: skip });
+//   pipeline.push({ $limit: Number(limit) });
+
+//   // 11. Count total documents (separate pipeline)
+//   const countPipeline = [...pipeline];
+//   countPipeline.splice(countPipeline.length - 3, 3); // Remove $sort, $skip, $limit
+//   countPipeline.push({ $count: 'total' });
+
+//   // Execute both pipelines
+//   const [products, totalResult] = await Promise.all([
+//     ProductModel.aggregate(pipeline),
+//     ProductModel.aggregate(countPipeline),
+//   ]);
+
+//   const total = totalResult[0]?.total || 0;
+
+//   // ✅ Apply offer discounts AFTER aggregation (same as category service)
+//   const productsWithEffectivePrices = products.map(product => {
+//     const productForPriceCalc = {
+//       _id: product._id,
+//       product_price: product.product_price,
+//       product_discount_price: product.product_discount_price,
+//     };
+
+//     const { product_price: effPrice, product_discount_price: effDiscountPrice } = getProductEffectivePrices(
+//       productForPriceCalc,
+//       offerProducts || []
+//     );
+
+//     return {
+//       ...product,
+//       product_price: effPrice,
+//       product_discount_price: effDiscountPrice,
+//     };
+//   });
+
+//   // Sanitize: remove unwanted fields
+//   const sanitizedProducts = productsWithEffectivePrices.map(({ variations, createdAt, category_id, ...rest }) => rest);
+
+//   return {
+//     products: sanitizedProducts,
+//     total,
+//     page: Number(page),
+//     limit: Number(limit),
+//     totalPages: Math.ceil(total / Number(limit)),
+//   };
+// };
 const findAllProductServices = async (queryParams: Record<string, any>, offerProducts?: IOfferProducts[]) => {
-  const {
-    availability,
-    min_price,
-    max_price,
-    sort_by,
-    page = 1,
-    limit = 10,
-  } = queryParams;
-
-  const skip = (Number(page) - 1) * Number(limit);
-
-  const pipeline: PipelineStage[] = [];
-
-  // 1. Match active products only
-  pipeline.push({ $match: { product_status: 'active' } });
-
-  // 2. Project necessary fields
-  pipeline.push({
-    $project: {
-      product_name: 1,
-      product_price: 1,
-      product_discount_price: 1,
-      thumbnail_image: 1,
-      additional_images: 1,
-      product_slug: 1,
-      discount_show: 1,
-      product_quantity: 1,
-      category_id: 1,
-      is_variation: 1,
-      createdAt: 1,
-      attributes_details: 1,
-      product_order_count: 1,
-      most_popular_product_show: 1,
-    },
-  });
-
-  // 3. Lookup variations
-  pipeline.push({
-    $lookup: {
-      from: 'variations',
-      localField: '_id',
-      foreignField: 'product_id',
-      as: 'variations',
-    },
-  });
-
-  // 4. Calculate effective price and quantity based on variations
-  pipeline.push({
-    $addFields: {
-      product_price: {
-        $cond: [
-          { $gt: [{ $size: '$variations' }, 0] },
-          {
-            $min: {
-              $map: {
-                input: '$variations',
-                as: 'v',
-                in: { $ifNull: ['$$v.variation_price', '$product_price'] }
-              }
-            }
-          },
-          '$product_price'
-        ]
-      },
-      product_discount_price: {
-        $cond: [
-          { $gt: [{ $size: '$variations' }, 0] },
-          {
-            $min: {
-              $map: {
-                input: '$variations',
-                as: 'v',
-                in: { $ifNull: ['$$v.variation_discount_price', '$$v.variation_price'] }
-              }
-            }
-          },
-          {
-            $ifNull: ['$product_discount_price', '$product_price']
-          }
-        ]
-      },
-      product_quantity: {
-        $cond: [
-          { $gt: [{ $size: '$variations' }, 0] },
-          {
-            $cond: [
-              { $anyElementTrue: { $map: { input: '$variations', as: 'v', in: { $eq: ['$$v.variation_quantity', 0] } } } },
-              0,
-              { $sum: '$variations.variation_quantity' }
-            ]
-          },
-          '$product_quantity'
-        ]
-      }
-    }
-  });
-
-  // 5. Availability filter
-  if (availability) {
-    if (availability === 'in-stock') {
-      pipeline.push({
-        $match: {
-          $or: [
-            { product_quantity: { $gt: 0 } },
-            { product_quantity: null }
-          ]
-        }
-      });
-    } else if (availability === 'out-of-stock') {
-      pipeline.push({
-        $match: {
-          $and: [
-            { product_quantity: { $ne: null } },
-            { product_quantity: { $lte: 0 } }
-          ]
-        }
-      });
-    }
-  }
-
-  // 6. Price filter
-  if (min_price) {
-    pipeline.push({ $match: { product_discount_price: { $gte: Number(min_price) } } });
-  }
-  if (max_price) {
-    pipeline.push({ $match: { product_discount_price: { $lte: Number(max_price) } } });
-  }
-
-  // 7. Parse flat query params into attributes object (for dynamic attribute filtering)
-  const knownKeys = ['availability', 'min_price', 'max_price', 'sort_by', 'page', 'limit'];
-  const attributes: Record<string, string[]> = {};
-  console.log('queryParams findAllProduct >>>>>>>>>', queryParams);
-
-  for (const [key, value] of Object.entries(queryParams)) {
-    if (!knownKeys.includes(key)) {
-      attributes[key] = Array.isArray(value) ? value : (value as string).split(',');
-    }
-  }
-
-  // 8. Apply attribute filters
-  const attributeFilters: any[] = [];
-  for (const [attrName, attrValues] of Object.entries(attributes)) {
-    if (attrValues.length > 0) {
-      attributeFilters.push({
-        attributes_details: {
-          $elemMatch: {
-            attribute_name: attrName,
-            attribute_values: { $elemMatch: { attribute_value_name: { $in: attrValues } } }
-          }
-        }
-      });
-    }
-  }
-  if (attributeFilters.length > 0) {
-    pipeline.push({ $match: { $and: attributeFilters } });
-  }
-
-  // 9. Sorting (same logic as category service)
-  const sortOptions: Record<string, any> = {
-    featured: { most_popular_product_show: -1 },
-    best_selling: { product_order_count: -1 },
-    alphabetical_az: { product_name: 1 },
-    alphabetical_za: { product_name: -1 },
-    price_low_high: { product_discount_price: 1 },
-    price_high_low: { product_discount_price: -1 },
-    date_old_new: { createdAt: 1 },
-    date_new_old: { createdAt: -1 },
-  };
-
-  console.log('sort_by >>>>>>>>>', sort_by);
-  if (sort_by) {
-    if (sort_by === 'price_low_high' || sort_by === 'price_high_low') {
-      pipeline.push({
-        $addFields: {
-          sortPrice: {
-            $cond: [
-              {
-                $and: [
-                  { $gt: ['$product_discount_price', 0] },
-                  { $lte: ['$product_discount_price', '$product_price'] }
-                ]
-              },
-              '$product_discount_price',
-              '$product_price'
-            ]
-          }
-        }
-      });
-
-      pipeline.push({
-        $sort: {
-          sortPrice: sort_by === 'price_low_high' ? 1 : -1
-        }
-      });
-
-      pipeline.push({ $project: { sortPrice: 0 } });
-    } else if (sortOptions[sort_by]) {
-      pipeline.push({ $sort: sortOptions[sort_by] });
-    }
-  } else {
-    pipeline.push({ $sort: { createdAt: -1 } }); // Default sort
-  }
-
-  // 10. Pagination
-  pipeline.push({ $skip: skip });
-  pipeline.push({ $limit: Number(limit) });
-
-  // 11. Count total documents (separate pipeline)
-  const countPipeline = [...pipeline];
-  countPipeline.splice(countPipeline.length - 3, 3); // Remove $sort, $skip, $limit
-  countPipeline.push({ $count: 'total' });
-
-  // Execute both pipelines
-  const [products, totalResult] = await Promise.all([
-    ProductModel.aggregate(pipeline),
-    ProductModel.aggregate(countPipeline),
-  ]);
-
-  const total = totalResult[0]?.total || 0;
-
-  // ✅ Apply offer discounts AFTER aggregation (same as category service)
-  const productsWithEffectivePrices = products.map(product => {
-    const productForPriceCalc = {
-      _id: product._id,
-      product_price: product.product_price,
-      product_discount_price: product.product_discount_price,
-    };
-
-    const { product_price: effPrice, product_discount_price: effDiscountPrice } = getProductEffectivePrices(
-      productForPriceCalc,
-      offerProducts || []
-    );
-
-    return {
-      ...product,
-      product_price: effPrice,
-      product_discount_price: effDiscountPrice,
-    };
-  });
-
-  // Sanitize: remove unwanted fields
-  const sanitizedProducts = productsWithEffectivePrices.map(({ variations, createdAt, category_id, ...rest }) => rest);
-
-  return {
-    products: sanitizedProducts,
-    total,
-    page: Number(page),
-    limit: Number(limit),
-    totalPages: Math.ceil(total / Number(limit)),
-  };
+  const pipeline = buildBaseProductPipeline(queryParams);
+  return runProductAggregation(pipeline, queryParams, offerProducts);
 };
 
 // get all active products for search
