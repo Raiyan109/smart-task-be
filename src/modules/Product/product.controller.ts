@@ -634,32 +634,33 @@ const findAllDashboardProduct = catchAsync(async (req, res) => {
 
 // get all active product
 const findAllProduct = catchAsync(async (req, res, next: NextFunction) => {
-  const query = req.query; // Get all query parameters
-
+  const offerProducts = req.activeOffers as IOfferProducts[];
+  const result = await ProductServices.findAllProductServices({
+    ...req.query,
+  }, offerProducts);
 
   // Step 1: Fetch products using the service
-  const { products, totalCount } = await ProductServices.findAllProductServices(query);
+  // const { products, totalCount } = await ProductServices.findAllProductServices(query);
 
   //console.log(products.length);
 
 
   // Step 2: Check if no data is found
-  if (!products || products.length === 0) {
-    return sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.NO_CONTENT,
-      message: 'No data found.',
-      data: [],
-    });
-  }
+  // if (!products || products.length === 0) {
+  //   return sendResponse(res, {
+  //     success: true,
+  //     statusCode: httpStatus.NO_CONTENT,
+  //     message: 'No data found.',
+  //     data: [],
+  //   });
+  // }
 
   // Step 3: Send the response
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
     message: 'Active Products retrieved successfully',
-    totalData: totalCount,  // Include the total count here
-    data: products,
+    data: result,
   });
 });
 
