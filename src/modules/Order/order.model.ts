@@ -48,6 +48,12 @@ const OrderSchema = new Schema<IOrder>(
     order_payment_status: {
       type: String,
     },
+    order_payment_transactionId: {
+      type: String,
+    },
+    order_payable_amount: {
+      type: Number,
+    },
     order_shipping_method: {
       type: String,
       required: true,
