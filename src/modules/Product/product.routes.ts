@@ -34,6 +34,7 @@ router.route('/single-product/:id').get(loadActiveOffers, ProductControllers.fin
 router.route('/best-deals').get(loadActiveOffers, ProductControllers.findBestDealProducts)
 router.route('/recently').get(loadActiveOffers, ProductControllers.findRecentlyAddedProducts)
 router.route('/trending').get(loadActiveOffers, ProductControllers.findTrendingProducts)
+router.route('/hot').get(loadActiveOffers, ProductControllers.findHotProducts)
 
 router.route('/bulk-status').patch(ProductControllers.statusBulkUpdate)
 

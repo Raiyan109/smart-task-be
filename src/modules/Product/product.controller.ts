@@ -20,8 +20,6 @@ import { IOfferProducts } from "../Offer/offer.interface";
 // Path to the upload folder
 const uploadDir = path.join(__dirname, "../../../uploads");
 
-
-
 // Post/create multiple images with product data
 // const postProduct: RequestHandler = async (
 //   req,
@@ -887,6 +885,33 @@ const findTrendingProducts = catchAsync(async (req, res, next: NextFunction) => 
   });
 });
 
+// get hot products
+const findHotProducts = catchAsync(async (req, res, next: NextFunction) => {
+  // ✅ req.activeOffers is already populated by middleware!
+  const offerProducts = req.activeOffers as IOfferProducts[]; // Type assertion
+
+  // Step 1: Fetch product using the service
+  const product = await ProductServices.findHotProductsServices(offerProducts);
+
+  // Step 2: Check if no data is found
+  if (!product) {
+    return sendResponse(res, {
+      success: false,
+      statusCode: httpStatus.NOT_FOUND,
+      message: 'No data found.',
+      data: [],
+    });
+  }
+
+  // Step 4: Send the response
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Hot products retrieved successfully',
+    data: product.products,
+    totalData: product.totalCount
+  });
+});
 
 const statusBulkUpdate: RequestHandler = async (req, res, next) => {
   try {
@@ -1357,4 +1382,5 @@ export const ProductControllers = {
   findBestDealProducts,
   findRecentlyAddedProducts,
   findTrendingProducts,
+  findHotProducts,
 };
