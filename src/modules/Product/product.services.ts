@@ -1212,9 +1212,10 @@ const findTrendingProductsServices = async (offerProducts?: IOfferProducts[]) =>
   // Step 1: Get 1 most popular product (if available)
   const mostPopular = await ProductModel.findOne({
     product_status: 'active',
-    most_popular_show: true
+    trending_middle_show: true
+    // most_popular_show: true
   })
-    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity trending_middle_show')
     .lean();
 
   // Step 2: Get remaining 8 products (excluding the one already selected)
@@ -1224,7 +1225,7 @@ const findTrendingProductsServices = async (offerProducts?: IOfferProducts[]) =>
   })
     .sort({ product_view_count: -1 }) // trending based on views
     .limit(8)
-    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity')
+    .select('product_name product_price product_discount_price thumbnail_image product_slug discount_show is_variation product_quantity trending_middle_show product_view_count')
     .lean();
 
   // Step 3: Add tags

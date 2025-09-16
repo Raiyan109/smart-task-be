@@ -111,18 +111,20 @@ export interface IProductInterface {
   product_order_count?: number;
   product_view_count?: number; // for popularity tracking
   wishlist_count?: number;     // optional
-  most_popular_product_show?: boolean
-  bestselling_product_show?: boolean
+
+  most_popular_product_show?: boolean;
+  trending_middle_show?: boolean;
+  bestselling_product_show?: boolean;
   hot_product_show?: boolean;
   customer_choice_show?: boolean;
   high_demand_show?: boolean;
   limited_time_offer_show?: boolean;
   offered_product_show?: boolean
 
-  product_publisher_id?: Types.ObjectId | IAdminInterface;
-  product_updated_by?: Types.ObjectId | IAdminInterface;
   video_url?: string;
   discount_show: ''; //'flat' | 'percent'
+  minimum_booking?: number;
+  purchase_points?: number;
 
   is_emi_available?: boolean;
   emi_starting_from?: number;
@@ -134,6 +136,9 @@ export interface IProductInterface {
 
   frequently_bought_together?: (Types.ObjectId | IProductInterface)[];
   buy_more_save_more?: buyMoreSaveMoreArray[];
+
+  product_publisher_id?: Types.ObjectId | IAdminInterface;
+  product_updated_by?: Types.ObjectId | IAdminInterface;
 }
 
 export const productSearchableField = [

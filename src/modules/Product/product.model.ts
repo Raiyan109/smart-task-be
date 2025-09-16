@@ -203,13 +203,16 @@ const productSchema = new Schema<IProductInterface>(
     },
     product_view_count: { type: Number, default: 0 },
     wishlist_count: { type: Number, default: 0 },
+
     hot_product_show: { type: Boolean, default: false },
     customer_choice_show: { type: Boolean, default: false },
     high_demand_show: { type: Boolean, default: false },
     limited_time_offer_show: { type: Boolean, default: false },
+    trending_middle_show: { type: Boolean, default: false },
     offered_product_show: {
       type: Boolean,
     },
+
     product_publisher_id: {
       type: Schema.Types.ObjectId,
       ref: "admins",
@@ -247,6 +250,14 @@ const productSchema = new Schema<IProductInterface>(
       default: 0
     },
     emi_amount: {
+      type: Number,
+      default: 0
+    },
+    minimum_booking: {
+      type: Number,
+      default: 0
+    },
+    purchase_points: {
       type: Number,
       default: 0
     },
