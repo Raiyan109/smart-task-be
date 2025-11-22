@@ -1,7 +1,7 @@
 {
-  "name": "decent-backend",
+  "name": "smart-task-backend",
   "version": "1.0.0",
-  "description": "decent-backend-server-side",
+  "description": "smart-task-backend-server-side",
   "main": "./dist/server.js",
   "scripts": {
     "prod": "node ./dist/server.js",

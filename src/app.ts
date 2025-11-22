@@ -35,7 +35,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/v1', router);
 
 app.get('/', (req: Request, res: Response) => {
-  res.send('Decent Backend')
+  res.send('Smart Task Backend')
 })
 
 app.use(globalErrorhandler)
