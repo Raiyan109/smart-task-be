@@ -4,7 +4,7 @@ dotenv.config();
 export default {
     node_env: 'development',
     port: 5000,
-    db_url: 'mongodb+srv://kraiyan109:qfqBDFMqFWqPucpj@classicitdatabases.kazph.mongodb.net/decent?retryWrites=true&w=majority&appName=classicITDatabases',
+    db_url: 'mongodb+srv://smart_task:mIernS67Q1xByAZi@cluster0.bvdgftu.mongodb.net/smart_task?retryWrites=true&w=majority&appName=Cluster0',
 
     bcrypt_salt_rounds: '10',
     jwt_access_secret: 'mysecretkey',

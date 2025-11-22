@@ -73,7 +73,6 @@ const loginServices = async (payload: IUserInterface) => {
     {
       _id: existingUser._id as string,
       user_phone: existingUser.user_phone,
-      role: existingUser.role,
     },
     config.jwt_access_secret as string,
     // '7d'
@@ -81,8 +80,6 @@ const loginServices = async (payload: IUserInterface) => {
   // Return user data and access token
   const user = existingUser.toObject();
   delete user.user_password; // Remove password from user data
-  delete user.otp_code; // Remove OTP code from user data
-  delete user.otp_expires_at; // Remove OTP expiration from user data
   const newUser = {
     ...user,
     accessToken: accessToken,
@@ -112,135 +109,6 @@ const updateUserServices = async (_id: string, payload: Partial<IUserInterface>)
 }
 
 
-// Forgot password
-const forgotPasswordServices = async (user_phone: string) => {
-  const existingUser = await userModel.findOne({ user_phone });
-  console.log("Existing User", existingUser);
-
-  if (!existingUser) {
-    throw new AppError(httpStatus.BAD_REQUEST, "User doesn't exist!");
-  }
-  // if (existingUser && existingUser.user_phone_is_verified) {
-  //     throw new Error("Phone number already registered");
-  // }
-
-  const otp_code = Math.floor(Math.random() * (999999 - 100000 + 1)) + 100000;
-  const otp_expires_at = new Date(Date.now() + 10 * 60 * 1000); // OTP valid for 10 minutes
-
-  if (existingUser) {
-    existingUser.otp_code = Number(otp_code);
-    existingUser.otp_expires_at = otp_expires_at;
-    SendPhoneOTP(otp_code, user_phone);
-    await existingUser.save();
-    return existingUser;
-  }
-
-  const result = await userModel.findByIdAndUpdate({ user_phone }, {
-    $set: {
-      otp_code: Number(otp_code),
-    }
-  });
-
-  return result;
-}
-
-const verifyOtpServices = async (user_phone: string, otp_code: number) => {
-  const existingUser = await userModel.findOne({ user_phone });
-
-  if (!existingUser) {
-    throw new AppError(httpStatus.BAD_REQUEST, "User doesn't exist!");
-  }
-
-  // Check if OTP matches and is not expired
-  if (existingUser.otp_code !== otp_code) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Invalid OTP!");
-  }
-
-  if (existingUser.otp_expires_at && existingUser.otp_expires_at < new Date()) {
-    throw new AppError(httpStatus.BAD_REQUEST, "OTP has expired!");
-  }
-
-  // Clear the OTP after successful verification
-  existingUser.otp_code = undefined;
-  existingUser.otp_expires_at = undefined;
-  await existingUser.save();
-
-  return {
-    success: true,
-    user_phone: existingUser.user_phone,
-    message: "OTP verified successfully"
-  };
-}
-
-// Reset password
-const resetPasswordServices = async (user_phone: string, new_password: string, confirm_password: string) => {
-  const existingUser = await userModel.findOne({ user_phone });
-
-  if (!existingUser) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Invalid phone number");
-  }
-
-  //check password
-  if (new_password !== confirm_password) {
-    throw new AppError(
-      httpStatus.BAD_REQUEST,
-      "New password and Confirm password doesn't match!"
-    );
-  }
-
-  // if (existingUser.otp_expires_at && existingUser.otp_expires_at < new Date()) {
-  //   throw new AppError(httpStatus.BAD_REQUEST, "OTP expired");
-  // }
-
-  // Update user password and clear OTP
-  existingUser.user_password = await hashPassword(new_password);
-  existingUser.otp_code = undefined;
-  existingUser.otp_expires_at = undefined;
-  await existingUser.save();
-  return existingUser;
-}
-
-// Change password
-const changePasswordServices = async (user: JwtPayload, payload: IChangePassword) => {
-  const { current_password, new_password, confirm_password } = payload;
-  const isExistUser = await userModel.findById(user._id).select('+password');
-  if (!isExistUser) {
-    throw new AppError(httpStatus.BAD_REQUEST, "User doesn't exist!");
-  }
-
-  //check match password
-  if (
-    current_password &&
-    !(await comparePassword(current_password, isExistUser.user_password as string))
-  ) {
-    throw new AppError(httpStatus.BAD_REQUEST, 'Password is incorrect!');
-  }
-
-  //newPassword and current password
-  if (current_password === new_password) {
-    throw new AppError(
-      httpStatus.BAD_REQUEST,
-      'Please give different password from current password'
-    );
-  }
-
-  //check password
-  if (new_password !== confirm_password) {
-    throw new AppError(
-      httpStatus.BAD_REQUEST,
-      "New password and Confirm password doesn't match!"
-    );
-  }
-
-  const updateData = {
-    user_password: await hashPassword(new_password),
-  };
-  const result = await userModel.findOneAndUpdate({ _id: user._id }, updateData, { new: true });
-
-  return result;
-}
-
-
 // logged in User info
 const getUserByIdServices = async (user_phone_or_email: string) => {
   const result = await userModel.findOne({
@@ -259,9 +127,5 @@ export const UserServices = {
   signUpServices,
   loginServices,
   updateUserServices,
-  forgotPasswordServices,
-  resetPasswordServices,
-  changePasswordServices,
   getUserByIdServices,
-  verifyOtpServices,
 };  

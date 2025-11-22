@@ -1,4 +1,3 @@
-import { log } from "console";
 import { FileUploadHelper } from "../../helpers/FileUploadHelper";
 import catchAsync from "../../utils/catchAsync";
 import sendResponse from "../../utils/sendResponse";
@@ -93,66 +92,6 @@ const updateUser = catchAsync(async (req, res) => {
     });
 });
 
-const forgotPassword = catchAsync(async (req, res) => {
-    const { user_phone } = req.body;
-    const result = await UserServices.forgotPasswordServices(user_phone);
-    if (!result) {
-        throw new AppError(httpStatus.NOT_FOUND, 'User not found!');
-    }
-    const { otp_code } = result;
-
-    const userData = {
-        user_phone,
-        otp_code,
-    }
-
-
-    sendResponse(res, {
-        success: true,
-        statusCode: httpStatus.OK,
-        message: 'Please check your phone number, we send a OTP!',
-        data: userData,
-    });
-});
-
-const verifyOtp = catchAsync(async (req, res) => {
-  const { user_phone, otp_code } = req.body;
-  const result = await UserServices.verifyOtpServices(user_phone, otp_code);
-
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: 'OTP verified successfully',
-    data: result,
-  });
-});
-
-const resetPassword = catchAsync(async (req, res) => {
-    const { user_phone, new_password, confirm_password } = req.body
-    const result = await UserServices.resetPasswordServices(user_phone, new_password, confirm_password);
-
-
-    sendResponse(res, {
-        success: true,
-        statusCode: httpStatus.OK,
-        message: 'Password reset successfully',
-        data: result,
-    });
-});
-
-const changePassword = catchAsync(async (req, res) => {
-    const user = req.user;
-    const { ...passwordData } = req.body;
-    log("Change Password Controller", passwordData, user);
-    await UserServices.changePasswordServices(user, passwordData);
-
-    sendResponse(res, {
-        success: true,
-        statusCode: httpStatus.OK,
-        message: 'Password changed successfully',
-    });
-});
-
 const getUserById = catchAsync(async (req, res) => {
     const user = req.user;
     // console.log(req.user)
@@ -201,10 +140,6 @@ export const UserControllers = {
     signUp,
     login,
     updateUser,
-    forgotPassword,
-    resetPassword,
-    changePassword,
     getUserById,
     setPassword,
-    verifyOtp,
 };  
